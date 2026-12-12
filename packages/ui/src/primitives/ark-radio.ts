@@ -226,17 +226,18 @@ export class ArkRadio extends LitElement {
     this._syncFormValue();
   }
 
-  notifySelectionChange() {
+  notifySelectionChange(options: { bubbles?: boolean } = {}) {
+    const bubbles = options.bubbles ?? true;
     this.dispatchEvent(
       new CustomEvent("input", {
-        bubbles: true,
+        bubbles,
         composed: true,
         detail: { checked: this.checked, value: this.value },
       }),
     );
     this.dispatchEvent(
       new CustomEvent("change", {
-        bubbles: true,
+        bubbles,
         composed: true,
         detail: { checked: this.checked, value: this.value },
       }),
