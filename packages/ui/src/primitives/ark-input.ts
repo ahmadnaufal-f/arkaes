@@ -407,6 +407,7 @@ export class ArkInput extends LitElement {
         type="button"
         class="toggle-pw"
         aria-label=${toggleLabel}
+        ?disabled=${this.disabled}
         @click=${this._togglePassword}
       >
         ${when(
@@ -427,7 +428,7 @@ export class ArkInput extends LitElement {
     let describedBy: string | typeof nothing = nothing;
     if (this.invalid && this.error) {
       describedBy = this._errorId;
-    } else if (this.hint) {
+    } else if (this.hint && !this.invalid) {
       describedBy = this._hintId;
     }
 
