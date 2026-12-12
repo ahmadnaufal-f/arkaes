@@ -1,0 +1,141 @@
+---
+interface Props {
+  transitionName: string;
+  asSlot?: string;
+}
+const { transitionName, asSlot } = Astro.props;
+---
+
+<div
+  class="thumb-cekrir"
+  slot={asSlot}
+  style={`view-transition-name: ${transitionName};`}
+  aria-hidden="true"
+>
+  <div class="thumb-cekrir-package">
+    <div class="thumb-cekrir-seam"></div>
+    <div class="thumb-cekrir-label">
+      <span class="thumb-cekrir-label-line"></span>
+      <svg class="thumb-cekrir-barcode" viewBox="0 0 92 28" role="presentation">
+        <path d="M3 2v24M8 2v24M12 2v24M19 2v24M22 2v24M29 2v24M35 2v24M39 2v24M46 2v24M50 2v24M57 2v24M63 2v24M67 2v24M74 2v24M78 2v24M85 2v24M89 2v24" />
+      </svg>
+    </div>
+  </div>
+  <div class="thumb-cekrir-scan" aria-hidden="true"></div>
+  <div class="thumb-cekrir-phone">
+    <div class="thumb-cekrir-speaker"></div>
+    <div class="thumb-cekrir-notification">
+      <span class="thumb-cekrir-status"><svg viewBox="0 0 16 16" role="presentation"><path d="M3 8.5 6.3 12 13 4.5" /></svg></span>
+      <span class="thumb-cekrir-copy"><i></i><b></b><small></small></span>
+    </div>
+    <div class="thumb-cekrir-home"></div>
+  </div>
+  <span class="thumb-cekrir-signal thumb-cekrir-signal--one"></span>
+  <span class="thumb-cekrir-signal thumb-cekrir-signal--two"></span>
+</div>
+
+<style>
+  .thumb-cekrir {
+    align-items: center;
+    background: var(--thumbnail-background, var(--ark-color-accent-soft));
+    display: flex;
+    height: var(--thumbnail-height, auto);
+    justify-content: center;
+    min-height: 160px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .thumb-cekrir-package {
+    background: var(--ark-color-neutral-100);
+    border: 1px solid var(--ark-color-border);
+    border-radius: 9px;
+    box-shadow: var(--ark-shadow-md);
+    height: 98px;
+    left: calc(50% - 120px);
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%) rotate(-5deg);
+    width: 132px;
+  }
+
+  .thumb-cekrir-seam {
+    background: color-mix(in srgb, var(--ark-color-accent) 18%, var(--ark-color-neutral-100));
+    height: 100%;
+    left: 50%;
+    position: absolute;
+    top: 0;
+    width: 12px;
+  }
+
+  .thumb-cekrir-label {
+    align-items: flex-start;
+    background: var(--ark-color-surface);
+    border: 1px solid var(--ark-color-border);
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    left: 12px;
+    padding: 7px;
+    position: absolute;
+    top: 27px;
+    width: 64px;
+  }
+
+  .thumb-cekrir-label-line { background: var(--ark-color-neutral-200); border-radius: 2px; height: 3px; width: 24px; }
+  .thumb-cekrir-barcode { fill: none; height: 17px; stroke: var(--ark-color-text); stroke-width: 2; width: 50px; }
+
+  .thumb-cekrir-phone {
+    align-items: center;
+    background: var(--ark-color-surface);
+    border: 1px solid var(--ark-color-border);
+    border-radius: 17px;
+    box-shadow: var(--ark-shadow-md);
+    display: flex;
+    flex-direction: column;
+    height: 124px;
+    justify-content: space-between;
+    padding: 8px 6px 6px;
+    position: absolute;
+    right: calc(50% - 125px);
+    top: 50%;
+    transform: translateY(-50%) rotate(4deg);
+    width: 76px;
+  }
+
+  .thumb-cekrir-speaker { background: var(--ark-color-neutral-200); border-radius: 4px; height: 3px; width: 17px; }
+  .thumb-cekrir-notification { align-items: center; background: var(--ark-color-neutral-50); border: 1px solid var(--ark-color-border); border-radius: 7px; display: flex; gap: 5px; padding: 6px 4px; width: 100%; }
+  .thumb-cekrir-status { align-items: center; background: var(--ark-color-accent-soft); border-radius: 50%; color: var(--ark-color-accent); display: flex; flex: 0 0 19px; height: 19px; justify-content: center; }
+  .thumb-cekrir-status svg { fill: none; height: 12px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 12px; }
+  .thumb-cekrir-copy { display: flex; flex: 1; flex-direction: column; gap: 3px; }
+  .thumb-cekrir-copy i, .thumb-cekrir-copy b, .thumb-cekrir-copy small { background: var(--ark-color-neutral-200); border-radius: 2px; height: 3px; width: 100%; }
+  .thumb-cekrir-copy i { background: var(--ark-color-accent); width: 75%; }
+  .thumb-cekrir-copy small { width: 60%; }
+  .thumb-cekrir-home { border: 1px solid var(--ark-color-neutral-200); border-radius: 50%; height: 8px; width: 8px; }
+
+  .thumb-cekrir-scan { animation: cekrir-scan 2.8s var(--ark-ease-standard, ease-in-out) infinite; background: var(--ark-color-accent); height: 2px; left: calc(50% - 120px); opacity: 0; position: absolute; top: calc(50% - 45px); transform: rotate(-5deg); width: 130px; }
+  .thumb-cekrir-signal { animation: cekrir-signal 2.8s var(--ark-ease-standard, ease-in-out) infinite; border: 1px solid var(--ark-color-accent); border-radius: 50%; height: 11px; opacity: 0; position: absolute; right: calc(50% - 42px); top: calc(50% - 4px); width: 11px; }
+  .thumb-cekrir-signal--two { animation-delay: 350ms; }
+
+  @keyframes cekrir-scan {
+    0%, 12% { opacity: 0; transform: translateY(-24px) rotate(-5deg); }
+    22%, 54% { opacity: .75; }
+    64%, 100% { opacity: 0; transform: translateY(25px) rotate(-5deg); }
+  }
+  @keyframes cekrir-signal {
+    0%, 45% { opacity: 0; transform: scale(.35); }
+    60% { opacity: .55; }
+    85%, 100% { opacity: 0; transform: scale(1.8); }
+  }
+
+  @media (max-width: 380px) {
+    .thumb-cekrir-package { left: calc(50% - 106px); transform: translateY(-50%) scale(.86) rotate(-5deg); }
+    .thumb-cekrir-phone { right: calc(50% - 112px); transform: translateY(-50%) scale(.86) rotate(4deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .thumb-cekrir-scan, .thumb-cekrir-signal { animation: none; opacity: .45; }
+    .thumb-cekrir-scan { transform: rotate(-5deg); }
+    .thumb-cekrir-signal--two { opacity: .2; }
+  }
+</style>
