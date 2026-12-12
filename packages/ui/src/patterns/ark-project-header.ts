@@ -21,6 +21,12 @@ const PINNED_BOTTOM_PROP = "--ark-project-header-pinned-bottom";
  */
 let pinnedBottomOwner: symbol | null = null;
 
+/** Shared inline-style snapshot while one or more headers own scroll anchoring. */
+let scrollAnchoringOwner: symbol | null = null;
+let scrollAnchoringRoot: HTMLElement | null = null;
+let previousOverflowAnchor = "";
+let previousOverflowAnchorPriority = "";
+
 /** An element's current translateY in px, 0 when it is not transformed. */
 function translateYOf(el: HTMLElement): number {
   const transform = getComputedStyle(el).transform;
@@ -448,14 +454,43 @@ export class ArkProjectHeader extends LitElement {
   private _anchoredRoot: HTMLElement | null = null;
 
   private _disableScrollAnchoring() {
-    if (this._anchoredRoot) return;
+    if (scrollAnchoringOwner === this._ownerToken) return;
     const root = document.documentElement;
+    if (scrollAnchoringOwner === null) {
+      scrollAnchoringRoot = root;
+      previousOverflowAnchor = root.style.getPropertyValue("overflow-anchor");
+      previousOverflowAnchorPriority = root.style.getPropertyPriority("overflow-anchor");
+    }
     root.style.setProperty("overflow-anchor", "none");
+    scrollAnchoringOwner = this._ownerToken;
     this._anchoredRoot = root;
   }
 
   private _restoreScrollAnchoring() {
-    this._anchoredRoot?.style.removeProperty("overflow-anchor");
+    if (scrollAnchoringOwner === this._ownerToken && scrollAnchoringRoot) {
+      const root = scrollAnchoringRoot;
+      // An application may have changed the inline property while the header
+      // was mounted. Restore our snapshot only while our own value is still in
+      // place, so teardown does not overwrite that later change.
+      if (
+        root.style.getPropertyValue("overflow-anchor") === "none" &&
+        root.style.getPropertyPriority("overflow-anchor") === ""
+      ) {
+        if (previousOverflowAnchor) {
+          root.style.setProperty(
+            "overflow-anchor",
+            previousOverflowAnchor,
+            previousOverflowAnchorPriority,
+          );
+        } else {
+          root.style.removeProperty("overflow-anchor");
+        }
+      }
+      scrollAnchoringOwner = null;
+      scrollAnchoringRoot = null;
+      previousOverflowAnchor = "";
+      previousOverflowAnchorPriority = "";
+    }
     this._anchoredRoot = null;
   }
 
