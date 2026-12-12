@@ -4,8 +4,10 @@ const baseURL = "http://127.0.0.1:6106";
 
 export default defineConfig({
   testDir: "./tests/browser",
+  updateSnapshots: "none",
   forbidOnly: !!process.env.CI,
   reporter: [["list"], ["html", { open: "never" }]],
+  expect: { toHaveScreenshot: { animations: "disabled", maxDiffPixels: 0 } },
   use: {
     baseURL,
     browserName: "chromium",

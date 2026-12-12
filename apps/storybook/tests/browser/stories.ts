@@ -1,7 +1,9 @@
+import { serveFonts } from "./fonts";
 import { expect, type Page } from "@playwright/test";
 
 export async function story(page: Page, id: string) {
-  await page.goto(`/iframe.html?id=${id}&viewMode=story`, { waitUntil: "domcontentloaded" });
+  await serveFonts(page);
+  await page.goto(`/iframe.html?id=${id}&viewMode=story`);
   await expect(page.locator("#storybook-root")).toBeVisible();
 }
 

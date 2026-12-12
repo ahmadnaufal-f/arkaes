@@ -45,6 +45,7 @@ jobs:
   browser:
     name: Storybook browser checks
     runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.66.0-noble-amd64@sha256:53d5d5e3cd8179ce4918b00797931f5bc2c4ea4963349bef423e6d43628308e9
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +55,6 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @arkaes/storybook exec playwright install --with-deps --only-shell chromium
       - run: pnpm exec turbo run build --filter=@arkaes/storybook
       - run: pnpm --filter @arkaes/storybook test:browser --update-snapshots=none
       - uses: actions/upload-artifact@v4
