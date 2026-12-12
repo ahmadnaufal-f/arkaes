@@ -230,18 +230,31 @@ export class ArkCursor extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
+    if (this.hasUpdated) this._cacheDomRefs();
     this._pointerMedia = window.matchMedia(POINTER_QUERY);
     this._pointerMedia.addEventListener("change", this._evaluate);
     this._evaluate();
   }
 
   protected override firstUpdated() {
+    this._cacheDomRefs();
+  }
+
+  private _cacheDomRefs() {
     this._mover = this.renderRoot.querySelector<HTMLElement>(".mover");
     this._chip = this.renderRoot.querySelector<HTMLElement>(".chip");
     // The chip starts unflipped and is laid out even while opacity-hidden, so
     // offsetLeft/Top are the resolved --ark-cursor-label-offset-* values.
     this._chipOffsetX = this._chip?.offsetLeft ?? 0;
     this._chipOffsetY = this._chip?.offsetTop ?? 0;
+    if (this._mover) {
+      this._mover.style.transform = `translate3d(${this._mouseX}px, ${this._mouseY}px, 0)`;
+    }
+    if (this._chip) {
+      this._chipWidth = this._chip.offsetWidth;
+      this._chipHeight = this._chip.offsetHeight;
+    }
+    this._updatePlacement();
   }
 
   protected override updated(changed: Map<PropertyKey, unknown>) {
