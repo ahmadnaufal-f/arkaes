@@ -1,4 +1,4 @@
-// Lightweight retrieval types + formatting, free of any openai/supabase imports
+// Lightweight retrieval types + formatting, free of OpenAI and database imports
 // so `knowledge.ts` (and thus the prompt builder) can use them without pulling
 // in the heavy server SDKs.
 

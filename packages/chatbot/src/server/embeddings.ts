@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 
 // text-embedding-3-small produces 1536-dim vectors. Keep this in sync with the
-// `vector(1536)` column and `match_documents` signature in the SQL migration.
+// `vector(1536)` column in the PostgreSQL schema.
 export const DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small";
 export const EMBEDDING_DIMENSIONS = 1536;
 

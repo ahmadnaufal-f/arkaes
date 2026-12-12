@@ -1,5 +1,9 @@
 # Arkhe — Server-Side Data Architecture
 
+For the Prisma Postgres version of the knowledge store, see the
+[database setup and migration guide](../postgres/README.md). This document
+records the original Supabase implementation used in the case study.
+
 > Knowledge dump of everything inside `packages/chatbot/src/server`, written to
 > feed a case study on the data architecture behind **Arkhe**, the AI assistant
 > that answers questions about Ahmad Naufal's portfolio.

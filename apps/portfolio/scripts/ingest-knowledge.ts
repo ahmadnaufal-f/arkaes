@@ -1,19 +1,19 @@
 /**
- * Ingest the portfolio's own content into the Supabase RAG store.
+ * Ingest the portfolio's own content into the PostgreSQL RAG store.
  *
  *   pnpm --filter @arkaes/portfolio ingest            # ingest site content
- *   pnpm --filter @arkaes/portfolio ingest --clear    # wipe first, then ingest
+ *   pnpm --filter @arkaes/portfolio ingest --clear    # replace all existing knowledge
  *   pnpm --filter @arkaes/portfolio ingest --dry-run  # preview, no writes
  *
- * Requires SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and OPENAI_API_KEY (loaded
- * from apps/portfolio/.env). The service-role key bypasses RLS — keep it secret.
+ * Requires DATABASE_URL and OPENAI_API_KEY (loaded from apps/portfolio/.env).
  */
 import { readdir, readFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as loadEnv } from "dotenv";
 import {
-  createSupabaseIngestor,
+  createPostgresIngestor,
+  createPostgresPool,
   type IngestDocument,
 } from "@arkaes/chatbot/server";
 
@@ -192,21 +192,17 @@ const main = async () => {
     return;
   }
 
-  const ingestor = createSupabaseIngestor({
-    supabaseUrl: requireEnv("SUPABASE_URL"),
-    supabaseKey: requireEnv("SUPABASE_SERVICE_ROLE_KEY"),
-    openaiApiKey: requireEnv("OPENAI_API_KEY"),
-  });
-
-  if (shouldClear) {
-    const removed = await ingestor.clearAll();
-    console.log(`Cleared ${removed} existing rows.`);
+  const openaiApiKey = requireEnv("OPENAI_API_KEY");
+  const pool = createPostgresPool(requireEnv("DATABASE_URL"));
+  try {
+    const ingestor = createPostgresIngestor({ pool, openaiApiKey });
+    const result = await ingestor.ingest(documents, { replace: shouldClear ? "all" : undefined });
+    console.log(
+      `Ingested ${result.documents} documents → ${result.chunks} chunks.`,
+    );
+  } finally {
+    await pool.end();
   }
-
-  const result = await ingestor.ingest(documents);
-  console.log(
-    `Ingested ${result.documents} documents → ${result.chunks} chunks.`,
-  );
 };
 
 main().catch((error: unknown) => {

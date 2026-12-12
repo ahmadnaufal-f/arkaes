@@ -127,15 +127,14 @@ export const prerender = false;
       <h1>Knowledge admin</h1>
       <p class="lede">
         Add documents to the Arkhe RAG store. Content is chunked, embedded, and
-        saved to Supabase pgvector. Use <strong>Edit</strong> on a loaded source
+        saved to Prisma Postgres. Use <strong>Edit</strong> on a loaded source
         to pull its original text back into the form and replace it.
       </p>
 
       {
         !ragConfigured && (
           <div class="disabled-note">
-            Supabase is not configured. Set <code>SUPABASE_URL</code>,
-            <code>SUPABASE_SERVICE_ROLE_KEY</code>, and
+            The knowledge database is not configured. Set <code>DATABASE_URL</code> and
             <code>OPENAI_API_KEY</code> to enable ingestion.
           </div>
         )
