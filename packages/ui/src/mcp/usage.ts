@@ -4,14 +4,27 @@ import { readFile, usageDir } from "./paths";
 
 const cache = new Map<string, string | null>();
 
+const familyByTag = new Map<string, string>([
+  ...["root", "trigger", "portal", "overlay", "content", "title", "description", "close"]
+    .map((part): [string, string] => [`ark-dialog-${part}`, "ark-dialog"]),
+  ...["root", "brand", "links", "cta", "mobile-toggle", "mobile-menu"]
+    .map((part): [string, string] => [`ark-navigation-${part}`, "ark-navigation"]),
+  ["ark-nav-link", "ark-navigation"],
+]);
+
 /**
- * Load the authored usage snippet for a tag, if one exists. Snippets live in
- * `usage/<tag>.md` and are the canonical source for idiomatic composition —
- * especially slot arrangements, which the manifest represents poorly.
+ * Load an exact usage snippet first, then fall back to the documented family.
+ * The caller supplies a tag from the component manifest.
  */
 export function loadUsage(tagName: string): string | null {
-  if (cache.has(tagName)) return cache.get(tagName) as string | null;
-  const path = join(usageDir(), `${tagName}.md`);
+  const cached = cache.get(tagName);
+  if (cached !== undefined) return cached;
+  if (!/^ark-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(tagName)) return null;
+
+  const directory = usageDir();
+  const exactPath = join(directory, `${tagName}.md`);
+  const family = familyByTag.get(tagName);
+  const path = existsSync(exactPath) || !family ? exactPath : join(directory, `${family}.md`);
   const content = existsSync(path) ? readFile(path).trim() : null;
   cache.set(tagName, content);
   return content;
