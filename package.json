@@ -4,6 +4,9 @@
   "private": true,
   "packageManager": "pnpm@12.29.0",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "postinstall": "pnpm --filter @arkaes/tokens run generate && pnpm --filter @arkaes/ui run emit-css",
     "build": "turbo build",
