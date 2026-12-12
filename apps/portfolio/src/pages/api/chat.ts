@@ -125,7 +125,7 @@ const allowedOrigins = (process.env.CHAT_ALLOWED_ORIGINS ?? "")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-// RAG retriever — only when Supabase is configured. Without it the handler
+// RAG retriever — only when PostgreSQL is configured. Without it the handler
 // falls back to the static knowledge base built above.
 const handler = createChatHandler({
   apiKey: process.env.OPENAI_API_KEY ?? "",

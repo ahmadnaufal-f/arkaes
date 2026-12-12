@@ -13,5 +13,5 @@ export default defineConfig({
   clean: true,
   unbundle: true,
   // Declared dependencies stay external.
-  external: ["lit", "openai", "@supabase/supabase-js", /^@arkaes\//],
+  external: ["lit", "openai", "pg", /^@arkaes\//],
 });

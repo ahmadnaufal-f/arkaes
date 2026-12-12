@@ -61,11 +61,9 @@ export const POST: APIRoute = async ({ request }) => {
     metadata = body.metadata as Record<string, unknown>;
   }
 
-  if (body.replaceSource === true && source) {
-    await ingestor.clearSource(source);
-  }
-
-  const result = await ingestor.ingest([{ content, source, metadata }]);
+  const result = await ingestor.ingest([{ content, source, metadata }], {
+    replace: body.replaceSource === true && source ? "sources" : undefined,
+  });
   return json({ ok: true, ...result });
 };
 

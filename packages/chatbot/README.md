@@ -82,7 +82,7 @@ with the per-request knowledge appended by `buildSystemPrompt`. Edit
   are capped at `maxMessages` (12) turns and `maxMessageLength` (4000) chars.
 - **Method check** — non-`POST` requests get a `405`.
 
-## RAG (Supabase pgvector)
+## RAG (PostgreSQL with pgvector)
 
 Retrieval is optional and **degrades gracefully** — if no retriever is passed,
 or a lookup fails, the handler falls back to the static `knowledge` base.
@@ -91,17 +91,18 @@ Server primitives (all from `@arkaes/chatbot/server`):
 
 - `createEmbedder` — OpenAI embeddings (`text-embedding-3-small`, 1536 dims).
 - `chunkText` — paragraph-aware chunking for ingestion.
-- `createSupabaseIngestor` — chunk + embed + insert (`ingest`, `clearAll`,
+- `createPostgresPool` — share a server-side PostgreSQL connection pool.
+- `createPostgresIngestor` — chunk + embed + insert (`ingest`, `clearAll`,
   `clearSource`).
-- `createSupabaseRetriever` — embed the query and call the `match_documents`
-  RPC for nearest-neighbour chunks.
+- `createPostgresRetriever` — embed the query and retrieve nearest-neighbour
+  chunks with pgvector cosine distance.
 
 ```ts
-import { createChatHandler, createSupabaseRetriever } from "@arkaes/chatbot/server";
+import { createChatHandler, createPostgresPool, createPostgresRetriever } from "@arkaes/chatbot/server";
 
-const retriever = createSupabaseRetriever({
-  supabaseUrl: process.env.SUPABASE_URL!,
-  supabaseKey: process.env.SUPABASE_SERVICE_ROLE_KEY!,
+const pool = createPostgresPool(process.env.DATABASE_URL!);
+const retriever = createPostgresRetriever({
+  pool,
   openaiApiKey: process.env.OPENAI_API_KEY!,
 });
 
@@ -110,7 +111,7 @@ createChatHandler({ apiKey, knowledge, retriever });
 
 The handler retrieves on the latest user message and injects the chunks into
 the prompt's "Retrieved portfolio knowledge" block, ranked above the static
-profile. SQL schema + setup live in `supabase/` at the repo root; ingest with
+profile. See the [database setup and migration guide](../../postgres/README.md). Ingest with
 `pnpm --filter @arkaes/portfolio ingest`.
 
 ### Source citations

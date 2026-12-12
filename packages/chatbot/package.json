@@ -56,11 +56,12 @@
   "dependencies": {
     "@arkaes/tokens": "workspace:^",
     "@arkaes/ui": "workspace:^",
-    "@supabase/supabase-js": "^2.108.2",
     "lit": "^3.3.0",
-    "openai": "^6.45.0"
+    "openai": "^6.45.0",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@types/pg": "^8.23.1",
     "tsdown": "^0.22.3",
     "vitest": "^3.0.0"
   }

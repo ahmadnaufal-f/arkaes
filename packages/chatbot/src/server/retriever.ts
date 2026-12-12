@@ -1,4 +1,4 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Pool } from "pg";
 import {
   createEmbedder,
   DEFAULT_EMBEDDING_MODEL,
@@ -19,17 +19,12 @@ export interface Retriever {
   retrieve(query: string, options?: RetrieveOptions): Promise<RetrievedChunk[]>;
 }
 
-export interface SupabaseRetrieverOptions {
-  supabaseUrl: string;
-  supabaseKey: string;
+export interface PostgresRetrieverOptions {
+  pool: Pool;
   openaiApiKey: string;
   /** Reuse an embedder instead of constructing one from `openaiApiKey`. */
   embedder?: Embedder;
   embeddingModel?: string;
-  /** Reuse a Supabase client. */
-  client?: SupabaseClient;
-  /** RPC function name. Default "match_documents". */
-  matchFunction?: string;
   matchCount?: number;
   minSimilarity?: number;
 }
@@ -42,21 +37,13 @@ interface MatchRow {
 }
 
 /**
- * Create a retriever backed by Supabase pgvector. It embeds the query with
- * OpenAI and calls the `match_documents` RPC for nearest-neighbour chunks.
+ * Embed the query with OpenAI and find nearest-neighbour chunks with pgvector.
  */
-export const createSupabaseRetriever = (
-  options: SupabaseRetrieverOptions,
+export const createPostgresRetriever = (
+  options: PostgresRetrieverOptions,
 ): Retriever => {
-  const matchFunction = options.matchFunction ?? "match_documents";
   const defaultMatchCount = options.matchCount ?? 5;
   const defaultMinSimilarity = options.minSimilarity ?? 0.3;
-
-  const client =
-    options.client ??
-    createClient(options.supabaseUrl, options.supabaseKey, {
-      auth: { persistSession: false },
-    });
 
   const embedder =
     options.embedder ??
@@ -75,14 +62,15 @@ export const createSupabaseRetriever = (
         retrieveOptions.minSimilarity ?? defaultMinSimilarity;
 
       const embedding = await embedder.embed(trimmed);
-      const { data, error } = await client.rpc(matchFunction, {
-        query_embedding: embedding,
-        match_count: matchCount,
-        filter: retrieveOptions.filter ?? {},
-      });
-      if (error) throw new Error(`Retrieval failed: ${error.message}`);
+      const { rows } = await options.pool.query<MatchRow>(
+        `select content, source, metadata, 1 - (embedding <=> $1::vector) as similarity
+         from public.documents
+         where embedding is not null and metadata @> $2::jsonb
+         order by embedding <=> $1::vector
+         limit $3`,
+        [JSON.stringify(embedding), JSON.stringify(retrieveOptions.filter ?? {}), matchCount],
+      );
 
-      const rows = (data ?? []) as MatchRow[];
       return rows
         .filter((row) => row.similarity >= minSimilarity)
         .map((row) => ({
