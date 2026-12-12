@@ -1098,8 +1098,8 @@ export class ArkNavigationCta extends LitElement {
     }
 
     .cta:focus-visible {
-      box-shadow: var(--ark-shadow-focus);
-      outline: none;
+      outline: 2px solid var(--ark-color-focus);
+      outline-offset: 4px;
     }
 
     ark-spinner {
