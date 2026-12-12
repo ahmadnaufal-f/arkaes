@@ -83,6 +83,7 @@ export class ArkRadioGroup extends LitElement {
   private readonly _hintId = `ark-radio-group-hint-${Math.random().toString(36).substring(2, 9)}`;
   private _defaultValue = "";
   private _hasCapturedDefault = false;
+  private _radioObserver?: MutationObserver;
 
   override connectedCallback() {
     super.connectedCallback();
@@ -94,11 +95,19 @@ export class ArkRadioGroup extends LitElement {
 
     this.addEventListener("ark-radio-select", this._handleRadioSelect as EventListener);
     this.addEventListener("keydown", this._handleKeyDown);
+    this._radioObserver = new MutationObserver(() => this._syncRadios());
+    this._radioObserver.observe(this, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["disabled"],
+    });
   }
 
   override disconnectedCallback() {
     this.removeEventListener("ark-radio-select", this._handleRadioSelect as EventListener);
     this.removeEventListener("keydown", this._handleKeyDown);
+    this._radioObserver?.disconnect();
+    this._radioObserver = undefined;
     super.disconnectedCallback();
   }
 
@@ -122,16 +131,14 @@ export class ArkRadioGroup extends LitElement {
   }
 
   private _getEnabledRadios() {
-    return this._getRadios().filter((radio) => !radio.disabled && !radio.groupDisabled);
+    return this.disabled ? [] : this._getRadios().filter((radio) => !radio.disabled);
   }
 
   private _syncRadios() {
     const radios = this._getRadios();
-    const enabledRadios = radios.filter((radio) => !radio.disabled && !radio.groupDisabled);
-    const checkedRadio = radios.find((radio) => radio.value === this.value);
-    const tabbableRadio = checkedRadio && !checkedRadio.disabled && !checkedRadio.groupDisabled
-      ? checkedRadio
-      : enabledRadios[0];
+    const enabledRadios = this.disabled ? [] : radios.filter((radio) => !radio.disabled);
+    const tabbableRadio =
+      enabledRadios.find((radio) => radio.value === this.value) ?? enabledRadios[0];
 
     radios.forEach((radio) => {
       radio.name = this.name;
@@ -154,7 +161,9 @@ export class ArkRadioGroup extends LitElement {
 
     if (previousValue === this.value) return;
 
-    radio.notifySelectionChange();
+    // Radio-level events must not bubble: the group emits the public selection
+    // events itself, and bubbling both would deliver each event twice upstream.
+    radio.notifySelectionChange({ bubbles: false });
     this.dispatchEvent(
       new CustomEvent("input", {
         bubbles: true,
