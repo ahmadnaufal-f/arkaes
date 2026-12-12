@@ -47,11 +47,7 @@ export class ArkDialogRoot extends LitElement {
       this._open = val;
       this.requestUpdate("open", oldVal);
       this._updateChildren();
-      this._handleScrollLock(val);
-      // Before focus restoration: the element focus returns to is usually out
-      // in the page, and an inert element cannot take focus.
-      this._handleBackgroundInert(val);
-      this._handleFocusRestoration(val);
+      if (this.isConnected) this._syncModalState(val);
     }
   }
 
@@ -61,18 +57,28 @@ export class ArkDialogRoot extends LitElement {
     }
   `;
 
-  constructor() {
-    super();
+  override connectedCallback() {
+    super.connectedCallback();
     this.addEventListener("ark-dialog:open", this._handleOpenEvent);
     this.addEventListener("ark-dialog:close", this._handleCloseEvent);
+    if (this.open) this._syncModalState(true);
   }
 
   override disconnectedCallback() {
     this.removeEventListener("ark-dialog:open", this._handleOpenEvent);
     this.removeEventListener("ark-dialog:close", this._handleCloseEvent);
-    this._handleScrollLock(false);
-    this._handleBackgroundInert(false);
+    if (this.open) {
+      this.open = false;
+      this._syncModalState(false);
+    }
     super.disconnectedCallback();
+  }
+
+  private _syncModalState(open: boolean) {
+    this._handleScrollLock(open);
+    // Lift inert before returning focus to the trigger.
+    this._handleBackgroundInert(open);
+    this._handleFocusRestoration(open);
   }
 
   private _handleOpenEvent = (e: Event) => {
@@ -203,8 +209,8 @@ export class ArkDialogTrigger extends LitElement {
     this._requestOpen();
   };
 
-  constructor() {
-    super();
+  override connectedCallback() {
+    super.connectedCallback();
     // Bound on the host, not the shadow wrapper: the control is a light-DOM
     // child, so its keydown reaches this element by plain bubbling and does not
     // depend on the event crossing into the shadow tree.
@@ -431,9 +437,14 @@ export class ArkDialogContent extends LitElement {
       border: 1px solid var(--ark-color-border);
       border-radius: var(--ark-radius-xs);
       box-shadow: var(--ark-shadow-lg);
+      box-sizing: border-box;
       left: 50%;
+      max-block-size: calc(100vh - var(--ark-space-8));
+      max-block-size: calc(100dvh - var(--ark-space-8));
       max-width: calc(100vw - var(--ark-space-8));
       opacity: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
       padding: var(--ark-space-6);
       pointer-events: none;
       position: fixed;
@@ -461,15 +472,11 @@ export class ArkDialogContent extends LitElement {
 
   `;
 
-  constructor() {
-    super();
-    this.tabIndex = -1;
-    this.setAttribute("role", "dialog");
-    this.setAttribute("aria-modal", "true");
-  }
-
   override connectedCallback() {
     super.connectedCallback();
+    if (!this.hasAttribute("tabindex")) this.tabIndex = -1;
+    if (!this.hasAttribute("role")) this.setAttribute("role", "dialog");
+    if (!this.hasAttribute("aria-modal")) this.setAttribute("aria-modal", "true");
     window.addEventListener("keydown", this._handleKeyDown);
     const root = this.closest("ark-dialog-root");
     if (root) {

@@ -331,11 +331,23 @@ describe("ArkDialogOverlay", () => {
 // ---------------------------------------------------------------------------
 
 describe("ArkDialogContent", () => {
-  it("has role=dialog and aria-modal=true set from the constructor", () => {
-    // These attributes must exist before the element is even connected.
+  it("adds default dialog semantics on connection", () => {
     const content = document.createElement("ark-dialog-content");
+    expect(content).toBeInstanceOf(ArkDialogContent);
+    expect(content.attributes).toHaveLength(0);
+    mount().append(content);
     expect(content.getAttribute("role")).toBe("dialog");
     expect(content.getAttribute("aria-modal")).toBe("true");
+    expect(content.tabIndex).toBe(-1);
+  });
+
+  it("preserves explicit host semantics", () => {
+    const content = document.createElement("ark-dialog-content");
+    content.setAttribute("role", "alertdialog");
+    content.tabIndex = 0;
+    mount().append(content);
+    expect(content.getAttribute("role")).toBe("alertdialog");
+    expect(content.tabIndex).toBe(0);
   });
 
   it("dispatches ark-dialog:close when Escape is pressed and open is true", () => {
@@ -627,6 +639,32 @@ describe("ArkDialogTrigger keyboard", () => {
       new KeyboardEvent("keydown", { key: "a", bubbles: true, composed: true, cancelable: true }),
     );
 
+    expect(root.open).toBe(false);
+  });
+});
+
+describe("dialog reconnection", () => {
+  it("closes on disconnect and handles keyboard and close events after reconnect", async () => {
+    const host = mount();
+    const root = document.createElement("ark-dialog-root");
+    const trigger = document.createElement("ark-dialog-trigger");
+    const button = document.createElement("button");
+    trigger.append(button);
+    root.append(trigger, document.createElement("ark-dialog-content"));
+    host.append(root);
+
+    root.open = true;
+    expect(document.body.style.overflow).toBe("hidden");
+    root.remove();
+    expect(root.open).toBe(false);
+    expect(document.body.style.overflow).toBe("");
+
+    host.append(root);
+    await root.updateComplete;
+
+    button.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(root.open).toBe(true);
+    root.dispatchEvent(new CustomEvent("ark-dialog:close"));
     expect(root.open).toBe(false);
   });
 });
