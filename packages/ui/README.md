@@ -98,7 +98,7 @@ import "@arkaes/tokens/css";
 export function Demo() {
   return (
     <form>
-      <ArkInput onChange={(e) => console.log((e.target as HTMLInputElement).value)} />
+      <ArkInput onChange={(e) => console.log(e.detail.value)} />
       <ArkButton variant="primary">Submit</ArkButton>
     </form>
   );
@@ -107,16 +107,18 @@ export function Demo() {
 
 Reactive properties become typed props, and custom events are exposed as `on*` props:
 
-| Component | Event prop → DOM event |
-| --- | --- |
-| `ArkInput`, `ArkCheckbox`, `ArkToggle`, `ArkRadioGroup` | `onInput` → `input`, `onChange` → `change` |
-| `ArkRadio` | `onInput`, `onChange`, `onSelect` → `ark-radio-select` |
-| `ArkDropdown` | `onChange` → `change` |
-| `ArkAccordionItem` | `onToggle` → `ark-accordion:toggle` |
-| `ArkCarousel` | `onChange` → `ark-carousel:change` |
-| `ArkDialogRoot` | `onOpen` → `ark-dialog:open`, `onClose` → `ark-dialog:close` |
-| `ArkNavigationMobileToggle` | `onMenuToggle` → `ark-nav:menu-toggle` |
-| `ArkToast` | `onDismiss` → `ark-toast:dismiss` |
+| Component                   | Event prop → DOM event                                                                                                      |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `ArkInput`                  | `onInput` → `input`, `onChange` → `change` (`detail.value`)                                                                 |
+| `ArkCheckbox`, `ArkToggle`  | `onInput` → `input`, `onChange` → `change` (`detail.checked`, `detail.value`)                                               |
+| `ArkRadioGroup`             | `onInput` → `input`, `onChange` → `change` (`detail.value`)                                                                 |
+| `ArkRadio`                  | `onInput` / `onChange` (`detail.checked`, `detail.value`), `onSelect` → `ark-radio-select` (`detail.value`, `detail.radio`) |
+| `ArkDropdown`               | `onChange` → `change` (`detail.value`, `detail.name`)                                                                       |
+| `ArkAccordionItem`          | `onToggle` → `ark-accordion:toggle` (`detail.open`)                                                                         |
+| `ArkCarousel`               | `onChange` → `ark-carousel:change` (`detail.index`, `detail.total`)                                                         |
+| `ArkDialogRoot`             | `onOpen` → `ark-dialog:open`, `onClose` → `ark-dialog:close`                                                                |
+| `ArkNavigationMobileToggle` | `onMenuToggle` → `ark-nav:menu-toggle` (`detail.open`)                                                                      |
+| `ArkToast`                  | `onDismiss` → `ark-toast:dismiss` (`detail.id`)                                                                             |
 
 The wrappers carry the `"use client"` directive, so they work in React Server Component setups
 (e.g. the Next.js app router). Single-family subpaths like `@arkaes/ui/react/ark-dialog` are

@@ -1,6 +1,9 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
-import { ArkCarousel as ArkCarouselElement, defineArkCarousel } from "@arkaes/ui";
+import { createComponent, type EventName } from "@lit/react";
+import {
+  ArkCarousel as ArkCarouselElement,
+  defineArkCarousel,
+} from "@arkaes/ui";
 
 defineArkCarousel();
 
@@ -9,6 +12,8 @@ export const ArkCarousel = createComponent({
   tagName: "ark-carousel",
   elementClass: ArkCarouselElement,
   events: {
-    onChange: "ark-carousel:change",
+    onChange: "ark-carousel:change" as EventName<
+      CustomEvent<{ index: number; total: number }>
+    >,
   },
 });

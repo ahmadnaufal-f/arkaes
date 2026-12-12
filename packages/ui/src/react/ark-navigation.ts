@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
+import { createComponent, type EventName } from "@lit/react";
 import {
   ArkNavigationRoot as ArkNavigationRootElement,
   ArkNavigationBrand as ArkNavigationBrandElement,
@@ -48,7 +48,9 @@ export const ArkNavigationMobileToggle = createComponent({
   tagName: "ark-navigation-mobile-toggle",
   elementClass: ArkNavigationMobileToggleElement,
   events: {
-    onMenuToggle: "ark-nav:menu-toggle",
+    onMenuToggle: "ark-nav:menu-toggle" as EventName<
+      CustomEvent<{ open: boolean }>
+    >,
   },
 });
 

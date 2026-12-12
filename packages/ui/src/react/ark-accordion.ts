@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
+import { createComponent, type EventName } from "@lit/react";
 import {
   ArkAccordion as ArkAccordionElement,
   ArkAccordionItem as ArkAccordionItemElement,
@@ -19,6 +19,8 @@ export const ArkAccordionItem = createComponent({
   tagName: "ark-accordion-item",
   elementClass: ArkAccordionItemElement,
   events: {
-    onToggle: "ark-accordion:toggle",
+    onToggle: "ark-accordion:toggle" as EventName<
+      CustomEvent<{ open: boolean }>
+    >,
   },
 });

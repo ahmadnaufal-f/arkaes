@@ -1,6 +1,10 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
-import { ArkInput as ArkInputElement, InputType, defineArkInput } from "@arkaes/ui";
+import { createComponent, type EventName } from "@lit/react";
+import {
+  ArkInput as ArkInputElement,
+  InputType,
+  defineArkInput,
+} from "@arkaes/ui";
 
 defineArkInput();
 
@@ -9,8 +13,8 @@ export const ArkInput = createComponent({
   tagName: "ark-input",
   elementClass: ArkInputElement,
   events: {
-    onInput: "input",
-    onChange: "change",
+    onInput: "input" as EventName<CustomEvent<{ value: string }>>,
+    onChange: "change" as EventName<CustomEvent<{ value: string }>>,
   },
 });
 

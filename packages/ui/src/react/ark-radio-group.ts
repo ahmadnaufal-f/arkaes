@@ -1,6 +1,9 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
-import { ArkRadioGroup as ArkRadioGroupElement, defineArkRadioGroup } from "@arkaes/ui";
+import { createComponent, type EventName } from "@lit/react";
+import {
+  ArkRadioGroup as ArkRadioGroupElement,
+  defineArkRadioGroup,
+} from "@arkaes/ui";
 
 defineArkRadioGroup();
 
@@ -9,7 +12,7 @@ export const ArkRadioGroup = createComponent({
   tagName: "ark-radio-group",
   elementClass: ArkRadioGroupElement,
   events: {
-    onInput: "input",
-    onChange: "change",
+    onInput: "input" as EventName<CustomEvent<{ value: string }>>,
+    onChange: "change" as EventName<CustomEvent<{ value: string }>>,
   },
 });

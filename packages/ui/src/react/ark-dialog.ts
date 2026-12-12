@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
+import { createComponent, type EventName } from "@lit/react";
 import {
   ArkDialogRoot as ArkDialogRootElement,
   ArkDialogTrigger as ArkDialogTriggerElement,
@@ -21,8 +21,8 @@ export const ArkDialogRoot = createComponent({
   tagName: "ark-dialog-root",
   elementClass: ArkDialogRootElement,
   events: {
-    onOpen: "ark-dialog:open",
-    onClose: "ark-dialog:close",
+    onOpen: "ark-dialog:open" as EventName<CustomEvent<void>>,
+    onClose: "ark-dialog:close" as EventName<CustomEvent<void>>,
   },
 });
 
