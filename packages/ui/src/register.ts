@@ -14,6 +14,7 @@ import {
 } from "./primitives";
 import {
   defineArkAccordion,
+  defineArkBreadcrumbs,
   defineArkCard,
   defineArkCarousel,
   defineArkCursor,
@@ -23,6 +24,7 @@ import {
   defineArkMarkdown,
   defineArkNavigation,
   defineArkScrollTop,
+  defineArkTableOfContents,
   defineArkToast,
 } from "./components";
 import {
@@ -48,6 +50,7 @@ export const registerArkPrimitives = () => {
 
 export const registerArkComponents = () => {
   defineArkAccordion();
+  defineArkBreadcrumbs();
   defineArkCard();
   defineArkCarousel();
   defineArkCursor();
@@ -57,6 +60,7 @@ export const registerArkComponents = () => {
   defineArkMarkdown();
   defineArkNavigation();
   defineArkScrollTop();
+  defineArkTableOfContents();
   defineArkToast();
 };
 

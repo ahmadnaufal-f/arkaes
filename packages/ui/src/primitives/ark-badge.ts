@@ -66,7 +66,6 @@ export class ArkBadge extends LitElement {
       gap: var(--badge-gap);
       letter-spacing: var(--ark-letter-spacing-wide);
       line-height: 1;
-      text-transform: uppercase;
     }
 
     /* The rule follows the label and runs to the end of the row, rather than

@@ -3,11 +3,12 @@
 // request time and rely on Vercel ISR for caching + on-demand revalidation
 // (see /api/revalidate). Mirrors rag.ts: reads server-only env and degrades to
 // "not configured" instead of crashing when the space/token are absent.
+import { getSecret } from "astro:env/server";
 import { createClient, type Entry, type EntryFieldTypes } from "contentful";
 
-const spaceId = process.env.CONTENTFUL_SPACE_ID;
-const deliveryToken = process.env.CONTENTFUL_DELIVERY_TOKEN;
-const environment = process.env.CONTENTFUL_ENVIRONMENT ?? "master";
+const spaceId = getSecret("CONTENTFUL_SPACE_ID");
+const deliveryToken = getSecret("CONTENTFUL_DELIVERY_TOKEN");
+const environment = getSecret("CONTENTFUL_ENVIRONMENT") ?? "master";
 
 export const contentfulConfigured = Boolean(spaceId && deliveryToken);
 

@@ -89,7 +89,6 @@
   font-family: var(--ark-font-mono);
   font-size: var(--ark-text-xs);
   letter-spacing: var(--ark-tracking-label);
-  text-transform: uppercase;
 }
 
 .internal-link-preview__title {

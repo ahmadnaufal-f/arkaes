@@ -66,7 +66,7 @@ Fresh HTML stored in the edge cache
 2. **API key.** Settings → API keys → add a key; copy the Space ID and the
    **Content Delivery API** access token.
 
-3. **Env vars.** Locally in `apps/portfolio/.env` and in the Vercel project:
+3. **Env vars.** Locally in `apps/portfolio/.env.local` (or `apps/portfolio/.env`) and in the Vercel project:
 
    ```sh
    CONTENTFUL_SPACE_ID=...
@@ -161,4 +161,4 @@ environment. Set both and redeploy.
 - `src/components/BlogListing.astro` — listing grid + category/tag filters
 - `src/pages/blog/index.astro`, `src/pages/blog/[slug].astro` — ISR routes
 - `src/pages/api/revalidate.ts` — webhook → ISR cache refresh
-- `/blogs` permanently redirects to `/blog` (`vercel.json`)
+- `/blogs` permanently redirects to `/blog` in Astro, including in local development.

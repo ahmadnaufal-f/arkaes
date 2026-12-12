@@ -114,7 +114,6 @@ export class ArkButton extends LitElement {
       padding: var(--button-padding);
       position: relative;
       text-decoration: none;
-      text-transform: uppercase;
       transition:
         background var(--ark-duration-normal) var(--ark-ease-out),
         border-color var(--ark-duration-normal) var(--ark-ease-out),

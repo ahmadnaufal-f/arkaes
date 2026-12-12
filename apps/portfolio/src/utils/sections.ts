@@ -1,5 +1,5 @@
 // Section splitting and plain-text extraction for the long-form pages (case
-// studies, projects, about). The markdown rendering itself is @arkaes/ui's
+// studies and projects). The markdown rendering itself is @arkaes/ui's
 // shared renderer — see renderSectionHtml at the bottom.
 import { renderMarkdown } from "@arkaes/ui/markdown";
 

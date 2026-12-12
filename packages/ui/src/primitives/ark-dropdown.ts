@@ -217,7 +217,7 @@ export class ArkDropdown extends LitElement {
     }
 
     .option {
-      border-radius: var(--ark-radius-xs);
+      border-radius: var(--ark-radius-sm);
       color: var(--ark-color-text);
       cursor: var(--ark-cursor-interactive, pointer);
       font-size: var(--ark-text-sm);

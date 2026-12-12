@@ -1,19 +1,23 @@
-.page-section {
+.about-page {
+  --about-toc-offset: calc(var(--ark-space-20) + var(--ark-space-2));
+
   margin-inline: auto;
   max-width: 1120px;
   padding: 160px 0 120px;
   width: min(calc(100% - (var(--site-content-gutter) * 2)), 1120px);
 }
 
-.page-section.narrow {
-  max-width: 860px;
+.about-content {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ark-measure-md));
+  margin-block-start: var(--ark-space-16);
 }
 
-.about-accordion {
-  margin-top: var(--ark-space-16);
+.about-content > ark-table-of-contents[has-contents] {
+  margin-block-end: var(--ark-space-6);
 }
 
-/* Animated portrait at the top of the Summary section, centered and framed. */
+/* Animated portrait above the summary, centered and framed. */
 .about-summary-portrait {
   border: 1px solid var(--ark-color-border);
   border-radius: var(--ark-radius-md);
@@ -23,13 +27,6 @@
   max-width: 240px;
   width: 100%;
 }
-
-/* Body copy inside ark-accordion-item.
-
-   Subheadings, figures, proof cards and lists are styled by
-   @arkaes/ui/markdown.css — the proof-card treatment used to live only here,
-   which is why the same syntax rendered unstyled inside a case study. What
-   stays is this page's own measure and colour. */
 
 ark-markdown.about-body {
   color: var(--ark-color-text-muted);
@@ -43,16 +40,50 @@ ark-markdown.about-body :is(p, li) {
   line-height: var(--ark-leading-relaxed);
 }
 
+ark-markdown.about-body > h2:first-child {
+  margin-block-start: 0;
+}
+
+ark-markdown.about-body :is(h2, h3, h4, h5, h6)[id] {
+  scroll-margin-top: var(--about-toc-offset);
+}
+
 /* Closing navigation: a single ghost link back to the homepage. */
 .about-footer-nav {
   border-top: 1px solid var(--ark-color-border);
   margin-top: var(--ark-space-16);
+  max-inline-size: var(--ark-measure-md);
   padding-top: var(--ark-space-8);
 }
 
+@media (min-width: 901px) {
+  .about-content:has(> ark-table-of-contents[has-contents]) {
+    align-items: start;
+    column-gap: clamp(var(--ark-space-12), 8vw, var(--ark-space-24));
+    grid-template-columns: minmax(0, var(--ark-measure-md)) minmax(12rem, 15rem);
+  }
+
+  .about-content > ark-table-of-contents[has-contents] {
+    --ark-toc-max-height: calc(100dvh - var(--about-toc-offset) - var(--ark-space-4));
+
+    grid-area: 1 / 2;
+    inset-block-start: var(--about-toc-offset);
+    margin-block-end: 0;
+    position: sticky;
+  }
+
+  .about-reading {
+    grid-area: 1 / 1;
+  }
+}
+
 @media (max-width: 900px) {
-  .page-section {
+  .about-page {
     padding: 140px 24px 86px;
     width: auto;
+  }
+
+  .about-content {
+    margin-block-start: var(--ark-space-8);
   }
 }

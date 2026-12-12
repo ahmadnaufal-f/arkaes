@@ -70,6 +70,7 @@ function translateYOf(el: HTMLElement): number {
  * never move.
  *
  * @summary Sticky project / case-study header.
+ * @slot breadcrumbs - Optional breadcrumb navigation above the eyebrow.
  * @slot visual - The page thumbnail / watermark visual.
  * @slot title - Overrides the `heading` attribute with custom markup.
  * @slot tag - The tag / stack chips.
@@ -159,7 +160,7 @@ export class ArkProjectHeader extends LitElement {
       /* The start padding carries the chrome clearance in both states — pinned
          at the top of the viewport, the hero slides under the nav, so the gap
          has to come from inside the hero rather than from a sticky offset. */
-      padding-block: calc(var(--_chrome-clearance) + var(--ark-space-2)) 36px;
+      padding-block: calc(var(--_chrome-clearance) + var(--ark-space-8)) 36px;
       padding-inline: var(--site-content-padding);
       position: sticky;
       top: var(--_stick-top);
@@ -216,7 +217,7 @@ export class ArkProjectHeader extends LitElement {
       width: 100%;
     }
 
-    /* Eyebrow + tags collapse away when the hero is stuck. The grid-rows
+    /* Breadcrumbs, eyebrow and tags collapse away when the hero is stuck. The grid-rows
        1fr → 0fr trick animates the height smoothly (alongside the fade) and
        reclaims the space so the pinned header stays compact. */
     .meta-collapse {
@@ -237,6 +238,15 @@ export class ArkProjectHeader extends LitElement {
       opacity: 0;
     }
 
+    ::slotted([slot="breadcrumbs"]) {
+      display: block;
+      margin-block-end: var(--ark-space-6);
+    }
+
+    .hero.is-stuck slot[name="breadcrumbs"] {
+      visibility: hidden;
+    }
+
     /* Label then a rule running to the end of the row — the same treatment as
        ark-badge's eyebrow variant and the homepage section headers. */
     .eyebrow {
@@ -248,7 +258,6 @@ export class ArkProjectHeader extends LitElement {
       gap: var(--ark-space-5);
       letter-spacing: 0.16em;
       margin-bottom: 20px;
-      text-transform: uppercase;
     }
 
     .eyebrow::after {
@@ -505,6 +514,7 @@ export class ArkProjectHeader extends LitElement {
         <div class="meta">
           <div class="meta-collapse">
             <div class="meta-collapse-inner">
+              <slot name="breadcrumbs"></slot>
               ${when(
                 this.eyebrow,
                 () => html`<div class="eyebrow">${this.eyebrow}</div>`,

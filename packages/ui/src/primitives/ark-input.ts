@@ -221,18 +221,15 @@ export class ArkInput extends LitElement {
     }
 
     /* ── Hint text ───────────────────────────────────────────────── */
-    /* Fira Code, uppercase + letter-spaced — mandatory (SKILL.md §3) */
     .hint {
       color: var(--ark-color-text-subtle);
       font-family: var(--ark-font-mono);
       font-size: var(--hint-size);
       letter-spacing: var(--ark-tracking-label);
       line-height: var(--ark-leading-relaxed);
-      text-transform: uppercase;
     }
 
     /* ── Error message ───────────────────────────────────────────── */
-    /* Fira Code, uppercase + letter-spaced — mandatory (SKILL.md §3) */
     .error-msg {
       align-items: center;
       color: var(--ark-color-danger);
@@ -242,7 +239,6 @@ export class ArkInput extends LitElement {
       gap: var(--ark-space-1);
       letter-spacing: var(--ark-tracking-label);
       line-height: var(--ark-leading-relaxed);
-      text-transform: uppercase;
     }
     .error-icon {
       flex-shrink: 0;

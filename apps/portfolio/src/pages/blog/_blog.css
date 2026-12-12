@@ -4,6 +4,12 @@
      .blog-article-cover), so that floor became empty space between the title
      and the article. Let the header size to its own content here. */
   --ark-project-header-min-height: 0px;
+  /* Reserve space for the collapsed title before it has published a height.
+     Once measured, the same inset positions the sidebar and heading links. */
+  --blog-toc-offset: calc(max(
+    var(--ark-project-header-pinned-bottom, 0px),
+    var(--ark-space-24) + var(--ark-space-20)
+  ) + var(--ark-space-4));
 
   padding-bottom: 120px;
 }
@@ -40,6 +46,42 @@
   letter-spacing: 0.08em;
   margin-bottom: var(--ark-space-6);
   text-transform: uppercase;
+}
+
+.blog-article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ark-measure-md));
+}
+
+.blog-article-layout > ark-table-of-contents[has-contents] {
+  margin-block-end: var(--ark-space-6);
+}
+
+.blog-article-layout > ark-markdown :is(h2, h3, h4, h5, h6)[id] {
+  scroll-margin-top: var(--blog-toc-offset);
+}
+
+@media (min-width: 901px) {
+  .blog-article-layout:has(> ark-table-of-contents[has-contents]) {
+    align-items: start;
+    column-gap: clamp(var(--ark-space-12), 8vw, var(--ark-space-24));
+    grid-template-columns: minmax(0, var(--ark-measure-md)) minmax(12rem, 15rem);
+  }
+
+  .blog-article-layout > ark-table-of-contents[has-contents] {
+    --ark-toc-max-height: calc(100dvh - var(--blog-toc-offset) - var(--ark-space-4));
+
+    grid-column: 2;
+    grid-row: 1;
+    inset-block-start: var(--blog-toc-offset);
+    margin-block-end: 0;
+    position: sticky;
+  }
+
+  .blog-article-layout > ark-markdown {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }
 
 .blog-footer-nav {

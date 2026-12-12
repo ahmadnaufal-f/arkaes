@@ -359,8 +359,8 @@ readable as the values you supply.
 `ark-dropdown`, `ark-empty`, `ark-input`, `ark-radio`, `ark-radio-group`, `ark-spinner`,
 `ark-toggle`
 
-**Components:** `ark-accordion`, `ark-card` (+ subparts), `ark-carousel`, `ark-cursor`,
-`ark-dialog` (+ subparts), `ark-hero`, `ark-navigation` (+ subparts), `ark-toast`
+**Components:** `ark-accordion`, `ark-breadcrumbs`, `ark-card` (+ subparts), `ark-carousel`, `ark-cursor`,
+`ark-dialog` (+ subparts), `ark-hero`, `ark-navigation` (+ subparts), `ark-table-of-contents`, `ark-toast`
 
 **Patterns:** `ark-media-card`, `ark-page-header`, `ark-project-header`
 

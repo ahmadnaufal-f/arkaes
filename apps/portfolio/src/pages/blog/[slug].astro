@@ -78,11 +78,15 @@ const jsonLd = [
         )
       }
 
-      <ark-markdown
-        heading-style="article"
-        data-internal-link-previews
-        set:html={bodyHtml}
-      />
+      <div class="blog-article-layout">
+        <ark-table-of-contents for="blog-post-body" max-depth="4" min-sections="3" />
+        <ark-markdown
+          id="blog-post-body"
+          heading-style="article"
+          data-internal-link-previews
+          set:html={bodyHtml}
+        />
+      </div>
 
       <div class="blog-footer-nav">
         <ark-button href="/blog" variant="link">
