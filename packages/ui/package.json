@@ -147,7 +147,7 @@
   },
   "scripts": {
     "build": "tsdown && node ./scripts/postbuild-use-client.mjs && pnpm emit-css && pnpm manifest",
-    "emit-css": "tsx ./scripts/emit-markdown-css.ts",
+    "emit-css": "node --import tsx ./scripts/emit-markdown-css.ts",
     "manifest": "cem analyze",
     "prepack": "pnpm build",
     "check": "tsc -p tsconfig.json --noEmit",
@@ -157,11 +157,11 @@
   "dependencies": {
     "@arkaes/tokens": "workspace:^",
     "@lit/react": "^1.0.8",
-    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "github-slugger": "^2.0.0",
     "lit": "^3.3.0",
     "marked": "^18.0.9",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "react": ">=18.0.0",
@@ -181,12 +181,12 @@
     "@types/node": "^26.0.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "happy-dom": "^20.0.0",
+    "happy-dom": "^21.0.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "tsdown": "^0.22.3",
     "tsx": "^4.22.4",
-    "vitest": "^3.0.0"
+    "vitest": "^5.1.2"
   },
   "customElements": "custom-elements.json"
 }

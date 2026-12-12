@@ -17,9 +17,9 @@
     "lit": "^3.3.0"
   },
   "devDependencies": {
-    "@storybook/addon-docs": "^10.4.1",
-    "@storybook/web-components-vite": "^10.4.1",
+    "@storybook/addon-docs": "^11.0.5",
+    "@storybook/web-components-vite": "^11.0.5",
     "remark-gfm": "^4.0.1",
-    "storybook": "^10.4.1"
+    "storybook": "^11.0.5"
   }
 }

@@ -36,8 +36,7 @@ docs/               Planning notes and exported guideline documents
 Install pnpm if needed:
 
 ```sh
-corepack enable
-corepack prepare pnpm@10.34.5 --activate
+npm install --global pnpm@12.29.0
 ```
 
 Install dependencies:
