@@ -60,7 +60,7 @@ export class ArkAccordionItem extends LitElement {
 
   private _uid = `ark-acc-${Math.random().toString(36).slice(2, 9)}`;
   private _hasCompletedFirstUpdate = false;
-  private _realignScrollOnSettle = false;
+  private _realignScrollTimer = 0;
 
   heading = "";
   open = false;
@@ -146,6 +146,14 @@ export class ArkAccordionItem extends LitElement {
     .body-content {
       padding-bottom: var(--accordion-body-padding, 40px);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .body-clip,
+      .icon,
+      .heading-slot {
+        transition: none;
+      }
+    }
   `;
 
   override updated(changed: PropertyValues) {
@@ -155,13 +163,45 @@ export class ArkAccordionItem extends LitElement {
     // An item rendered `open` on load reaches this in its first update; scrolling
     // then would yank the viewport away from the top of the page on arrival.
     if (isFirstUpdate || !changed.has("open")) return;
+    window.clearTimeout(this._realignScrollTimer);
     if (!this.open || !this.autoScrollWhenExpanded) return;
 
     this._scrollTriggerToTop();
     // The body reveal animates over --accordion-duration, and in type="single" a
     // sibling above may be collapsing across the same window — either shifts this
     // trigger while the scroll above is in flight, so re-align once it settles.
-    this._realignScrollOnSettle = true;
+    this._realignScrollTimer = window.setTimeout(() => {
+      if (this.open) this._scrollTriggerToTop();
+    }, this._getAnimationDuration() + 50);
+  }
+
+  override disconnectedCallback() {
+    window.clearTimeout(this._realignScrollTimer);
+    super.disconnectedCallback();
+  }
+
+  override willUpdate(changed: PropertyValues) {
+    // Move focus while the panel is still focusable, before inert is applied.
+    if (changed.has("open") && !this.open) {
+      const active = this.ownerDocument.activeElement;
+      const panel = this.renderRoot.querySelector<HTMLElement>(".body-clip");
+      const slotted = panel?.querySelector("slot")?.assignedElements({ flatten: true }) ?? [];
+      const panelContainsFocus = panel?.contains(active) ||
+        slotted.some((node) => node.contains(active));
+      if (panelContainsFocus) {
+        this.renderRoot.querySelector<HTMLButtonElement>(".trigger")?.focus();
+      }
+    }
+  }
+
+  private _getAnimationDuration() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+    const panel = this.renderRoot.querySelector<HTMLElement>(".body-clip");
+    if (!panel) return 0;
+    return Math.max(0, ...getComputedStyle(panel).transitionDuration.split(",").map((part) => {
+      const duration = Number.parseFloat(part) || 0;
+      return part.trim().endsWith("ms") ? duration : duration * 1000;
+    }));
   }
 
   /**
@@ -183,17 +223,6 @@ export class ArkAccordionItem extends LitElement {
         : "smooth",
     });
   }
-
-  private _handleBodyTransitionEnd = (event: TransitionEvent) => {
-    if (event.target !== event.currentTarget) return;
-    if (event.propertyName !== "grid-template-rows") return;
-    if (!this._realignScrollOnSettle) return;
-
-    this._realignScrollOnSettle = false;
-    // A quick open → close leaves the flag set for a collapse transition; the
-    // item the user ended up on is closed, so there is nothing to scroll to.
-    if (this.open) this._scrollTriggerToTop();
-  };
 
   private _toggle() {
     this.open = !this.open;
@@ -248,7 +277,7 @@ export class ArkAccordionItem extends LitElement {
         class="body-clip"
         role="region"
         aria-labelledby=${triggerId}
-        @transitionend=${this._handleBodyTransitionEnd}
+        ?inert=${!this.open}
       >
         <div class="body-min">
           <div class="body-content">
