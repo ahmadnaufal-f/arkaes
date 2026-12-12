@@ -102,11 +102,9 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
  * @cssprop [--ark-nav-immersive-pill-inset-block=5px] - How far a pill reaches
  *   above and below its contents. Tuned to land the pills on the CTA's own
  *   height.
- * @cssprop [--ark-nav-immersive-pill-inset-inline=var(--ark-space-2)] - How far
- *   every pill reaches either side of its contents. Shared deliberately: since
- *   the contents stay pinned, this is also each pill's distance past the
- *   content gutter, so a pill with its own value would sit closer to the screen
- *   edge than its neighbours.
+ * @cssprop [--ark-nav-immersive-pill-inset-inline=var(--ark-space-8)] - Inline
+ *   padding for the floating pills. For the CTA, the border width is added to
+ *   this value to determine the anchor's full inline padding.
  * @cssprop [--ark-nav-immersive-pill-border-width=1px] - Pill outline width.
  *   Counted into the reach below, so it has to be set here rather than by
  *   restyling the border.
@@ -245,17 +243,10 @@ export class ArkNavigationRoot extends LitElement {
          it is handed straight back as negative margin, so the pill is the only
          thing that changes size — what is inside does not move.
 
-         The inline inset is shared by every pill, including the CTA, and that
-         is not a stylistic choice. The glyphs stay pinned to the content
-         gutter, so a pill's outward reach *is* its inline inset: give two pills
-         different insets and the leftmost and rightmost end up different
-         distances from the screen edge. It also means the hamburger pill is a
-         lozenge rather than a circle — the block inset is pinned at 5px, which
-         is what lands the pills on the CTA's own height, and matching that
-         inline would leave the wordmark with 5px of breathing room. Even edges
-         are worth more than a round hamburger. */
+         The CTA starts with its own padding and border, so it compensates only
+         for the difference between its original and floating padding. */
       --ark-nav-immersive-pill-inset-block: 5px;
-      --ark-nav-immersive-pill-inset-inline: var(--ark-space-2);
+      --ark-nav-immersive-pill-inset-inline: var(--ark-space-8);
       --ark-nav-immersive-pill-border-width: 1px;
       /* Total outward reach: what a pill adds on one side, and so exactly what
          it has to give back as negative margin. Derived once because it is the
@@ -284,7 +275,7 @@ export class ArkNavigationRoot extends LitElement {
       --ark-nav-immersive-pill-radius: var(--ark-radius-full);
       /* The desktop links ride in a pill of their own, and the resting 48px
          gap reads as three separate things once there is a border around it. */
-      --ark-nav-immersive-links-gap: var(--ark-space-6);
+      --ark-nav-immersive-links-gap: var(--ark-space-10);
       /* No fill for now — the gradient scrim read badly over real pages. The
          layer is still here and still sized to the floating row, so setting
          this property (or styling the scrim part) puts a fill back. */
@@ -399,13 +390,10 @@ export class ArkNavigationRoot extends LitElement {
         padding-inline: var(--ark-nav-immersive-pill-inset-inline);
       }
 
-      /* Every pill gives back exactly its reach, the CTA included — which is
-         what leaves the leftmost and rightmost of them the same distance from
-         the screen edge at every width. */
+      /* Give back the padding and border these pills gain. */
       & ::slotted(ark-navigation-brand),
       & ::slotted(ark-navigation-links),
-      & ::slotted(ark-navigation-mobile-toggle),
-      & ::slotted(ark-navigation-cta) {
+      & ::slotted(ark-navigation-mobile-toggle) {
         margin-inline: calc(var(--ark-nav-immersive-pill-reach-inline) * -1);
       }
 
@@ -438,17 +426,6 @@ export class ArkNavigationRoot extends LitElement {
          the ends. The hover underline goes: a straight 2px bar across the foot
          of a pill is clipped by the curve into a stub. Hover still reads
          through the background and border-colour change. */
-      /* The CTA reaches out by the same inset as the pills, so the rightmost
-         thing on a desktop bar clears the screen edge by exactly as much as the
-         brand does on the left. It has to grow from the inside, though: its
-         outline lives on the inner anchor while the pill fill is painted on the
-         host, and the two only coincide because the anchor stretches to fill
-         it. Padding on the host would pull them apart into a double pill, so
-         the anchor takes the padding (via --ark-nav-cta-inset-inline) and the
-         host takes the negative margin. It grows by the pills' whole reach
-         rather than their inset: the border in that figure is one the CTA was
-         already wearing on the solid bar, so padding is all it has left to
-         cover the same distance with. */
       & ::slotted(ark-navigation-cta) {
         align-items: stretch;
         border-radius: var(--ark-nav-immersive-pill-radius);
@@ -897,7 +874,6 @@ export class ArkNavLink extends LitElement {
       letter-spacing: var(--ark-letter-spacing-mono);
       position: relative;
       text-decoration: none;
-      text-transform: uppercase;
       transition: color var(--ark-duration-fast) var(--ark-ease-standard);
     }
 
@@ -1033,7 +1009,12 @@ export class ArkNavigationCta extends LitElement {
 
   static override styles = css`
     :host {
+      --_cta-resting-padding-inline: 22px;
+      --_cta-padding-inline: var(--ark-nav-cta-inset-inline, var(--_cta-resting-padding-inline));
+
       display: inline-flex;
+      /* Reclaim the anchor's extra padding so the label stays in place. */
+      margin-inline: calc(var(--_cta-resting-padding-inline) - var(--_cta-padding-inline));
     }
 
     .cta {
@@ -1052,13 +1033,9 @@ export class ArkNavigationCta extends LitElement {
       gap: 0.5rem;
       letter-spacing: var(--ark-letter-spacing-mono);
       overflow: hidden;
-      /* The inline half grows in immersive mode — ark-navigation-root sets the
-         inset and cancels it with a negative margin on the host, so the label
-         holds still while the button reaches out to the pills' edge. */
-      padding: 10px calc(22px + var(--ark-nav-cta-inset-inline, 0px));
+      padding: 10px var(--_cta-padding-inline);
       position: relative;
       text-decoration: none;
-      text-transform: uppercase;
       transition:
         background var(--ark-duration-normal) var(--ark-ease-standard),
         border-color var(--ark-duration-normal) var(--ark-ease-standard),

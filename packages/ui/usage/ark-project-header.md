@@ -13,6 +13,8 @@ rich content.
 ```
 
 Override the heading with custom markup via `slot="title"`.
+Add an `ark-breadcrumbs` with `slot="breadcrumbs"` to show navigation above
+the eyebrow. The trail folds away with the eyebrow and tags as the header pins.
 
 The hero pins flush with the top of the viewport and lets the fixed site nav
 float over it, so the room for that chrome is held as start padding inside the

@@ -433,44 +433,7 @@ export class ArkHero extends LitElement {
       left: 40px;
       letter-spacing: 0.22em;
       position: absolute;
-      text-transform: uppercase;
       top: 20px;
-    }
-
-    /* ── Scroll indicator ───────────────────────────────────────────── */
-    .hero-scroll {
-      align-items: center;
-      animation: fadeIn 1000ms var(--ark-ease-out) forwards 1300ms;
-      bottom: 40px;
-      color: var(--ark-color-text-ghost);
-      display: flex;
-      font-family: var(--ark-font-mono);
-      font-size: var(--ark-font-size-xs);
-      gap: 14px;
-      left: 60px;
-      letter-spacing: 0.22em;
-      opacity: 0;
-      position: absolute;
-      text-transform: uppercase;
-    }
-
-    .scroll-line {
-      background: var(--ark-color-border);
-      height: 1px;
-      overflow: hidden;
-      position: relative;
-      width: 48px;
-    }
-
-    .scroll-line::after {
-      animation: scrollLine 2200ms ease-in-out infinite;
-      background: var(--ark-color-accent);
-      content: "";
-      height: 100%;
-      left: -100%;
-      position: absolute;
-      top: 0;
-      width: 100%;
     }
 
     /* ── Keyframes ──────────────────────────────────────────────────── */
@@ -691,10 +654,6 @@ export class ArkHero extends LitElement {
         height: 82px;
         width: 112px;
       }
-
-      .hero-scroll {
-        display: none;
-      }
     }
 
     /* ── Responsive: small mobile ────────────────────────────────────── */
@@ -714,7 +673,6 @@ export class ArkHero extends LitElement {
       .hero-subtitle-slot,
       .hero-actions,
       .hero-right,
-      .hero-scroll,
       .comp-block-large,
       .comp-block-accent,
       .comp-block-sage,
@@ -847,12 +805,6 @@ export class ArkHero extends LitElement {
               </slot>
             </div>
           </div>
-        </div>
-
-        <!-- ── Scroll indicator ─────────────────────────────── -->
-        <div class="hero-scroll">
-          <div class="scroll-line"></div>
-          ${this.scrollLabel}
         </div>
       </div>
     `;

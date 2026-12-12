@@ -63,7 +63,6 @@ export class ArkChip extends LitElement {
       font-size: var(--chip-font-size);
       letter-spacing: var(--ark-letter-spacing-wide);
       padding: var(--chip-padding);
-      text-transform: uppercase;
       transition:
         background var(--ark-duration-fast) var(--ark-ease-out),
         border-color var(--ark-duration-fast) var(--ark-ease-out),

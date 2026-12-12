@@ -23,6 +23,7 @@ import {
 } from "./ark-card";
 import { ArkCarousel, defineArkCarousel } from "./ark-carousel";
 import { ArkMarkdown, defineArkMarkdown } from "./ark-markdown";
+import { ArkTableOfContents, defineArkTableOfContents } from "./ark-table-of-contents";
 import {
   ArkFloatingActionContainer,
   defineArkFloatingActionContainer,
@@ -101,6 +102,7 @@ export {
   ArkFloatingActionContainer,
   ArkMarkdown,
   ArkScrollTop,
+  ArkTableOfContents,
   ArkToast,
   ArkToaster,
   Toast,
@@ -139,6 +141,7 @@ export {
   defineArkFloatingActionContainer,
   defineArkMarkdown,
   defineArkScrollTop,
+  defineArkTableOfContents,
   enableArkCursor,
   defineArkToast,
   defineArkDialog,
@@ -168,3 +171,6 @@ export type {
   ToastRecord,
   ToastVariantValue,
 };
+
+export { ArkBreadcrumbs, defineArkBreadcrumbs } from "./ark-breadcrumbs";
+export type { ArkBreadcrumbItem } from "./ark-breadcrumbs";

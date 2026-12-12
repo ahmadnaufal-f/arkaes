@@ -119,7 +119,6 @@ export class ArkMediaCard extends LitElement {
       font-size: var(--ark-font-size-xs);
       letter-spacing: 0.14em;
       margin: 0;
-      text-transform: uppercase;
     }
 
     .category {

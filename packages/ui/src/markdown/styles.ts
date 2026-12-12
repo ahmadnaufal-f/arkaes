@@ -364,7 +364,6 @@ export const markdownStyles = css`
     font-size: var(--ark-text-xs);
     letter-spacing: var(--ark-tracking-label);
     line-height: var(--ark-leading-snug);
-    text-transform: uppercase;
   }
 
   :is(.ark-md, ark-markdown) .ark-md-proof-title {

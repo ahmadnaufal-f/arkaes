@@ -57,7 +57,6 @@ export class ArkEmpty extends LitElement {
       font-size: var(--ark-text-xs);
       font-weight: var(--ark-weight-bold);
       letter-spacing: var(--ark-tracking-label);
-      text-transform: uppercase;
     }
 
     .heading {
