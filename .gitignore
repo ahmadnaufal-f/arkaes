@@ -34,3 +34,6 @@ docs/design-engineer-brief/assets/qr-*.svg
 # Installed with npm because the folder sits outside the pnpm workspace; the
 # lockfile is not committed so it never competes with pnpm-lock.yaml.
 docs/design-engineer-brief/package-lock.json
+
+playwright-report/
+test-results/

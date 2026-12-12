@@ -5,6 +5,8 @@ import tseslint from "typescript-eslint";
 export default [
   {
     ignores: [
+      "**/playwright-report/**",
+      "**/test-results/**",
       "**/dist/**",
       "**/.astro/**",
       "**/.vercel/**",

@@ -41,3 +41,25 @@ jobs:
         run: |
           rm -rf apps/storybook/storybook-static
           pnpm lint
+
+  browser:
+    name: Storybook browser checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @arkaes/storybook exec playwright install --with-deps --only-shell chromium
+      - run: pnpm exec turbo run build --filter=@arkaes/storybook
+      - run: pnpm --filter @arkaes/storybook test:browser --update-snapshots=none
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: storybook-browser-report
+          path: apps/storybook/playwright-report/
+          retention-days: 14

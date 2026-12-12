@@ -117,13 +117,28 @@ focus trap in both directions, focus restoration, and the background inert state
 navigation drawer's focus movement and trapping. It asserts the carousel's keyboard handling and its
 slide names.
 
-These are behavioural unit tests running against a DOM shim. There is no automated rule-based
-accessibility scan such as axe, and no test runs in a real browser.
+Vitest runs these checks in a DOM shim. The **Storybook browser checks** job also runs
+Playwright in Chromium against the built story canvases. It scans the primary button, invalid
+input, expanded dropdown and open portal dialog with axe. Keyboard checks cover dropdown
+selection and cancellation, dialog focus wrapping, and Escape returning focus to the trigger.
+
+From the repository root, run:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @arkaes/storybook exec playwright install chromium --only-shell
+pnpm exec turbo run build --filter=@arkaes/storybook
+pnpm --filter @arkaes/storybook test:browser
+```
+
+On failure, download the Storybook browser report from Actions. The axe attachment lists
+each story, rule, element and suggested fix. For substantial dialog or dropdown changes,
+also use VoiceOver or NVDA to check the announced names, states and focus changes.
 
 ## Not covered yet
 
-- No contrast check, no axe run, and no external audit runs in CI. Nothing verifies that a retheme
-  keeps text readable.
+- Automated contrast checks cover only the scanned states. Other themes and combinations
+  still need manual review.
 - A dialog rendered inline, rather than through `ark-dialog-portal`, can only mark its body-level
   siblings inert. It cannot mark its own ancestors. Use the portal when the dialog must be modal.
 - `ark-dialog-trigger` cannot make a non-focusable slotted element reachable. A bare `span` stays
