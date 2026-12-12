@@ -58,11 +58,11 @@ That usually means holding back. In the **Milk Pumping Tracker**, AI sits on top
 
 ### Growing with the team
 
-On **Virtual Home**, the numbers I care about most are ±70% faster bug resolution and ±31% quicker onboarding. Both of those measure how the team works. The real deliverable was an architecture that more than 10 engineers across several teams could keep in their heads. The code followed from that.
+On **SmartThings Find for iOS**, I led a team of four frontend engineers, including myself. Requirements were still changing during QA. I reviewed incoming issues, redistributed work by urgency and complexity, and worked with the project manager to decide what had to be resolved before release. We completed our scope on schedule.
 
 When I review code or mentor junior engineers, I explain the tradeoff instead of handing over the fix. The goal is that the next decision does not need me in the room.
 
-→ ±31% quicker onboarding | [Leading 10+ engineers through a rewrite](/case-studies/virtual-home) | Clear standards, a structure I could explain, and reviews aimed at helping people contribute inside the new architecture.
+→ 4 frontend engineers | [SmartThings Find for iOS](/case-studies/find-ios) | I also designed a shared map layer for Google Maps and Naver Maps, with common interfaces for maps, markers, and polylines.
 
 ### Continuous exploration
 
@@ -81,7 +81,7 @@ The RAG work still got used. It became the retrieval pipeline behind **Arkhe**, 
 
 It exists for a practical reason. My design system work at Samsung sits under a strict NDA. I can describe the approach, but I cannot show a component, a token file, or a line of code. So I built the public version. **Arkaes** is a design system where I make the same kind of decisions in the open, so anyone reviewing my work can read the source instead of taking my word for it.
 
-The system runs on **Lit** and Web Components, so it stays framework agnostic. It is themed with **DTCG** design tokens, documented in **Storybook**, and served through an **MCP server** so AI tools can read component specifications directly. This site runs on it. The accordion, buttons, and type on this page are the same components documented in the Storybook.
+The system runs on **Lit** and Web Components, so it stays framework agnostic. It is themed with **DTCG** design tokens, documented in **Storybook**, and served through an **MCP server** so AI tools can read component specifications directly. This site runs on it. The table of contents and buttons on this page are documented in Storybook.
 
 Working without product deadlines lets me think harder about the parts that usually get rushed: what a component API should look like, how tokens should cascade, how a component behaves under keyboard and reduced motion, and how much flexibility is enough before a system gets too complicated.
 
@@ -122,7 +122,7 @@ In code review, technical direction, and mentoring, I explain the tradeoff inste
 
 My degree is in **electrical engineering**, so I picked up software on my own, through practice. Side projects are how I close that gap. I pick something I do not know yet and ship it, because shipping shows me the parts I only thought I understood.
 
-Each one taught me something specific. The **Milk Pumping Tracker** came from a real family routine and taught me how to let AI support a product without taking it over. **Treely** put me in front of a relationship data model that has to stay correct as a family grows, covering parents, spouses, children, and siblings without broken branches or overlapping nodes. It also ran on a React Native and NestJS stack I had never shipped before. **Arkhe** made me design a retrieval pipeline, a streaming response, and safety boundaries that hold up in front of strangers. **Arkaes** is the long game, a place to keep working on component API design, tokens, accessibility, and documentation without a deadline forcing a shortcut.
+Each one taught me something specific. The **Milk Pumping Tracker** came from a real family routine and taught me how to let AI support a product without taking it over. **Treely** put me in front of a relationship data model that has to stay correct as a family grows, covering parents, spouses, children, and siblings without broken branches or overlapping nodes. It also ran on a React Native and NestJS stack I had never shipped before. **Cekrir** brought me back to embedded systems. I led the software work on a two-person hackathon team and learned to design for partial failures, like recording a physical package arrival when the courier lookup fails. **Arkaes** is the long game, a place to keep working on component API design, tokens, accessibility, and documentation without a deadline forcing a shortcut.
 
 None of them are finished, which is mostly the point. They are where I test ideas before I bring them to work, and sometimes the reverse.
 
@@ -130,4 +130,4 @@ None of them are finished, which is mostly the point. They are where I test idea
 
 → [Milk Pumping Tracker](/case-studies/milk-tracker) | Shipped. React, Vite, Firebase, and an OpenAI powered weekly review layer.
 → [Treely, a family tree app](/projects/treely-app) | React Native and Expo on the front, NestJS and PostgreSQL behind, with a relationship model built to stay correct as it grows.
-→ [Arkhe AI assistant](/case-studies/arkhe-ai-chatbot) | Retrieval augmented generation over my own writing, with streaming responses and cited sources.
+→ Android prototype | [Cekrir](/case-studies/cekrir) | A Vue and Capacitor app, a FastAPI backend, and ESP32 barcode scanning for household package deliveries.

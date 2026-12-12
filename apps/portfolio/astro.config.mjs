@@ -4,6 +4,9 @@ import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
   site: "https://arkaes.dev",
+  redirects: {
+    "/blogs": { destination: "/blog", status: 308 },
+  },
   // Pages stay static (prerendered) by default; the adapter only kicks in for
   // routes that opt into on-demand rendering via `export const prerender = false`
   // — the `/api/chat` chatbot endpoint (needs a server to hold the OpenAI API

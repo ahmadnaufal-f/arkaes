@@ -1,7 +1,7 @@
 ---
+import { renderMarkdown } from "@arkaes/ui/markdown";
 import AboutPortrait from "../components/AboutPortrait.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { parseSections, renderSectionHtml } from "../utils/sections";
 import aboutContent from "../content/about.md?raw";
 import { AUTHOR_NAME, PERSON_ID, WEBSITE_ID, breadcrumbSchema } from "../lib/seo";
 import "./_about.css";
@@ -20,8 +20,12 @@ for (const [path, source] of Object.entries(svgModules)) {
   if (fileName) diagrams[fileName] = source;
 }
 
-// Sections live in src/content/about.md, one `## Heading` per accordion item.
-const sections = parseSections(aboutContent);
+const bodyHtml = renderMarkdown(aboutContent, {
+  diagrams,
+  features: ["proof-cards", "figures", "glyph-bullets"],
+  headings: "article",
+  trust: "trusted",
+});
 
 const site = Astro.site ?? new URL(Astro.url.origin);
 const jsonLd = [
@@ -43,29 +47,25 @@ const jsonLd = [
   description="About Ahmad Naufal — a frontend engineer working between design and architecture. How I work, what I value, and the shipped work behind each claim."
   jsonLd={jsonLd}
 >
-  <section class="page-section narrow">
+  <section class="about-page">
     {/* Light-DOM slot content, not a `heading` attribute — see
         FilterableListing.astro. */}
     <ark-page-header eyebrow="About">
       <h1 slot="title">Frontend engineering with a product eye.</h1>
     </ark-page-header>
 
-    <ark-accordion class="about-accordion" auto-scroll-when-expanded>
-      {
-        sections.map(({ heading, content }, index) => (
-          <ark-accordion-item heading={heading} open={index === 0 ? "" : undefined}>
-            {index === 0 && (
-              <AboutPortrait class="about-summary-portrait" />
-            )}
-            <ark-markdown
-              heading-style="section"
-              class="about-body"
-              set:html={renderSectionHtml(content, diagrams)}
-            />
-          </ark-accordion-item>
-        ))
-      }
-    </ark-accordion>
+    <div class="about-content">
+      <ark-table-of-contents for="about-body" max-depth="3" min-sections="3" />
+      <div class="about-reading">
+        <AboutPortrait class="about-summary-portrait" />
+        <ark-markdown
+          id="about-body"
+          class="about-body"
+          heading-style="article"
+          set:html={bodyHtml}
+        />
+      </div>
+    </div>
 
     <div class="about-footer-nav">
       <ark-button href="/" variant="link">
