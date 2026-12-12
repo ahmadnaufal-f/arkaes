@@ -13,7 +13,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "vite preview --outDir storybook-static --host 127.0.0.1 --port 6106 --strictPort",
+    command: "vite preview --outDir storybook-static --host 127.0.0.1 --port 6106 --strictPort --bypass-lock",
+    gracefulShutdown: { signal: "SIGTERM", timeout: 3000 },
     url: baseURL + "/index.json",
   },
 });
