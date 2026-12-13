@@ -128,12 +128,36 @@ From the repository root, run:
 pnpm install --frozen-lockfile
 pnpm --filter @arkaes/storybook exec playwright install chromium --only-shell
 pnpm exec turbo run build --filter=@arkaes/storybook
-pnpm --filter @arkaes/storybook test:browser
+pnpm --filter @arkaes/storybook test:browser accessibility.spec.ts
 ```
 
 On failure, download the Storybook browser report from Actions. The axe attachment lists
 each story, rule, element and suggested fix. For substantial dialog or dropdown changes,
 also use VoiceOver or NVDA to check the announced names, states and focus changes.
+
+### Reviewing screenshots
+
+The visual suite checks the button matrix, invalid input, expanded dropdown, portal dialog,
+keyboard-focused desktop CTA and mobile drawer. Playwright serves local variable fonts for
+these canvases. The HTML report includes expected, actual and diff images on mismatches.
+
+Use the same Linux AMD64 image as CI in a clean checkout. Keep its Playwright version in
+sync with the workspace dependency. To update only the desktop focus baseline, run:
+
+```sh
+image=$(awk '/container: mcr.microsoft.com/ {print $2}' .github/workflows/ci.yml)
+docker run --rm --platform linux/amd64 --ipc=host -v "$PWD:/work" -w /work "$image" bash -ec '
+  npm install -g pnpm@12.29.0
+  pnpm install --frozen-lockfile
+  pnpm exec turbo run build --filter=@arkaes/storybook
+  pnpm --filter @arkaes/storybook test:browser visual.spec.ts -g "desktop navigation CTA focus" --update-snapshots=changed
+  pnpm --filter @arkaes/storybook test:browser --update-snapshots=none
+'
+```
+
+Review the changed PNG under `apps/storybook/tests/browser/visual.spec.ts-snapshots`
+alongside the component change. Check the full focus outline and overlay edges before
+committing intentional updates. CI never writes baselines.
 
 ## Not covered yet
 
