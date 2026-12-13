@@ -2,10 +2,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { loadComponents } from "./manifest";
+import { packageVersion } from "./paths";
 import { loadTokens, tokenCategories } from "./tokens";
 import { loadUsage } from "./usage";
-
-const PKG_VERSION = "1.1.1";
 
 function jsonContent(payload: unknown, isError = false) {
   return {
@@ -19,7 +18,7 @@ export function createServer(): McpServer {
   // truth never change while the process runs.
   const components = loadComponents();
   const server = new McpServer(
-    { name: "arkaes-mcp", version: PKG_VERSION },
+    { name: "arkaes-mcp", version: packageVersion() },
     {
       instructions:
         "Local, offline access to the Arkaes design system (@arkaes/ui + @arkaes/tokens). "
@@ -62,7 +61,8 @@ export function createServer(): McpServer {
     {
       title: "Get Arkaes component API",
       description:
-        "Return the full API for one or more Arkaes elements: props (name, attribute, type, "
+        "Return the full API for one or more Arkaes elements: props (name is the JavaScript "
+        + "property, attribute is its HTML attribute name or null for property-only inputs, type, "
         + "allowed options, default, required, description), events, slots, CSS custom "
         + "properties, and CSS parts. By default it also returns a canonical usage snippet "
         + "showing idiomatic markup and slot composition (set includeUsage:false to omit). Pass "
@@ -120,7 +120,8 @@ export function createServer(): McpServer {
       description:
         "Query Arkaes design tokens — the --ark-* CSS custom properties that theme every "
         + "component. Each token includes its CSS custom property, raw value, fully resolved "
-        + "value, and category; color and spacing tokens (generated from DTCG sources) also "
+        + "value, and category; color, spacing, radius, and typography tokens (generated from "
+        + "DTCG sources) also "
         + "carry a type and description. Filter by `category` (color, spacing, typography, "
         + "radius, shadow, motion, layout) and/or `prefix` (prefix match on the token name, "
         + "e.g. 'color-accent' or 'space'). With NO arguments it returns the list of available "

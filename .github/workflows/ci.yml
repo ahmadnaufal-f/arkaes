@@ -29,6 +29,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Verify built MCP component metadata
+        run: pnpm --filter @arkaes/ui exec node ./scripts/verify-mcp-metadata.mjs
+
       - name: Type check
         run: pnpm check
 

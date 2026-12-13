@@ -16,8 +16,12 @@ interface CemMember {
   name: string;
   privacy?: string;
   static?: boolean;
-  attribute?: string;
+  readonly?: boolean;
+  attribute?: string | false;
   reflects?: boolean;
+  state?: boolean;
+  /** Analyzer extension: true only for an explicit, writable Lit input. */
+  mcpInput?: boolean;
   type?: CemType;
   default?: string;
   description?: string;
@@ -64,7 +68,9 @@ interface CemManifest {
 
 // ── Normalized, agent-facing shapes ───────────────────────────────────────
 export interface PropApi {
+  /** JavaScript property name accepted by the custom element. */
   name: string;
+  /** Corresponding HTML attribute name, or null for property-only inputs. */
   attribute: string | null;
   type: string;
   options: string[];
@@ -150,10 +156,17 @@ function layerFromPath(path: string): ComponentApi["layer"] {
 function normalizeDeclaration(decl: CemDeclaration, modulePath: string): ComponentApi {
   const notes: string[] = [];
 
-  const props: PropApi[] = (decl.attributes ?? []).map((attr) => {
-    let type = attr.type?.text ?? "string";
-    const def = cleanDefault(attr.default);
-    const options = parseOptions(attr.type?.text);
+  const normalizeProp = (
+    name: string,
+    attribute: string | null,
+    typeText: string | undefined,
+    defaultText: string | undefined,
+    reflects: boolean,
+    description: string | undefined,
+  ): PropApi => {
+    let type = typeText ?? "string";
+    const def = cleanDefault(defaultText);
+    const options = parseOptions(typeText);
     // Base variants/sizes live on the bare `:host`, so their default value is
     // never an attribute selector the CSS scan can see — fold it back in.
     if (options.length > 0 && def && !options.includes(def)) options.unshift(def);
@@ -161,18 +174,61 @@ function normalizeDeclaration(decl: CemDeclaration, modulePath: string): Compone
     // an agent never sees a union that is missing its own default value.
     if (options.length > 0) type = options.map((option) => JSON.stringify(option)).join(" | ");
     return {
-      name: attr.fieldName ?? attr.name,
-      attribute: attr.name,
+      name,
+      attribute,
       type,
       options,
       default: def,
       required: inferRequired(type, def, options),
-      reflects: Boolean(
-        (decl.members ?? []).find((m) => m.name === (attr.fieldName ?? attr.name))?.reflects,
-      ),
-      description: attr.description ?? null,
+      reflects,
+      description: description ?? null,
     };
+  };
+
+  const attributes = decl.attributes ?? [];
+  const attributeProps = attributes.map((attr) => {
+    const name = attr.fieldName ?? attr.name;
+    const member = (decl.members ?? []).find((item) => item.name === name);
+    return normalizeProp(
+      name,
+      attr.name,
+      attr.type?.text,
+      attr.default,
+      Boolean(member?.reflects),
+      attr.description,
+    );
   });
+
+  const attributePropertyNames = new Set(
+    attributes.map((attr) => attr.fieldName ?? attr.name),
+  );
+  // Lit's `attribute: false` properties are still public JS inputs. CEM lists
+  // them as members rather than attributes, so add those while filtering
+  // internal/private state fields from the API.
+  const propertyOnlyMembers = new Map<string, CemMember>();
+  for (const member of decl.members ?? []) {
+    if (member.static || member.state || member.privacy === "private" || member.privacy === "protected") {
+      continue;
+    }
+    if (member.name.startsWith("_") || attributePropertyNames.has(member.name)) continue;
+    if (member.attribute !== false) continue;
+    if (member.mcpInput !== true) continue;
+    // Read-only getters can describe output state, but callers cannot provide
+    // them as property inputs. The analyzer marks fields/setters from source.
+    const writable = (member.kind === "field" && !member.readonly) || member.kind === "setter";
+    if (!writable) continue;
+    propertyOnlyMembers.set(member.name, member);
+  }
+  const propertyOnlyProps = [...propertyOnlyMembers.values()].map((member) => normalizeProp(
+    member.name,
+    null,
+    member.type?.text,
+    member.default,
+    Boolean(member.reflects),
+    member.description,
+  ));
+
+  const props = [...attributeProps, ...propertyOnlyProps];
 
   const events: EventApi[] = (decl.events ?? []).map((event) => ({
     name: event.name,
