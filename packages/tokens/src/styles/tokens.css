@@ -1,58 +1,11 @@
-/* Color and spacing tokens are generated from the DTCG sources in
-   packages/tokens/tokens/ via Style Dictionary (see scripts/build-tokens.mjs)
-   and imported here. Do NOT hand-author color or spacing custom properties in
-   this file — edit the JSON sources instead. Everything below (typography,
-   radius, shadow, motion, containers, cursor, layout) is still hand-authored;
-   those tiers are a follow-up migration. */
+/* DTCG color, spacing, typography, and radius tokens are generated from the
+   sources in packages/tokens/tokens/ via Style Dictionary and imported here.
+   Do NOT hand-author those tokens here; edit the JSON sources instead. CSS-only
+   aliases and the remaining shadow, motion, container, cursor, and layout
+   tokens stay hand-authored below. */
 @import "./tokens.generated.css";
 
 :root {
-  /* Typography: readability first */
-  --ark-font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --ark-font-display: "Fraunces", "Cormorant Garamond", Georgia, serif;
-  --ark-font-serif: Georgia, "Times New Roman", serif;
-  --ark-font-mono: "Fira Code", "SFMono-Regular", Consolas, monospace;
-
-  --ark-text-xs: 0.75rem;
-  --ark-text-sm: 0.875rem;
-  --ark-text-md: 1rem;
-  --ark-text-lg: 1.125rem;
-  --ark-text-xl: 1.25rem;
-  --ark-text-2xl: clamp(1.5rem, 1.5vw + 1rem, 2rem);
-  --ark-text-3xl: clamp(2rem, 2.8vw + 1rem, 3.25rem);
-  --ark-text-4xl: clamp(2.75rem, 5.5vw + 1rem, 5.5rem);
-
-  --ark-leading-none: 1;
-  --ark-leading-tight: 1.08;
-  --ark-leading-snug: 1.22;
-  --ark-leading-normal: 1.62;
-  --ark-leading-relaxed: 1.75;
-
-  --ark-tracking-tight: 0;
-  --ark-tracking-normal: 0;
-  --ark-tracking-wide: 0.015em;
-  --ark-tracking-label: 0.06em;
-
-  --ark-weight-thin: 300;
-  --ark-weight-regular: 400;
-  --ark-weight-medium: 500;
-  --ark-weight-semibold: 600;
-  --ark-weight-bold: 700;
-
-  /* Reading measure */
-  --ark-measure-xs: 42ch;
-  --ark-measure-sm: 56ch;
-  --ark-measure-md: 68ch;
-  --ark-measure-lg: 78ch;
-
-  --ark-radius-xs: 0.375rem;
-  --ark-radius-sm: 0.5rem;
-  --ark-radius-md: 0.875rem;
-  --ark-radius-lg: 1.25rem;
-  --ark-radius-xl: 1.75rem;
-  --ark-radius-2xl: 2.25rem;
-  --ark-radius-full: 999px;
-
   --ark-shadow-sm: 0 1px 2px color-mix(in srgb, var(--ark-color-neutral-900), transparent 92%);
   --ark-shadow-md: 0 10px 30px color-mix(in srgb, var(--ark-color-neutral-900), transparent 90%);
   --ark-shadow-lg: 0 24px 70px color-mix(in srgb, var(--ark-color-neutral-900), transparent 88%);

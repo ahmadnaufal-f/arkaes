@@ -1,9 +1,9 @@
 // Generates CSS custom properties, a flat JSON artifact, and typed TS exports
-// from the DTCG token sources in `tokens/`. Run as the first step of the
+// from every DTCG token source in `tokens/`. Run as the first step of the
 // package build (see package.json `generate`), before tsdown bundles/copies.
 //
 // Outputs (all git-ignored — regenerate with `pnpm --filter @arkaes/tokens generate`):
-//   src/styles/tokens.generated.css  color + spacing custom properties (:root)
+//   src/styles/tokens.generated.css  DTCG custom properties (:root)
 //   src/generated/tokens.json        flat { path: { value, type, tier, reference?, description? } }
 //   src/generated/tokens.ts          typed `as const` map for programmatic use
 import StyleDictionary from "style-dictionary";
@@ -52,8 +52,8 @@ function referenceOf(token) {
 // `value` is fully resolved (references dereferenced) so consumers get the
 // computed value; `type` and `description` come straight from the DTCG source.
 // `tier` and `reference` let a consumer regroup tokens by authoring tier and
-// show the alias chain that `value` flattens away — see the Foundations/Color
-// story in apps/storybook.
+// show alias chains that `value` flattens away — see the Foundations stories
+// in apps/storybook.
 StyleDictionary.registerFormat({
   name: "json/flat-dtcg",
   format({ dictionary }) {

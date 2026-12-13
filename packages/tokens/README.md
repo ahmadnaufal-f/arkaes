@@ -2,19 +2,29 @@
 
 Readability-first design tokens for the Arkaes portfolio and UI system.
 
-## What changed
+## CSS entry points
 
-This version improves text clarity by:
+The package exports separate CSS layers so an app can choose whether it wants the
+global page defaults:
 
-- using a readable sans-serif stack for body text
-- reserving decorative serif/display fonts for large headings only
-- increasing muted-text contrast
-- adding better line-height defaults
-- adding reading measure tokens
-- adding `.ark-readable` for case studies and long-form content
-- improving dark-mode text contrast
+| Import | Contents |
+| --- | --- |
+| `@arkaes/tokens/css` | Full stylesheet: tokens, light theme, global reset, and typography utilities. |
+| `@arkaes/tokens/tokens.css` | `--ark-*` token defaults and CSS compatibility aliases only. No reset. |
+| `@arkaes/tokens/theme.css` | Reduced-motion adjustments. The shipped theme is light only. |
+| `@arkaes/tokens/reset.css` | Global box sizing and base page, form, link, and focus styles. |
+| `@arkaes/tokens/typography.css` | `.ark-heading-*`, `.ark-text-*`, `.ark-label`, and `.ark-readable` utilities. Requires the token CSS. |
+| `@arkaes/tokens/fonts.css` | Optional Google Fonts import for Plus Jakarta Sans, Fraunces, and Fira Code. |
 
-## Use in Astro
+The `@arkaes/tokens/styles/*.css` subpaths are aliases for the same individual
+stylesheets. `@arkaes/tokens/css` does not load remote fonts; import `fonts.css`
+if that is suitable for your app, or load/self-host the fonts separately.
+
+`@arkaes/tokens/css` includes global selectors. It sets a light page color scheme,
+base colors and typography on `html`/`body`, normalizes common margins and box
+sizing, and defines focus and selection styles. Import it once at the app entry
+point when those page defaults are wanted. For an app with its own reset, import
+`@arkaes/tokens/tokens.css` instead.
 
 ```astro
 ---
@@ -22,52 +32,79 @@ import "@arkaes/tokens/css";
 ---
 ```
 
-## Design token pipeline (color + spacing)
+## TypeScript and JSON entry points
 
-Color and spacing tokens are **generated** from [DTCG](https://tr.designtokens.org/)
-JSON sources with [Style Dictionary](https://styledictionary.com/). They are the
-single source of truth — do not hand-edit the generated CSS.
+The generated entry exposes one flat map whose keys match DTCG dot paths:
 
-Sources live in `tokens/`, in three tiers:
+```ts
+import { tokens } from "@arkaes/tokens/generated";
 
-- `tokens/primitive/` — raw values (color ramps, the spacing scale)
-- `tokens/semantic/` — intent colors referencing primitives via `{color.neutral-700}`
-- `tokens/component/` — component/legacy aliases referencing semantics
+tokens["color.accent"];
+tokens["space.4"];
+tokens["radius.md"];
+tokens["font.sans"];
+```
 
-Each token uses the DTCG keys `$value`, `$type` (`color` or `dimension`), and
-`$description`.
+The package root also exports grouped views for convenient access. `colors` and
+`space` preserve the previous names and now contain real values generated from
+the flat map; their keys omit the corresponding `color.` or `space.` prefix.
 
-Generation runs automatically on `pnpm install` (via the root `postinstall`) and
-as the first step of `pnpm build`, so the generated CSS is always present before
-any app builds — including standalone app builds on Vercel that bypass
-Turborepo. Run it manually with:
+```ts
+import { colors, radius, space, typography } from "@arkaes/tokens";
+
+colors.accent;
+colors["warm-white"];
+space["4"];
+radius.md;
+typography.fontFamily.sans;
+typography.size["2xl"];
+```
+
+`@arkaes/tokens/tokens.json` is the machine-readable flat source. Each entry has
+the dereferenced `value`, DTCG `type`, source `tier`, and `description`; `reference`
+is included when the authored value contains a token alias. For example,
+`color.surface` has a concrete value and retains its `{color.neutral-0}` reference.
+
+## Token source and generated outputs
+
+All DTCG values live in `tokens/` and are generated with
+[Style Dictionary](https://styledictionary.com/). Primitive colors, spacing,
+typography, and radius are in `tokens/primitive/`; semantic colors and legacy
+component color aliases are in their respective directories. Do not hand-edit
+generated CSS, TypeScript, or JSON outputs.
+
+Generation runs on `pnpm install` and before `pnpm build`. Run it manually with:
 
 ```sh
 pnpm --filter @arkaes/tokens generate
 ```
 
-Outputs (all git-ignored — regenerate rather than hand-edit):
-
-| Output | Path | Consumer |
+| Output | Path | Public entry |
 | --- | --- | --- |
-| CSS custom properties | `src/styles/tokens.generated.css` | imported by `tokens.css` → `@arkaes/tokens/css` |
-| Flat JSON | `src/generated/tokens.json` → `@arkaes/tokens/tokens.json` | machine-readable (path, value, type, tier, reference, description) |
-| Typed TS | `src/generated/tokens.ts` → `@arkaes/tokens/generated` | programmatic token access |
+| CSS custom properties | `src/styles/tokens.generated.css` | Imported by `tokens.css` |
+| Flat JSON with metadata | `src/generated/tokens.json` | `@arkaes/tokens/tokens.json` |
+| Flat typed token map | `src/generated/tokens.ts` | `@arkaes/tokens/generated` |
 
-`outputReferences` is enabled, so the tier structure survives into the CSS as
-`var()` chains and all tiers land in a single `:root` block.
+CSS preserves authored aliases as `var()` chains. The JSON and TypeScript values
+are dereferenced so programmatic consumers get concrete values; JSON's `tier`
+and optional `reference` fields retain source and alias information.
 
-In the flat JSON, `value` is fully dereferenced. Two fields preserve what that
-flattening loses: `tier` is the source directory (`primitive` / `semantic` /
-`component`), and `reference` is the value as authored, kept only while it still
-contains an `{alias}` — so `color.surface` carries `value: "#fafaf9"` alongside
-`reference: "{color.neutral-0}"`.
+The flat TypeScript map is the generated API. The root `colors`, `space`,
+`radius`, and `typography` exports are grouped views over that map. CSS variables
+with those canonical values are generated from the same DTCG sources, including
+the `--ark-font-*`, `--ark-text-*`, `--ark-leading-*`, and `--ark-radius-*`
+families.
 
-Every color token is listed visually in Storybook under **Foundations → Color**,
-rendered from this JSON rather than a hand-maintained list.
+Some CSS-only compatibility aliases remain in `tokens.css` for existing
+stylesheets, including `--ark-font-size-*`, `--ark-line-height-*`,
+`--ark-font-weight-*`, `--ark-letter-spacing-*`, and `--ark-ease-out`. They point
+at canonical tokens but are not entries in the flat JSON or TypeScript map.
+Legacy color names such as `--ark-color-warm-white` are DTCG component tokens,
+so they remain present in the generated JSON, TypeScript, and CSS outputs.
 
-> Typography, radius, shadow, and motion tokens are still hand-authored in
-> `src/styles/tokens.css` — a later migration will move them into this pipeline.
+The sans-serif stack matches the shipped CSS (`Plus Jakarta Sans`, followed by
+system sans-serif fallbacks). Display serif remains for headings. Values and CSS
+names are unchanged by moving typography and radius into the generation pipeline.
 
 ## Token-compliance check
 

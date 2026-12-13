@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
-import { tokensOfType, type TokenRow } from "./foundations/tokens-data";
+import { tokenRows, type TokenRow } from "./foundations/tokens-data";
 
 /**
  * One source file per component is the unit that matters here. Counting
@@ -21,8 +21,8 @@ const LAYER_FILES = {
 const countFiles = (layer: keyof typeof LAYER_FILES): number =>
   Object.keys(LAYER_FILES[layer]).length;
 
-const COLOR_TOKENS = tokensOfType("color");
-const SPACING_TOKENS = tokensOfType("dimension");
+const COLOR_TOKENS = tokenRows("color");
+const GENERATED_TOKENS = tokenRows();
 
 /**
  * Primitive ramps, grouped by family: `color.blush-300` -> family `blush`, step
@@ -46,11 +46,10 @@ const RAMPS = (() => {
 const LAYERS = [
   {
     name: "Tokens",
-    count: String(COLOR_TOKENS.length + SPACING_TOKENS.length),
+    count: String(GENERATED_TOKENS.length),
     entry: "@arkaes/tokens",
-    body: `Style Dictionary generates colour and spacing from DTCG sources. Typography,
-      radius, shadow and motion stay hand-authored CSS. Everything downstream reads them
-      as ‑‑ark‑* custom properties.`,
+    body: `Style Dictionary generates colour, spacing, typography and radius from DTCG sources.
+      Shadows, motion and layout stay in CSS. Components read them as ‑‑ark‑* custom properties.`,
   },
   {
     name: "Primitives",
