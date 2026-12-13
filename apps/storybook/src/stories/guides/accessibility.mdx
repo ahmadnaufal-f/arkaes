@@ -137,9 +137,21 @@ also use VoiceOver or NVDA to check the announced names, states and focus change
 
 ### Reviewing screenshots
 
-The visual suite checks the button matrix, invalid input, expanded dropdown, portal dialog,
-keyboard-focused desktop CTA and mobile drawer. Playwright serves local variable fonts for
-these canvases. The HTML report includes expected, actual and diff images on mismatches.
+The suite compares 30 screenshots using local variable fonts. Desktop stories run at
+1280 × 800 and mobile stories at 390 × 844. Isolated controls include space for focus
+rings and shadows. Navigation, popovers and modal overlays use the whole viewport.
+
+- **Controls** cover button variants and sizes, input validation and password reveal,
+  checkbox, radio and toggle states, expanded dropdowns, an open accordion and toast variants.
+- **Content** covers badges, chips, cards, empty states, Markdown heading styles and article
+  layout, the table of contents and a featured media card.
+- **Responsive layouts** cover long breadcrumbs, the hero, page and project headers,
+  carousel slides, desktop navigation in scrolled and keyboard-focus states, and the mobile drawer.
+
+On a browser failure, GitHub Actions posts a comment on same-repository PRs with the failed
+tests, available pixel counts and a link to the Playwright report. Download the ZIP, extract it
+and open `index.html` to compare the expected, actual and diff images. A passing run updates
+the same comment. For fork and Dependabot PRs, open the report in the workflow artifacts.
 
 Use the same Linux AMD64 image as CI in a clean checkout. Keep its Playwright version in
 sync with the workspace dependency. To update only the desktop focus baseline, run:
@@ -155,7 +167,8 @@ docker run --rm --platform linux/amd64 --ipc=host -v "$PWD:/work" -w /work "$ima
 '
 ```
 
-Review the changed PNG under `apps/storybook/tests/browser/visual.spec.ts-snapshots`
+Review the changed PNG in the matching `*.spec.ts-snapshots` directory under
+`apps/storybook/tests/browser`
 alongside the component change. Check the full focus outline and overlay edges before
 committing intentional updates. CI never writes baselines.
 

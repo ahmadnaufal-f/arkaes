@@ -44,6 +44,11 @@ jobs:
 
   browser:
     name: Storybook browser checks
+    permissions:
+      contents: read
+    outputs:
+      failures: ${{ steps.tests.outputs.failures }}
+      report-id: ${{ steps.report.outputs.artifact-id }}
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.66.0-noble-amd64@sha256:53d5d5e3cd8179ce4918b00797931f5bc2c4ea4963349bef423e6d43628308e9
     timeout-minutes: 20
@@ -56,10 +61,86 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec turbo run build --filter=@arkaes/storybook
-      - run: pnpm --filter @arkaes/storybook test:browser --update-snapshots=none
-      - uses: actions/upload-artifact@v4
+      - id: tests
+        run: pnpm --filter @arkaes/storybook test:browser --update-snapshots=none
+      - id: report
+        uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: storybook-browser-report
           path: apps/storybook/playwright-report/
           retention-days: 14
+
+  browser-comment:
+    name: Report Storybook results
+    needs: browser
+    if: >-
+      always() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]' &&
+      (needs.browser.result == 'failure' || needs.browser.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    concurrency:
+      group: storybook-comment-${{ github.event.pull_request.number }}
+    steps:
+      # Keep the write token separate from the job that executes PR code.
+      - uses: actions/github-script@v7
+        env:
+          RESULT: ${{ needs.browser.result }}
+          FAILURES: ${{ needs.browser.outputs.failures }}
+          REPORT_ID: ${{ needs.browser.outputs.report-id }}
+        with:
+          script: |
+            const marker = '<!-- arkaes-storybook-browser-report -->';
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const target = { owner, repo, issue_number: pr.number };
+            const { data: current } = await github.rest.pulls.get({
+              owner, repo, pull_number: pr.number,
+            });
+            if (current.state !== 'open' || current.head.sha !== pr.head.sha) return;
+
+            const comments = await github.paginate(github.rest.issues.listComments, target);
+            const previous = comments.find(c =>
+              c.user.login === 'github-actions[bot]' && c.body.startsWith(marker)
+            );
+            const failed = process.env.RESULT === 'failure';
+            if (!failed && !previous) return;
+
+            const run = context.serverUrl + '/' + owner + '/' + repo + '/actions/runs/' + context.runId;
+            const lines = [
+              marker,
+              '### Storybook browser checks ' + (failed ? 'failed' : 'passed'),
+              '',
+              '[' + pr.head.sha.slice(0, 7) + ' · View workflow run](' + run + ')',
+            ];
+            if (failed) {
+              const failures = JSON.parse(process.env.FAILURES || '[]');
+              if (failures.length) {
+                lines.push('', '| Failed test | Result |', '| --- | --- |');
+                for (const item of failures.slice(0, 30)) {
+                  const title = item.title.replace(/[^a-zA-Z0-9 ._-]/g, ' ').slice(0, 120);
+                  const detail = Number.isInteger(item.pixels)
+                    ? item.pixels.toLocaleString('en-US') + ' pixels differ'
+                    : item.screenshot ? 'Screenshot mismatch' : 'Browser assertion failed';
+                  lines.push('| ' + title + ' | ' + detail + ' |');
+                }
+                if (failures.length > 30) lines.push('', 'See the report for additional failures.');
+              }
+              const id = process.env.REPORT_ID;
+              if (/^\d+$/.test(id)) {
+                lines.push('', '**[Download the Playwright report](' + run + '/artifacts/' + id + ')**',
+                  '', 'Extract the ZIP and open `index.html`. Select a failed screenshot test to compare ' +
+                  'the expected, actual and diff images. The report is available for 14 days.');
+              } else {
+                lines.push('', 'The report was unavailable. Open the workflow run for the failing step.');
+              }
+            }
+            const body = lines.join('\n');
+            if (previous) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...target, body });
+            }

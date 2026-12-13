@@ -1,11 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
-import { checkFonts } from "./fonts";
+import { expect, test } from "@playwright/test";
+import { capture } from "./capture";
 import { openDialog, openDropdown, story } from "./stories";
-
-async function capture(page: Page, name: string) {
-  await checkFonts(page);
-  await expect(page).toHaveScreenshot(name + ".png");
-}
 
 test("button states", async ({ page }) => {
   await story(page, "primitives-ark-button--states");
