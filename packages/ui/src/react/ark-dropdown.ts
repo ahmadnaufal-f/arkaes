@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
+import { createComponent, type EventName } from "@lit/react";
 import {
   ArkDropdown as ArkDropdownElement,
   ArkDropdownOption as ArkDropdownOptionElement,
@@ -14,7 +14,9 @@ export const ArkDropdown = createComponent({
   tagName: "ark-dropdown",
   elementClass: ArkDropdownElement,
   events: {
-    onChange: "change",
+    onChange: "change" as EventName<
+      CustomEvent<{ value: string; name: string }>
+    >,
   },
 });
 

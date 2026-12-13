@@ -1,6 +1,9 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
-import { ArkCheckbox as ArkCheckboxElement, defineArkCheckbox } from "@arkaes/ui";
+import { createComponent, type EventName } from "@lit/react";
+import {
+  ArkCheckbox as ArkCheckboxElement,
+  defineArkCheckbox,
+} from "@arkaes/ui";
 
 defineArkCheckbox();
 
@@ -9,7 +12,11 @@ export const ArkCheckbox = createComponent({
   tagName: "ark-checkbox",
   elementClass: ArkCheckboxElement,
   events: {
-    onInput: "input",
-    onChange: "change",
+    onInput: "input" as EventName<
+      CustomEvent<{ checked: boolean; value: string }>
+    >,
+    onChange: "change" as EventName<
+      CustomEvent<{ checked: boolean; value: string }>
+    >,
   },
 });

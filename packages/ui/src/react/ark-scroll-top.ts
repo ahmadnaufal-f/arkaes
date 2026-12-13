@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
+import { createComponent, type EventName } from "@lit/react";
 import {
   ArkScrollTop as ArkScrollTopElement,
   defineArkScrollTop,
@@ -12,6 +12,6 @@ export const ArkScrollTop = createComponent({
   tagName: "ark-scroll-top",
   elementClass: ArkScrollTopElement,
   events: {
-    onActivate: "ark-scroll-top:activate",
+    onActivate: "ark-scroll-top:activate" as EventName<CustomEvent<void>>,
   },
 });

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createComponent } from "@lit/react";
+import { createComponent, type EventName } from "@lit/react";
 import {
   ArkToast as ArkToastElement,
   ArkToaster as ArkToasterElement,
@@ -14,7 +14,7 @@ export const ArkToast = createComponent({
   tagName: "ark-toast",
   elementClass: ArkToastElement,
   events: {
-    onDismiss: "ark-toast:dismiss",
+    onDismiss: "ark-toast:dismiss" as EventName<CustomEvent<{ id?: string }>>,
   },
 });
 
