@@ -43,7 +43,11 @@ const MARKDOWN_IMAGE_BASE = new URL("https://markdown.invalid/");
  * renderer does not know the document's actual origin.
  */
 export const isRemoteMarkdownImageUrl = (url: string): boolean => {
-  const browserInput = url.replace(/[\u0009-\u000d]/g, "").trim();
+  const browserInput = url
+    .replaceAll("\t", "")
+    .replaceAll("\n", "")
+    .replaceAll("\r", "")
+    .trim();
   if (/^https?:/i.test(browserInput)) return true;
   // Reject authority-bearing references even when their host matches the
   // artificial base. The actual document origin is not available here.
