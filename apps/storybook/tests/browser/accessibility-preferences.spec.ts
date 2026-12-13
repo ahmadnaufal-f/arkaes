@@ -48,7 +48,9 @@ test("mobile navigation reflows and remains keyboard operable at 320 CSS pixels"
   await expect(close).toBeVisible();
   await expect(page.getByRole("link", { name: "Case Studies" }).last()).toBeFocused();
   await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
+    .poll(() => page.evaluate(() =>
+      document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ))
     .toBe(true);
 
   await page.keyboard.press("Escape");

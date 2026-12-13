@@ -99,22 +99,22 @@ export const ToastUpdateWithSameId = {
     <div style="display: flex; gap: var(--ark-space-3); padding: 3rem;">
       <ark-button
         @click=${() =>
-          toast.loading("Uploading the report…", {
-            id: UPDATE_TOAST_ID,
-            heading: "Uploading",
-            duration: 0,
-          })}
+    toast.loading("Uploading the report…", {
+      id: UPDATE_TOAST_ID,
+      heading: "Uploading",
+      duration: 0,
+    })}
       >
         Start upload
       </ark-button>
       <ark-button
         variant="secondary"
         @click=${() =>
-          toast.success("The report is ready.", {
-            id: UPDATE_TOAST_ID,
-            heading: "Upload complete",
-            duration: 0,
-          })}
+      toast.success("The report is ready.", {
+        id: UPDATE_TOAST_ID,
+        heading: "Upload complete",
+        duration: 0,
+      })}
       >
         Finish upload
       </ark-button>
