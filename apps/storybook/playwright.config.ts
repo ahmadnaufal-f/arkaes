@@ -6,7 +6,11 @@ export default defineConfig({
   testDir: "./tests/browser",
   updateSnapshots: "none",
   forbidOnly: !!process.env.CI,
-  reporter: [["list"], ["html", { open: "never" }]],
+  reporter: [
+    ["list"],
+    ["html", { open: "never" }],
+    ["./tests/browser/pr-reporter.ts"],
+  ],
   expect: { toHaveScreenshot: { animations: "disabled", maxDiffPixels: 0 } },
   use: {
     baseURL,
