@@ -242,12 +242,13 @@ export class ArkMediaCard extends LitElement {
 
     if (p) {
       this.#promisePending = true;
-      p.finally(() => {
+      const clearPending = () => {
         if (this.#loadingPromiseValue === p) {
           this.#promisePending = false;
           this.requestUpdate();
         }
-      });
+      };
+      p.then(clearPending, clearPending);
     } else {
       this.#promisePending = false;
     }

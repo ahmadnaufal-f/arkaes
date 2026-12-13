@@ -358,12 +358,15 @@ export class ArkButton extends LitElement {
 
     if (p) {
       this._promisePending = true;
-      p.finally(() => {
+      const clearPending = () => {
         if (this._loadingPromiseValue === p) {
           this._promisePending = false;
           this.requestUpdate();
         }
-      });
+      };
+      // Handle both outcomes on the derived promise too. `finally()` creates
+      // a rejected promise when `p` rejects, which would be unhandled here.
+      p.then(clearPending, clearPending);
     } else {
       this._promisePending = false;
     }
