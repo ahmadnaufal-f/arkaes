@@ -348,8 +348,14 @@ accordion tab order, dropdowns in dialogs, responsive carousel links and same-ID
 | Keyboard | DOM-shim tests cover selected component behavior. Chromium checks dropdown selection and cancellation, dialog focus wrapping and restoration, plus mobile navigation open and close at a 320 CSS px viewport. | Walk all controls in supported browsers and review tab order and visible focus. |
 | Forced colors | Chromium emulates `forced-colors: active` and checks the button's keyboard focus outline. | Review selected, disabled, and focus states in an operating-system high contrast theme. |
 | Reduced motion | Chromium emulates `prefers-reduced-motion: reduce`, checks the accordion transition is removed, and confirms keyboard operation. | Exercise all animated components with the system preference enabled. |
-| Zoom / reflow | Chromium checks the mobile navigation at 320 CSS px and checks for horizontal document overflow. This is a reflow-width check, not browser zoom. | In Debian 13 Chromium 156.0.8078.79, native 200% zoom changed the viewport from 1,280 to 640 CSS px; keyboard selection and Escape focus restoration passed on the compiled dropdown-in-portal-dialog canvas. At 400%, selection worked, but focus restoration remains unverified. |
+| Zoom / reflow | Chromium checks the mobile navigation at 320 CSS px and checks for horizontal document overflow. The test sets the viewport width directly. | Review native zoom across additional components and browser/platform combinations. |
 | Screen readers | No assistive technology is exercised by CI. | Check with VoiceOver/Safari or NVDA/Firefox: names and states, dialog focus and modal behavior, form errors, and live status announcements. |
+
+A separate check exercised the compiled dropdown-in-portal-dialog story in Chromium
+156.0.8078.79 on Debian 13. Native browser zoom at 200% and 400% reduced a 1,280 px viewport
+to 640 and 320 CSS px respectively. Keyboard selection and Escape focus restoration passed
+at both levels. At 400%, the first Escape closed the dropdown and the second closed the
+dialog and restored focus to its trigger.
 
 ### Not covered yet
 

@@ -151,8 +151,14 @@ follow the manual screen reader checks in the inventory below. They have not bee
 | Axe and contrast | Axe scans the primary button, invalid input, expanded dropdown, and portal dialog stories, including axe's `color-contrast` rule for those rendered states. | Scan representative full pages, additional themes and author token overrides; review findings and combinations outside those four stories. |
 | Forced colors | Chromium emulates `forced-colors: active`; the browser check confirms the preference is active, the button is keyboard-focusable, and its focus outline remains present. | Inspect controls, selected and disabled states, navigation, dropdowns, and dialogs in an operating-system high contrast theme. Chromium emulation does not replace an OS-level visual review. |
 | Reduced motion | Chromium emulates `prefers-reduced-motion: reduce`, verifies the accordion transition is removed, and checks the accordion remains keyboard-operable. Source styles also handle reduced motion in the carousel, cursor, hero, navigation, scroll-to-top, toast, spinner, project header, and Markdown prose. | Exercise animated components in a browser with the OS preference enabled; check that motion is reduced without hiding status or interaction feedback. |
-| Zoom and reflow | Chromium checks the mobile navigation at a 320 CSS pixel viewport with no horizontal document overflow and verifies keyboard open/close. This is a reflow-width check. | In Chromium 156.0.8078.79 on Debian 13, native 200% zoom reduced the viewport from 1,280 to 640 CSS px. Keyboard selection and Escape focus restoration passed on the compiled dropdown-in-portal-dialog canvas. At 400%, selection worked, but focus restoration was not verified reliably and remains pending. |
+| Zoom and reflow | Chromium checks the mobile navigation at a 320 CSS pixel viewport with no horizontal document overflow and verifies keyboard open/close. This is a reflow-width check. | Review native zoom across additional components and browser/platform combinations. |
 | Screen readers | No screen reader test runs in CI. | With VoiceOver/Safari or NVDA/Firefox, verify dialog name and description, modal background behavior and focus restoration; dropdown role, options and selected state; input error announcement; navigation labels and focus; and live announcements for status content. |
+
+A separate check exercised the compiled dropdown-in-portal-dialog story in Chromium
+156.0.8078.79 on Debian 13. Native browser zoom at 200% and 400% reduced a 1,280 px viewport
+to 640 and 320 CSS px respectively. Keyboard selection and Escape focus restoration passed
+at both levels. At 400%, the first Escape closed the dropdown and the second closed the
+dialog and restored focus to its trigger.
 
 The automated composition checks live in `composition-forms.spec.ts` and
 `composition-dialog.spec.ts`. The preference and reflow checks live in
