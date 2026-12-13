@@ -554,7 +554,7 @@ export class ArkDialogContent extends LitElement {
   private _handleKeyDown = (e: KeyboardEvent) => {
     if (!this.open) return;
 
-    if (e.key === "Escape") {
+    if (e.key === "Escape" && !e.defaultPrevented) {
       e.preventDefault();
       this.dispatchEvent(
         new CustomEvent("ark-dialog:close", {
