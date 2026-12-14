@@ -8,7 +8,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "postinstall": "pnpm --filter @arkaes/tokens run generate && pnpm --filter @arkaes/ui run emit-css",
+    "postinstall": "pnpm run generate:assets",
+    "generate:assets": "pnpm --filter @arkaes/tokens run generate && pnpm --filter @arkaes/ui run emit-css",
     "build": "turbo build",
     "check": "turbo check",
     "dev": "turbo dev",
