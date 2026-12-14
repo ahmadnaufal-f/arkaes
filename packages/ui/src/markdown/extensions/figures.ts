@@ -1,6 +1,6 @@
 import type { Token, TokenizerAndRendererExtension } from "marked";
 import type { ResolvedMarkdownOptions } from "../options";
-import { escapeAttribute, escapeHtml, isSafeUrl } from "../safety";
+import { escapeAttribute, escapeHtml, getMarkdownImageUrl } from "../safety";
 
 /**
  * A block of one or more `![alt](src)` lines. Consecutive lines render together,
@@ -55,8 +55,13 @@ export const figuresExtension = (
 
     const figures = rows.map((row) => {
       const alt = escapeHtml(row.alt);
-      if (!isSafeUrl(row.src)) return "";
-      const src = escapeAttribute(row.src);
+      const imageUrl = getMarkdownImageUrl(
+        row.src,
+        options.trust,
+        options.remoteImagePolicy,
+      );
+      if (!imageUrl) return "";
+      const src = escapeAttribute(imageUrl);
 
       if (/\.svg$/i.test(row.src)) {
         const inline = options.diagrams[diagramKey(row.src)];
@@ -79,7 +84,9 @@ export const figuresExtension = (
         `<img src="${src}" alt="${alt}" class="ark-md-screenshot" loading="lazy" />` +
         `${caption}</figure>`
       );
-    });
+    }).filter(Boolean);
+
+    if (!figures.length) return "";
 
     if (hasScreenshot) {
       return (

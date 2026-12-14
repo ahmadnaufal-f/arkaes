@@ -7,7 +7,9 @@ import { deepActiveElement } from "./keyboard-focus";
  */
 const FOCUSABLE_SELECTOR = [
   "button",
-  "[href]",
+  // An href on a custom element host does not make the host focusable.
+  "a[href]",
+  "area[href]",
   "input",
   "select",
   "textarea",

@@ -99,4 +99,13 @@ describe("ArkMarkdown props", () => {
     );
     expect(element.features).toEqual(["citations"]);
   });
+
+  it("blocks absolute Markdown image URLs when remote-image-policy is local", async () => {
+    const element = await mount(
+      '<ark-markdown remote-image-policy="local" source="![Remote](https://images.example/one.png)"></ark-markdown>',
+    );
+    expect(element.remoteImagePolicy).toBe("local");
+    expect(element.querySelector("img")).toBeNull();
+    expect(element.textContent).toContain("Remote");
+  });
 });

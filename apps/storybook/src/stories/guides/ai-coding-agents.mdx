@@ -14,8 +14,8 @@ endpoint. Everything it answers comes from two files already inside the installe
 
 At startup the server loads the generated Custom Elements Manifest, `custom-elements.json`, which is
 produced from the component source by `cem analyze`. Token queries resolve `@arkaes/tokens` through
-Node, reading the generated `tokens.json` for colour and spacing and the hand-authored `tokens.css`
-for the rest. Both results are cached for the life of the process.
+Node. Generated `tokens.json` supplies colour, spacing, typography and radius. The authored
+`tokens.css` supplies other token families and compatibility aliases. Both results are cached for the life of the process.
 
 Because the manifest is generated from source, the answers track the installed version of the
 package. There is nothing to keep in sync by hand.
@@ -125,8 +125,7 @@ value, so an agent never has to follow a `var()` chain itself:
 }
 ```
 
-`type` and `description` come from the DTCG source, so they are present for colour and spacing and
-null for the hand-authored categories.
+Generated tokens retain the DTCG `type` and `description`. CSS-only entries have null metadata.
 
 ## A worked example
 

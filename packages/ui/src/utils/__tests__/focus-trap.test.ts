@@ -57,6 +57,13 @@ describe("collectFocusable", () => {
     expect(host.shadowRoot).not.toBeNull();
   });
 
+  it("uses a shadow anchor instead of its non-focusable host with an href", () => {
+    const host = mountShadowHost('<a href="#details">Details</a>');
+    host.setAttribute("href", "#details");
+
+    expect(collectFocusable([host])).toEqual([host.shadowRoot!.querySelector("a")]);
+  });
+
   it("skips disabled controls", () => {
     const w = mount("<button disabled>a</button><button>b</button>");
 

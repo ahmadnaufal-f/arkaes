@@ -79,6 +79,7 @@
     "generate": "node scripts/build-tokens.mjs",
     "build": "pnpm generate && tsdown",
     "check": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm build && node --test scripts/generated.test.mjs",
     "lint": "eslint src --max-warnings=0"
   },
   "devDependencies": {

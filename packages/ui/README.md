@@ -266,11 +266,16 @@ ark-button {
 }
 ```
 
+## Markdown trust and images
+
+See the [Markdown trust guide](usage/markdown-trust.md) for renderer options, trusted HTML inputs,
+and how to limit remote image requests from untrusted Markdown.
+
 ## Accessibility
 
-This section describes what the components do today. Each behaviour below is covered by unit
-tests. There is no third-party accessibility audit in the repo, so treat this as a description of
-behaviour, not a conformance claim.
+This section describes what the components do today. The automated suite covers selected behavior
+in a DOM shim and in Chromium; it does not cover every listed behavior. Treat this as a behavior
+description, not a conformance claim or a third-party audit.
 
 ### Keyboard and ARIA
 
@@ -291,8 +296,8 @@ Interactive elements either render a native control or declare a role and handle
 | `ark-spinner` | `role="status"` with `aria-label`, or `aria-hidden` when `decorative` | none |
 
 Focus rings use `:focus-visible` and `--ark-color-focus`, so they appear for keyboard users and
-stay off for pointer clicks. `ark-carousel`, `ark-toast`, `ark-navigation`, `ark-accordion`, and
-`ark-scroll-top` check `prefers-reduced-motion` and collapse their animation.
+stay off for pointer clicks. The accordion, carousel, cursor, hero, navigation, scroll-to-top,
+toast, spinner, project header, and Markdown prose styles respond to `prefers-reduced-motion`.
 
 ### Focus management in ark-dialog
 
@@ -329,21 +334,42 @@ something outside the nav has taken focus in the meantime, in which case that wi
 
 Components hold no color values of their own, so every text and surface pairing is decided once in
 the token sources. The `lint:tokens` CI check keeps it that way by failing the build on raw hex in
-component source. Retheming through `--ark-color-*` therefore changes contrast everywhere at once,
-which is also the risk: nothing in the repo measures contrast ratios, so an override is only as
-readable as the values you supply.
+component source. Retheming through `--ark-color-*` therefore changes contrast everywhere at once.
+Storybook's axe scans check contrast in four rendered states, but there is no palette-wide token
+contrast check; an override is only as readable as the values you supply.
+
+### Coverage inventory
+
+Chromium composition checks cover native form submission and reset, custom-element registration,
+accordion tab order, dropdowns in dialogs, responsive carousel links and same-ID toast updates.
+
+| Area | Automated coverage | Manual checks and status |
+| --- | --- | --- |
+| Keyboard | DOM-shim tests cover selected component behavior. Chromium checks dropdown selection and cancellation, dialog focus wrapping and restoration, plus mobile navigation open and close at a 320 CSS px viewport. | Walk all controls in supported browsers and review tab order and visible focus. |
+| Forced colors | Chromium emulates `forced-colors: active` and checks the button's keyboard focus outline. | Review selected, disabled, and focus states in an operating-system high contrast theme. |
+| Reduced motion | Chromium emulates `prefers-reduced-motion: reduce`, checks the accordion transition is removed, and confirms keyboard operation. | Exercise all animated components with the system preference enabled. |
+| Zoom / reflow | Chromium checks the mobile navigation at 320 CSS px and checks for horizontal document overflow. The test sets the viewport width directly. | Review native zoom across additional components and browser/platform combinations. |
+| Screen readers | No assistive technology is exercised by CI. | Check with VoiceOver/Safari or NVDA/Firefox: names and states, dialog focus and modal behavior, form errors, and live status announcements. |
+
+A separate check exercised the compiled dropdown-in-portal-dialog story in Chromium
+156.0.8078.79 on Debian 13. Native browser zoom at 200% and 400% reduced a 1,280 px viewport
+to 640 and 320 CSS px respectively. Keyboard selection and Escape focus restoration passed
+at both levels. At 400%, the first Escape closed the dropdown and the second closed the
+dialog and restored focus to its trigger.
 
 ### Not covered yet
 
-- There is no contrast check, no axe run, and no WCAG audit in CI. Nothing verifies that a retheme
-  keeps text readable.
+- Axe checks run on the primary button, invalid input, expanded dropdown, and portal dialog stories.
+  There is no palette-wide contrast check or WCAG audit, so other themes and token overrides need
+  review.
 - A dialog rendered inline rather than through `ark-dialog-portal` can only inert its body-level
   siblings, never its own ancestors. Use the portal when the dialog has to be modal.
 - `ark-dialog-trigger` cannot make a non-focusable slotted element reachable. A bare `<span>` stays
   mouse-only.
 - The carousel names its slides by position. It does not implement the fuller APG carousel pattern:
   no rotation control, and no `aria-live` toggling between manual and automatic modes.
-- The components are tested against a DOM shim, not a real browser or a screen reader.
+- DOM-shim tests cover selected behavior; Storybook browser checks cover selected Chromium states.
+  No component has been tested with a screen reader as part of this suite.
 
 ## Entrypoints
 

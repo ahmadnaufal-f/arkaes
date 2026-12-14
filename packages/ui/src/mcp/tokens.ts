@@ -10,14 +10,14 @@ export interface TokenApi {
   /** Value with any `var(--token)` references substituted where resolvable. */
   resolvedValue: string;
   category: string;
-  /** DTCG `$type` (color, dimension) for generated tokens; null for CSS-only. */
+  /** DTCG `$type` for generated tokens; null for CSS-only. */
   type: string | null;
   /** DTCG `$description` for generated tokens; null for CSS-only. */
   description: string | null;
 }
 
 interface DtcgEntry {
-  value: string;
+  value: string | number;
   type?: string;
   description?: string;
 }
@@ -113,15 +113,16 @@ let cache: TokenApi[] | null = null;
 export function loadTokens(): TokenApi[] {
   if (cache) return cache;
 
-  // Color + spacing come from the generated DTCG JSON (with type/description and
-  // references already resolved); everything else is still hand-authored CSS.
+  // DTCG tokens come from the generated JSON (with values dereferenced and
+  // type/description metadata retained); CSS-only aliases and other token
+  // families still come from the stylesheet.
   const dtcg = parseDtcg();
   const css = parseCss();
 
   // A shared value map so CSS tokens that reference generated colors (e.g.
   // `--ark-shadow-sm` -> `var(--ark-color-neutral-900)`) still resolve.
   const resolveMap = new Map<string, string>();
-  for (const [prop, entry] of dtcg.entries) resolveMap.set(prop, entry.value);
+  for (const [prop, entry] of dtcg.entries) resolveMap.set(prop, String(entry.value));
   for (const [prop, value] of css.values) if (!resolveMap.has(prop)) resolveMap.set(prop, value);
 
   const tokens: TokenApi[] = [];
@@ -129,11 +130,12 @@ export function loadTokens(): TokenApi[] {
   for (const cssProperty of dtcg.order) {
     const entry = dtcg.entries.get(cssProperty);
     if (!entry) continue;
+    const value = String(entry.value);
     tokens.push({
       name: friendlyName(cssProperty),
       cssProperty,
-      value: entry.value,
-      resolvedValue: resolveValue(entry.value, resolveMap),
+      value,
+      resolvedValue: resolveValue(value, resolveMap),
       category: categoryOf(cssProperty),
       type: entry.type ?? null,
       description: entry.description ?? null,
@@ -141,7 +143,7 @@ export function loadTokens(): TokenApi[] {
   }
 
   for (const cssProperty of css.order) {
-    // The DTCG JSON is authoritative for anything it defines (color/spacing).
+    // The DTCG JSON is authoritative for every property it defines.
     if (dtcg.entries.has(cssProperty)) continue;
     const value = css.values.get(cssProperty);
     if (value === undefined) continue;

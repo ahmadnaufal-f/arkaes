@@ -51,10 +51,17 @@ level below them.
 
 ## Trust
 
-`trust` defaults to `untrusted`: raw HTML is escaped to literal text and every
-href and src goes through an allowlist, so model output is safe by construction.
-Pass `trust="trusted"` for content you author yourself — that is also the only
-mode in which the `diagrams` map inlines SVG source.
+`trust` defaults to `untrusted`: raw HTML is escaped to literal text, and
+generated links and images go through a URL allowlist. Use
+`remote-image-policy="local"` (or `remoteImagePolicy: "local"` in renderer
+options) to prevent absolute HTTP(S) image URLs from contacting remote hosts;
+the same policy applies with and without the `figures` feature. The default
+`"allow"` keeps existing image behavior.
+
+Pass `trust="trusted"` only for content you control — that is also the only
+mode in which the `diagrams` map inlines SVG source. Custom highlighters also
+return HTML directly. See [Markdown trust and remote images](./markdown-trust.md)
+for the trust boundaries, callback requirements, and link destination guidance.
 
 ## Features
 
@@ -81,6 +88,8 @@ renderMarkdown(section.content, {
 `highlight` receives the code and language and returns the complete `<pre>`.
 `renderMarkdownAsync` accepts an async one, which is what Shiki needs. The
 stylesheet already maps Shiki's `css-variables` theme onto the design tokens.
+The returned HTML is inserted directly, so use a trusted highlighter; the
+[trust guide](./markdown-trust.md) has details.
 
 ```js
 await renderMarkdownAsync(body, {

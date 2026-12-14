@@ -106,6 +106,38 @@ describe("renderMarkdown — links and safety", () => {
       .not.toContain("<img");
   });
 
+  it("preserves safe remote images by default", () => {
+    expect(renderMarkdown("![Remote](https://images.example/one.png)")).toContain(
+      "src=\"https://images.example/one.png\"",
+    );
+  });
+
+  it("applies the local-only remote image policy to ordinary images and figures", () => {
+    const localPolicy = { remoteImagePolicy: "local" } as const;
+    const remoteImage = "![Remote](https://images.example/one.png)";
+    const localImage = "![Local](/images/one.png)";
+
+    for (const options of [localPolicy, { ...localPolicy, features: ["figures"] as const }]) {
+      const remoteHtml = renderMarkdown(remoteImage, options);
+      expect(remoteHtml).not.toContain("images.example");
+      expect(remoteHtml).not.toContain("<img");
+
+      const localHtml = renderMarkdown(localImage, options);
+      expect(localHtml).toContain("src=\"/images/one.png\"");
+    }
+  });
+
+  it("applies the local-only policy after normalizing trusted protocol-relative media", () => {
+    const source = "![Remote](//images.example/one.png)";
+    for (const options of [
+      { trust: "trusted", remoteImagePolicy: "local" },
+      { trust: "trusted", remoteImagePolicy: "local", features: ["figures"] },
+    ] as const) {
+      expect(renderMarkdown(source, options)).not.toContain("images.example");
+      expect(renderMarkdown(source, options)).not.toContain("<img");
+    }
+  });
+
   it("ignores a diagrams map when the source is untrusted", () => {
     const html = renderMarkdown("![Flow](/a/flow.svg)", {
       features: ["figures"],

@@ -24,6 +24,14 @@ export enum MarkdownTrust {
   Untrusted = "untrusted",
 }
 
+/** Whether Markdown images may fetch from absolute HTTP(S) URLs. */
+export enum MarkdownRemoteImagePolicy {
+  /** Preserve the existing behavior and render safe remote image URLs. */
+  Allow = "allow",
+  /** Only render relative or bare-path image URLs; reject absolute HTTP(S) URLs. */
+  Local = "local",
+}
+
 /** Opt-in block and inline syntaxes beyond CommonMark + GFM. */
 export enum MarkdownFeature {
   /** `[3]` / `[3, 5]` reference badges. */
@@ -38,6 +46,7 @@ export enum MarkdownFeature {
 
 export type MarkdownHeadingStyleValue = `${MarkdownHeadingStyle}`;
 export type MarkdownTrustValue = `${MarkdownTrust}`;
+export type MarkdownRemoteImagePolicyValue = `${MarkdownRemoteImagePolicy}`;
 export type MarkdownFeatureValue = `${MarkdownFeature}`;
 
 /** Turns fenced code into HTML. Return the complete `<pre>` element. */
@@ -61,6 +70,11 @@ export interface MarkdownOptions {
   headingIdPrefix?: string;
   /** Default `"untrusted"`. */
   trust?: MarkdownTrustValue | MarkdownTrust | string;
+  /**
+   * Remote image loading. `"allow"` preserves the existing behavior; `"local"`
+   * blocks absolute HTTP(S) image URLs. Defaults to `"allow"`.
+   */
+  remoteImagePolicy?: MarkdownRemoteImagePolicyValue | MarkdownRemoteImagePolicy | string;
   /** Opt-in syntaxes. Default none. */
   features?: readonly (MarkdownFeatureValue | MarkdownFeature | string)[];
   /**
@@ -86,6 +100,7 @@ export interface MarkdownAsyncOptions extends Omit<MarkdownOptions, "highlight">
 
 const headingStyles = new Set<string>(Object.values(MarkdownHeadingStyle));
 const trustLevels = new Set<string>(Object.values(MarkdownTrust));
+const remoteImagePolicies = new Set<string>(Object.values(MarkdownRemoteImagePolicy));
 const featureNames = new Set<string>(Object.values(MarkdownFeature));
 
 export const normalizeMarkdownHeadingStyle = (
@@ -97,6 +112,13 @@ export const normalizeMarkdownHeadingStyle = (
 
 export const normalizeMarkdownTrust = (value: string): MarkdownTrustValue =>
   (trustLevels.has(value) ? value : MarkdownTrust.Untrusted) as MarkdownTrustValue;
+
+export const normalizeMarkdownRemoteImagePolicy = (
+  value: string,
+): MarkdownRemoteImagePolicyValue =>
+  (remoteImagePolicies.has(value)
+    ? value
+    : MarkdownRemoteImagePolicy.Allow) as MarkdownRemoteImagePolicyValue;
 
 export const normalizeMarkdownFeatures = (
   values: readonly string[] | undefined,
@@ -125,6 +147,7 @@ export interface ResolvedMarkdownOptions {
   headingIdPrefix: string;
   headingFixedLevel: number | null;
   trust: MarkdownTrustValue;
+  remoteImagePolicy: MarkdownRemoteImagePolicyValue;
   features: Set<MarkdownFeatureValue>;
   diagrams: Record<string, string>;
   softBreaks: boolean;
@@ -137,6 +160,9 @@ export const resolveMarkdownOptions = (
   const headings = normalizeMarkdownHeadingStyle(String(options.headings ?? ""));
   const rule = headingRules[headings];
   const trust = normalizeMarkdownTrust(String(options.trust ?? ""));
+  const remoteImagePolicy = normalizeMarkdownRemoteImagePolicy(
+    String(options.remoteImagePolicy ?? ""),
+  );
   const features = new Set(normalizeMarkdownFeatures(options.features as string[]));
 
   return {
@@ -146,6 +172,7 @@ export const resolveMarkdownOptions = (
     headingIdPrefix: options.headingIdPrefix ?? "",
     headingFixedLevel: rule.fixedLevel,
     trust,
+    remoteImagePolicy,
     features,
     // Inlining raw SVG is a trusted-content capability; an untrusted source must
     // never be able to reach the map even if a caller passes one by mistake.

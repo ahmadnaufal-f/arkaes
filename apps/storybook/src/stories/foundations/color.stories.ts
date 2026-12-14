@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html, nothing, type TemplateResult } from "lit";
-import { findDrift, groupByTier, tokensOfType, type TokenRow } from "./tokens-data";
+import { findDrift, groupByTier, tokenRows, type TokenRow } from "./tokens-data";
 
 interface ColorTokensArgs {
   filter: string;
   tier: string;
 }
 
-const COLOR_TOKENS = tokensOfType("color");
+const COLOR_TOKENS = tokenRows("color");
 const GROUPS = groupByTier(COLOR_TOKENS);
 // Options come from the data, so a new tier directory appears in the dropdown
 // without an edit here.

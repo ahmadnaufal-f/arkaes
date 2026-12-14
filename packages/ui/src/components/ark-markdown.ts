@@ -4,11 +4,14 @@ import { when } from "lit/directives/when.js";
 import { defineElement } from "../define-element";
 import {
   MarkdownHeadingStyle,
+  MarkdownRemoteImagePolicy,
   type MarkdownFeatureValue,
   type MarkdownHeadingStyleValue,
+  type MarkdownRemoteImagePolicyValue,
   type MarkdownTrustValue,
   normalizeMarkdownFeatures,
   normalizeMarkdownHeadingStyle,
+  normalizeMarkdownRemoteImagePolicy,
   normalizeMarkdownTrust,
   renderMarkdown,
 } from "../markdown";
@@ -33,7 +36,10 @@ import {
  *   level down one with the same visual hierarchy; `flat` pins every level
  *   to a single h4. Default `article`.
  * @attr {trusted|untrusted} trust - `untrusted` (the default) escapes raw HTML
- *   to literal text and allowlists every href. Use `trusted` for your own content.
+ *   to literal text and allowlists generated link and image URLs. Use `trusted`
+ *   only for content you control.
+ * @attr {allow|local} remote-image-policy - `allow` (the default) preserves
+ *   remote Markdown images; `local` blocks absolute HTTP(S) image URLs.
  * @attr {string} features - Comma-separated opt-in syntaxes:
  *   `proof-cards`, `figures`, `glyph-bullets`, `citations`.
  */
@@ -41,6 +47,7 @@ export class ArkMarkdown extends LitElement {
   static override properties = {
     features: { type: String },
     headingStyle: { attribute: "heading-style", reflect: true, type: String },
+    remoteImagePolicy: { attribute: "remote-image-policy", type: String },
     softBreaks: { attribute: "soft-breaks", type: Boolean },
     source: { type: String },
     trust: { reflect: true, type: String },
@@ -50,6 +57,7 @@ export class ArkMarkdown extends LitElement {
   declare softBreaks: boolean;
 
   private _headingStyle?: MarkdownHeadingStyleValue;
+  private _remoteImagePolicy?: MarkdownRemoteImagePolicyValue;
   private _trust?: MarkdownTrustValue;
   private _features: MarkdownFeatureValue[] = [];
   private _serverRendered = false;
@@ -58,6 +66,7 @@ export class ArkMarkdown extends LitElement {
     super();
 
     this.headingStyle = MarkdownHeadingStyle.Article;
+    this.remoteImagePolicy = MarkdownRemoteImagePolicy.Allow;
     this.softBreaks = false;
     this.trust = "";
   }
@@ -70,6 +79,16 @@ export class ArkMarkdown extends LitElement {
     const oldHeadingStyle = this._headingStyle;
     this._headingStyle = normalizeMarkdownHeadingStyle(value);
     this.requestUpdate("headingStyle", oldHeadingStyle);
+  }
+
+  get remoteImagePolicy() {
+    return this._remoteImagePolicy ?? MarkdownRemoteImagePolicy.Allow;
+  }
+
+  set remoteImagePolicy(value: MarkdownRemoteImagePolicyValue | string) {
+    const oldRemoteImagePolicy = this._remoteImagePolicy;
+    this._remoteImagePolicy = normalizeMarkdownRemoteImagePolicy(value);
+    this.requestUpdate("remoteImagePolicy", oldRemoteImagePolicy);
   }
 
   get trust() {
@@ -115,6 +134,7 @@ export class ArkMarkdown extends LitElement {
         renderMarkdown(this.source ?? "", {
           features: this.features,
           headings: this.headingStyle,
+          remoteImagePolicy: this.remoteImagePolicy,
           softBreaks: this.softBreaks,
           trust: this.trust,
         }),

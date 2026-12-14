@@ -8,6 +8,9 @@ This page records what the components do today, read from the source. It is a de
 behaviour. It is not a conformance claim, and no third-party audit has been run against this
 library.
 
+The coverage inventory below distinguishes checks that run in CI from checks that still need a
+person using a browser or assistive technology.
+
 ## Keyboard and ARIA
 
 Every interactive element either renders a native control or declares a role and handles that role's
@@ -100,7 +103,8 @@ Every text token clears 4.5 to 1 against both the page background and the raised
 pairing falls short elsewhere. `--ark-color-text-subtle` on `--ark-color-surface-floating`, the
 blush tint behind the navigation pills, measures 4.45 to 1. Avoid that combination for body text.
 
-Nothing in the repository measures these ratios. They hold for the shipped palette only. An override
+Axe's `color-contrast` rule runs in the four Storybook story states listed below. It does not measure
+every token pairing or author override. The ratios above hold for the shipped palette only; an override
 is as readable as the values you supply.
 
 ## Reduced motion
@@ -122,6 +126,10 @@ Playwright in Chromium against the built story canvases. It scans the primary bu
 input, expanded dropdown and open portal dialog with axe. Keyboard checks cover dropdown
 selection and cancellation, dialog focus wrapping, and Escape returning focus to the trigger.
 
+Composition checks exercise native form submission and reset, custom element upgrade in a
+fresh registry, accordion tab order, dropdowns in portal dialogs, links in responsive carousel
+layouts, and live-region updates when a toast ID is reused.
+
 From the repository root, run:
 
 ```sh
@@ -133,7 +141,33 @@ pnpm --filter @arkaes/storybook test:browser accessibility.spec.ts
 
 On failure, download the Storybook browser report from Actions. The axe attachment lists
 each story, rule, element and suggested fix. For substantial dialog or dropdown changes,
-also use VoiceOver or NVDA to check the announced names, states and focus changes.
+follow the manual screen reader checks in the inventory below. They have not been run as part of CI.
+
+### Coverage inventory
+
+| Area | Automated coverage that runs in CI | Manual checks and status |
+| --- | --- | --- |
+| Keyboard and focus | Vitest checks selected component behavior in a DOM shim. Chromium checks dropdown selection and cancellation, dialog focus wrapping and restoration, and the mobile navigation drawer at 320 CSS px. | Walk every control in each supported browser; check visible focus, tab order, disabled states, and that no content becomes keyboard-inaccessible. |
+| Axe and contrast | Axe scans the primary button, invalid input, expanded dropdown, and portal dialog stories, including axe's `color-contrast` rule for those rendered states. | Scan representative full pages, additional themes and author token overrides; review findings and combinations outside those four stories. |
+| Forced colors | Chromium emulates `forced-colors: active`; the browser check confirms the preference is active, the button is keyboard-focusable, and its focus outline remains present. | Inspect controls, selected and disabled states, navigation, dropdowns, and dialogs in an operating-system high contrast theme. Chromium emulation does not replace an OS-level visual review. |
+| Reduced motion | Chromium emulates `prefers-reduced-motion: reduce`, verifies the accordion transition is removed, and checks the accordion remains keyboard-operable. Source styles also handle reduced motion in the carousel, cursor, hero, navigation, scroll-to-top, toast, spinner, project header, and Markdown prose. | Exercise animated components in a browser with the OS preference enabled; check that motion is reduced without hiding status or interaction feedback. |
+| Zoom and reflow | Chromium checks the mobile navigation at a 320 CSS pixel viewport with no horizontal document overflow and verifies keyboard open/close. This is a reflow-width check. | Review native zoom across additional components and browser/platform combinations. |
+| Screen readers | No screen reader test runs in CI. | With VoiceOver/Safari or NVDA/Firefox, verify dialog name and description, modal background behavior and focus restoration; dropdown role, options and selected state; input error announcement; navigation labels and focus; and live announcements for status content. |
+
+A separate check exercised the compiled dropdown-in-portal-dialog story in Chromium
+156.0.8078.79 on Debian 13. Native browser zoom at 200% and 400% reduced a 1,280 px viewport
+to 640 and 320 CSS px respectively. Keyboard selection and Escape focus restoration passed
+at both levels. At 400%, the first Escape closed the dropdown and the second closed the
+dialog and restored focus to its trigger.
+
+The automated composition checks live in `composition-forms.spec.ts` and
+`composition-dialog.spec.ts`. The preference and reflow checks live in
+`apps/storybook/tests/browser/accessibility-preferences.spec.ts`. To run them with the Storybook
+browser suite, use:
+
+```sh
+pnpm --filter @arkaes/storybook test:browser composition-forms.spec.ts composition-dialog.spec.ts accessibility-preferences.spec.ts
+```
 
 ### Reviewing screenshots
 

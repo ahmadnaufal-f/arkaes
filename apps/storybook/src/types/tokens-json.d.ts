@@ -12,7 +12,7 @@ declare module "@arkaes/tokens/tokens.json" {
     string,
     {
       /** Fully dereferenced value, e.g. `#8f554d`. */
-      value: string;
+      value: string | number;
       /** DTCG `$type`, e.g. `color` or `dimension`. */
       type: string;
       /** Authoring tier — the directory under `packages/tokens/tokens/`. */

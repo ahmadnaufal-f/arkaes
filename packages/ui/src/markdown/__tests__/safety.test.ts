@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "../render";
+import { getMarkdownImageUrl } from "../safety";
 
 /**
  * The element injects this renderer's output with `unsafeHTML`, so the renderer
@@ -133,5 +134,25 @@ describe("renderMarkdown — the trust boundary", () => {
   it("treats an unknown trust value as untrusted", () => {
     expect(dangers(renderMarkdown("<script>alert(1)</script>", { trust: "sure-why-not" })))
       .toEqual([]);
+  });
+});
+
+describe("renderMarkdown — local-only image URL checks", () => {
+  it.each([
+    "https://images.example/a.png",
+    "https:\\images.example/a.png",
+    "/\\images.example/a.png",
+    "/\\markdown.invalid/a.png",
+    "\thttps://images.example/a.png",
+    "https:\n//images.example/a.png",
+  ])("blocks browser-normalized remote URL %s", (url) => {
+    expect(getMarkdownImageUrl(url, "untrusted", "local")).toBeUndefined();
+  });
+
+  it("keeps relative sources and only allows remote images in allow mode", () => {
+    expect(getMarkdownImageUrl("/media/a.png", "untrusted", "local"))
+      .toBe("/media/a.png");
+    expect(getMarkdownImageUrl("https://images.example/a.png", "untrusted", "allow"))
+      .toBe("https://images.example/a.png");
   });
 });

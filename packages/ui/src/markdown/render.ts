@@ -12,7 +12,13 @@ import {
   type ResolvedMarkdownOptions,
   resolveMarkdownOptions,
 } from "./options";
-import { escapeAttribute, escapeHtml, isSafeUrl, linkTargetAttributes } from "./safety";
+import {
+  escapeAttribute,
+  escapeHtml,
+  getMarkdownImageUrl,
+  isSafeUrl,
+  linkTargetAttributes,
+} from "./safety";
 
 /** A code token carrying output from an async highlighter run in walkTokens. */
 interface HighlightedCode extends Tokens.Code {
@@ -75,11 +81,8 @@ const buildRenderer = (options: ResolvedMarkdownOptions): RendererObject => {
     },
 
     image({ href, title, text }: Tokens.Image) {
-      // CMS media (including Contentful's insert-media action) can omit the
-      // scheme. Trusted articles render these as HTTPS; untrusted sources
-      // keep the shared URL allowlist's protocol-relative rejection.
-      const src = trusted && href.startsWith("//") ? `https:${href}` : href;
-      if (!isSafeUrl(src)) return escapeHtml(text);
+      const src = getMarkdownImageUrl(href, options.trust, options.remoteImagePolicy);
+      if (!src) return escapeHtml(text);
       const titleAttr = title ? ` title="${escapeAttribute(title)}"` : "";
       return (
         `<img src="${escapeAttribute(src)}" alt="${escapeHtml(text)}"` +

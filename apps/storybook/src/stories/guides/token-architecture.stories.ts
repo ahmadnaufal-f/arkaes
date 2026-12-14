@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/web-components-vite";
 import { html } from "lit";
-import { groupByTier, tokensOfType } from "../foundations/tokens-data";
+import { groupByTier, tokenRows } from "../foundations/tokens-data";
 
 /**
  * Written as a story rather than MDX so the per-tier counts come from the
@@ -11,19 +11,17 @@ import { groupByTier, tokensOfType } from "../foundations/tokens-data";
  * categories never reach `tokens.json`, which is exactly why they are listed
  * separately below rather than folded into the same table.
  */
-const GENERATED = [...tokensOfType("color"), ...tokensOfType("dimension")];
+const GENERATED = tokenRows();
 const TIERS = groupByTier(GENERATED);
 
 const TIER_NOTES: Record<string, string> = {
-  primitive: "Raw values. The colour ramps and the spacing scale. No intent attached.",
+  primitive: "Raw values such as colour ramps, spacing steps, typography and radii.",
   semantic: "Names an intent on top of a primitive, such as surface, border or focus.",
   component: "Aliases kept for existing component and portfolio CSS.",
 };
 
 /** Categories that live in hand-authored CSS, per the header comment in tokens.css. */
 const HAND_AUTHORED = [
-  "Typography",
-  "Radius",
   "Shadow",
   "Motion",
   "Containers",
@@ -179,10 +177,9 @@ const render = () => html`
       <ark-badge variant="eyebrow">Guide</ark-badge>
       <h1>Token architecture</h1>
       <p>
-        Colour and spacing are generated from
+        Colour, spacing, typography and radius are generated from
         <a href="https://tr.designtokens.org/" target="_blank" rel="noreferrer">DTCG</a> JSON sources
-        with Style Dictionary. Everything else in the token layer is still hand-authored CSS. This
-        page describes both halves and the check that keeps components out of the raw values.
+        with Style Dictionary. The other families and compatibility aliases live in authored CSS.
       </p>
     </section>
 
@@ -226,12 +223,14 @@ const render = () => html`
     <section>
       <h2>Generated and hand-authored</h2>
       <p>
-        Two categories are generated from the JSON sources. Edit those in
-        <code>packages/tokens/tokens/</code>, never in the CSS.
+        Edit generated token values in <code>packages/tokens/tokens/</code> to update CSS,
+        JSON and TypeScript together.
       </p>
       <div class="ark-tokenarch-pills">
         <ark-chip variant="accent">Colour</ark-chip>
         <ark-chip variant="accent">Spacing</ark-chip>
+        <ark-chip variant="accent">Typography</ark-chip>
+        <ark-chip variant="accent">Radius</ark-chip>
       </div>
       <p>
         The rest are declared by hand in <code>packages/tokens/src/styles/tokens.css</code>. They do

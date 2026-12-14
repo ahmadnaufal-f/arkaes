@@ -1,7 +1,6 @@
 // Data layer shared by the Foundations stories. Everything here is agnostic of
-// which DTCG `$type` is being documented, so a future Foundations/Spacing story
-// is `tokensOfType("dimension")` plus its own row renderer — nothing
-// color-specific belongs in this file.
+// which DTCG `$type` is being documented. Dimension tokens span several
+// families, including spacing and radius.
 import tokens from "@arkaes/tokens/tokens.json";
 
 export interface TokenRow {
@@ -50,13 +49,13 @@ export function cssPropertyFor(path: string): string {
  * Driven entirely by the generated artifact, so a token added under
  * packages/tokens/tokens/ appears here without this file being touched.
  */
-export function tokensOfType(type: string): TokenRow[] {
+export function tokenRows(type?: string): TokenRow[] {
   return Object.entries(tokens)
-    .filter(([, entry]) => entry.type === type)
+    .filter(([, entry]) => type === undefined || entry.type === type)
     .map(([path, entry]) => ({
       path,
       cssProperty: cssPropertyFor(path),
-      value: entry.value,
+      value: String(entry.value),
       reference: entry.reference,
       description: entry.description,
       tier: entry.tier,
