@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "storybook build",
+  "buildCommand": "pnpm -w run generate:assets && pnpm run build",
   "outputDirectory": "storybook-static"
 }
