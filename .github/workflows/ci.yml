@@ -45,6 +45,10 @@ jobs:
           rm -rf apps/storybook/storybook-static
           pnpm lint
 
+      - name: Verify Changesets versioning
+        # Run last because Changesets updates package versions and changelogs in this checkout.
+        run: pnpm version-packages
+
   browser:
     name: Storybook browser checks
     permissions:
