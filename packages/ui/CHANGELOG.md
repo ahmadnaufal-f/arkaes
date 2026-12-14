@@ -1,5 +1,36 @@
 # @arkaes/ui
 
+## 1.4.0
+
+### Minor Changes
+
+- 0aceeae: Add `ark-table-of-contents` with configurable heading depth, scroll-aware links,
+  and a collapsible outline on small screens.
+- 3d9ee35: Add an opt-in policy that limits Markdown image requests across standard image syntax and the figures extension. Document which renderer inputs require trust.
+- 0aceeae: Add `ark-breadcrumbs` with wrapping labels and a React binding. Add a breadcrumb slot to
+  `ark-project-header` and increase its desktop start padding.
+
+  Preserve authored casing in components that use the monospace font token.
+
+### Patch Changes
+
+- 893db2b: Remove collapsed accordion panels from keyboard navigation, restore focus to the trigger on collapse, and honor reduced motion.
+- 3d9ee35: Keep a dialog open when its dropdown handles Escape. Press Escape again to dismiss the dialog and return focus to its trigger.
+
+  Focus the first link in the mobile navigation drawer when its host delegates the link to a shadow anchor.
+
+- 5124b3b: Restore custom cursor movement after the same element is removed and reinserted.
+- 7bb32ca: Keep input descriptions linked to visible messages and disable the password reveal button when the input is disabled.
+- 3d9ee35: Report public JavaScript properties, HTML attributes, declared option values, and defaults in the MCP component API. Use the installed UI package version in the MCP server handshake.
+- eba2d2d: Return authored dialog and navigation usage examples when MCP clients request a known component tag without its own example.
+- 801b64c: Restore the original horizontal padding for immersive navigation pills at the mobile navigation breakpoint (900px and below).
+- 1b1ba28: Preserve document scroll anchoring settings when project headers overlap or unmount.
+- 508d62c: Expose typed custom event payloads in React handlers so consumers can read `event.detail` without a cast.
+- 36c3c29: Update the MCP SDK and Zod dependency ranges to the audited versions.
+- cd84ee3: Clear loading state on buttons and media cards when their promises reject without triggering a second unhandled rejection.
+- Updated dependencies [3d9ee35]
+  - @arkaes/tokens@1.1.1
+
 ## 1.3.1
 
 ### Patch Changes
