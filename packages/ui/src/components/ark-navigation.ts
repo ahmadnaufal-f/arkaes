@@ -32,7 +32,7 @@ const SCROLLED_THRESHOLD_PX = 40;
 /**
  * Viewport width (px) above which the desktop links are shown and the
  * hamburger and its drawer are not. Kept in step with the `max-width: 900px`
- * queries in ark-navigation-links, -mobile-toggle and -mobile-menu.
+ * queries in ark-navigation-root, -links, -mobile-toggle and -mobile-menu.
  */
 const MOBILE_BREAKPOINT_PX = 900;
 
@@ -103,8 +103,9 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
  *   above and below its contents. Tuned to land the pills on the CTA's own
  *   height.
  * @cssprop [--ark-nav-immersive-pill-inset-inline=var(--ark-space-8)] - Inline
- *   padding for the floating pills. For the CTA, the border width is added to
- *   this value to determine the anchor's full inline padding.
+ *   padding for the floating pills. Defaults to `var(--ark-space-2)` at
+ *   widths of 900px and below. For the CTA, the border width is added to this
+ *   value to determine the anchor's full inline padding.
  * @cssprop [--ark-nav-immersive-pill-border-width=1px] - Pill outline width.
  *   Counted into the reach below, so it has to be set here rather than by
  *   restyling the border.
@@ -290,6 +291,12 @@ export class ArkNavigationRoot extends LitElement {
         var(--ark-color-neutral-900) 32%,
         transparent
       );
+    }
+
+    @media (max-width: 900px) {
+      :host {
+        --ark-nav-immersive-pill-inset-inline: var(--ark-space-2);
+      }
     }
 
     :host([scrolled]) {
