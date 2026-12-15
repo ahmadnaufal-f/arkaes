@@ -19,6 +19,14 @@
   </ark-navigation-mobile-menu>
 </ark-navigation-root>
 
+<style>
+  /* The navigation overlays the page from the first paint. */
+  ark-navigation-root:not(:defined) {
+    inset: 0 0 auto;
+    position: fixed;
+  }
+</style>
+
 <script>
   import "@arkaes/ui/register/ark-navigation";
 </script>

@@ -30,6 +30,8 @@ const dateFormatter = new Intl.DateTimeFormat("en", {
  *
  * @summary Linked media card.
  * @slot media - The card thumbnail / cover media (updates dynamically on slotchange).
+ * @slot copy - Custom card copy in place of the default metadata, title, summary, and tags.
+ * @cssprop --ark-media-card-content-padding - Padding around the copy and arrow.
  * @slot tag - The tag / stack chips.
  */
 export class ArkMediaCard extends LitElement {
@@ -96,10 +98,15 @@ export class ArkMediaCard extends LitElement {
       display: flex;
       gap: var(--ark-space-4);
       justify-content: space-between;
-      padding: 22px 26px;
+      padding: var(--ark-media-card-content-padding, 22px 26px);
     }
 
-    .copy {
+    slot[name="copy"] {
+      display: contents;
+    }
+
+    .copy,
+    ::slotted([slot="copy"]) {
       min-width: 0;
     }
 
@@ -196,7 +203,8 @@ export class ArkMediaCard extends LitElement {
       cursor: progress;
     }
 
-    :host([loading]) .copy {
+    :host([loading]) .copy,
+    :host([loading]) ::slotted([slot="copy"]) {
       opacity: 0.6;
     }
 
@@ -207,7 +215,7 @@ export class ArkMediaCard extends LitElement {
     :host([variant="compact"]) .content {
       background: var(--ark-color-surface);
       min-height: 100%;
-      padding: var(--ark-space-5);
+      padding: var(--ark-media-card-content-padding, var(--ark-space-5));
     }
 
     :host([variant="compact"]) .title {
@@ -361,41 +369,43 @@ export class ArkMediaCard extends LitElement {
             <slot name="media" @slotchange=${this.#onMediaSlotChange}></slot>
           </div>
           <div class="content">
-            <div class="copy">
-              ${when(
-                this.category || dateLabel,
-                () => html`
-                  <div class="meta">
-                    ${when(
-                      this.category,
-                      () => html`<p class="category">${this.category}</p>`,
-                    )}
-                    ${when(
-                      this.category && dateLabel,
-                      () =>
-                        html`<span class="meta-separator" aria-hidden="true"
-                          >&middot;</span
-                        >`,
-                    )}
-                    ${when(
-                      dateLabel,
-                      () =>
-                        html`<time class="date" datetime=${this.dateTime}
-                          >${dateLabel}</time
-                        >`,
-                    )}
-                  </div>
-                `,
-              )}
-              <h3 class="title">${this.title}</h3>
-              ${when(
-                this.summary,
-                () => html`<p class="summary">${this.summary}</p>`,
-              )}
-              <div class="tags">
-                <slot name="tag"></slot>
+            <slot name="copy">
+              <div class="copy">
+                ${when(
+                  this.category || dateLabel,
+                  () => html`
+                    <div class="meta">
+                      ${when(
+                        this.category,
+                        () => html`<p class="category">${this.category}</p>`,
+                      )}
+                      ${when(
+                        this.category && dateLabel,
+                        () =>
+                          html`<span class="meta-separator" aria-hidden="true"
+                            >&middot;</span
+                          >`,
+                      )}
+                      ${when(
+                        dateLabel,
+                        () =>
+                          html`<time class="date" datetime=${this.dateTime}
+                            >${dateLabel}</time
+                          >`,
+                      )}
+                    </div>
+                  `,
+                )}
+                <h3 class="title">${this.title}</h3>
+                ${when(
+                  this.summary,
+                  () => html`<p class="summary">${this.summary}</p>`,
+                )}
+                <div class="tags">
+                  <slot name="tag"></slot>
+                </div>
               </div>
-            </div>
+            </slot>
             ${when(
               isLoading,
               () =>

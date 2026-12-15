@@ -1,14 +1,8 @@
 ---
 import heroPoster from "../animations/hero-geometry-poster.svg?raw";
-
-interface Props {
-  slot?: string;
-}
-
-const { slot = "visual" } = Astro.props;
 ---
 
-<home-hero-visual class="hero-plate" slot={slot}>
+<home-hero-visual class="hero-plate">
   <figure>
     <div class="hero-plate-stage">
       {/* The exported first frame stays visible without JS and for reduced motion. */}
