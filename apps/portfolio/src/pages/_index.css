@@ -72,10 +72,10 @@
   align-self: flex-start;
 }
 
-/* Only the painted copy moves. The hero and the visual keep their layout boxes. */
+/* Match the shared hero's fade and rise while keeping the layout in place. */
 @media (prefers-reduced-motion: no-preference) {
   .homepage-hero[data-enter] :is(.hero-eyebrow, .hero-headline, .hero-subtitle, .hero-action) {
-    animation: hero-slide-up var(--hero-enter-duration, 900ms) var(--ark-ease-out)
+    animation: hero-fade-slide-up var(--hero-enter-duration, 900ms) var(--ark-ease-out)
       var(--hero-enter-delay) backwards;
   }
 
@@ -96,12 +96,14 @@
     --hero-enter-delay: 850ms;
   }
 
-  @keyframes hero-slide-up {
+  @keyframes hero-fade-slide-up {
     from {
+      opacity: 0;
       transform: translateY(36px);
     }
 
     to {
+      opacity: 1;
       transform: translateY(0);
     }
   }
