@@ -239,6 +239,11 @@ const jsonLd = [
   </section>
 
   <script>
+    // Start the entrance as Astro reveals the page, including on a cold load.
+    document.addEventListener("astro:page-load", () => {
+      document.querySelector(".homepage-hero")?.setAttribute("data-enter", "");
+    });
+
     // Light up every chip in a tech-stack row when the row is hovered.
     // ark-chip lives in shadow DOM, so this drives its isHovered API rather
     // than relying on a CSS descendant selector.

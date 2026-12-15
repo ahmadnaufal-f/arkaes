@@ -72,6 +72,41 @@
   align-self: flex-start;
 }
 
+/* Only the painted copy moves. The hero and the visual keep their layout boxes. */
+@media (prefers-reduced-motion: no-preference) {
+  .homepage-hero[data-enter] :is(.hero-eyebrow, .hero-headline, .hero-subtitle, .hero-action) {
+    animation: hero-slide-up var(--hero-enter-duration, 900ms) var(--ark-ease-out)
+      var(--hero-enter-delay) backwards;
+  }
+
+  .hero-eyebrow {
+    --hero-enter-delay: 200ms;
+  }
+
+  .hero-headline {
+    --hero-enter-delay: 400ms;
+    --hero-enter-duration: 1000ms;
+  }
+
+  .hero-subtitle {
+    --hero-enter-delay: 650ms;
+  }
+
+  .hero-action {
+    --hero-enter-delay: 850ms;
+  }
+
+  @keyframes hero-slide-up {
+    from {
+      transform: translateY(36px);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+
 /* Match the box metrics of the default chip and button while they upgrade. */
 :is(.hero-eyebrow, .project-card-tags) > ark-chip:not(:defined) {
   border: 1px solid transparent;
