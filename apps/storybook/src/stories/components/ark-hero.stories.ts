@@ -91,3 +91,17 @@ export const AttributeFallbacks = {
     ></ark-hero>
   `,
 } satisfies Story;
+
+export const Sketchbook = {
+  render: () => html`
+    <ark-hero variant="sketchbook" disable-parallax>
+      <h1 slot="title">Architecture meets aesthetics</h1>
+      <p slot="subtitle">Frontend engineering across products and devices.</p>
+      <a slot="actions" href="#sample-work">Explore my work</a>
+      <figure slot="visual" style="margin: 0;">
+        <figcaption>Illustration caption</figcaption>
+      </figure>
+    </ark-hero>
+    <p id="sample-work">Selected work</p>
+  `,
+} satisfies Story;

@@ -1,3 +1,5 @@
+@import "../../styles/interior.css";
+
 .blog-page {
   /* ark-project-header's 240px floor exists to give its slotted visual room.
      A blog post slots no visual (the cover renders with the body instead — see
@@ -35,7 +37,7 @@
    the padding from a narrow box and crush the text). The inner elements carry
    the reading measure — same split as .cs-accordion-section/-inner. */
 .blog-article {
-  padding: 48px var(--site-content-padding) 0;
+  padding: clamp(2rem, 4vw, 3rem) var(--sketch-side) 0;
 }
 
 .blog-article-date {
@@ -85,16 +87,10 @@
 }
 
 .blog-footer-nav {
-  border-top: 1px solid var(--ark-color-border);
+  border-top: 1px solid var(--sketch-rule);
   margin-top: 64px;
   max-width: var(--ark-measure-md);
   padding-top: var(--ark-space-6);
-}
-
-@media (max-width: 900px) {
-  .blog-article {
-    padding-top: 36px;
-  }
 }
 
 /* The article body's own styling — reading measure, heading scale, the Shiki

@@ -22,11 +22,17 @@
   );
   --ark-font-display: var(
     --font-display,
-    "Fraunces",
     "Cormorant Garamond",
     Georgia,
     serif
   );
+  --ark-font-hand: var(--font-hand, "Caveat", cursive);
+  --sketch-side: max(6.5vw, calc((100% - 1260px) / 2));
+  --sketch-inset: min(3.25vw, 48px);
+  --sketch-gap: clamp(16px, 2vw, 30px);
+  --sketch-header-height: 5.65rem;
+  --sketch-grain: url("/sketchbook/paper-grain.png");
+  --sketch-rule: color-mix(in srgb, var(--ark-color-neutral-500) 30%, transparent);
   --ark-font-mono: var(--font-mono, "Fira Code", "SFMono-Regular", Consolas, monospace);
 }
 
@@ -159,23 +165,126 @@ html {
 }
 
 body {
-  background: var(--ark-color-background);
+  background: var(--ark-color-bg) var(--sketch-grain) repeat;
+  background-size: 384px 384px;
   color: var(--ark-color-text);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  overflow-x: hidden;
   position: relative;
 }
 
-body::before {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+@media (max-width: 1050px) {
+  :root { --sketch-side: 5.2vw; }
+}
+
+@media (max-width: 900px) {
+  :root { --sketch-header-height: 4.55rem; }
+}
+
+@media (max-width: 840px) {
+  :root {
+    --sketch-side: 6vw;
+    --sketch-gap: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --sketch-side: 5.8vw;
+    --sketch-inset: 2.5vw;
+  }
+}
+
+.sketch-sheet {
+  margin-inline: var(--sketch-side);
+  position: relative;
+}
+
+.sketch-section {
+  scroll-margin-top: calc(var(--sketch-header-height) + 1rem);
+}
+
+.sketch-sheet::before,
+.sketch-sheet::after {
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--ark-color-accent) 18%, transparent) 1%,
+    color-mix(in srgb, var(--ark-color-accent) 12%, transparent) 92%,
+    transparent
+  );
   content: "";
-  inset: 0;
-  opacity: 0.022;
+  inset-block: 12px;
   pointer-events: none;
-  position: fixed;
-  z-index: 1000;
+  position: absolute;
+  width: 1px;
+}
+
+.sketch-sheet::before { left: calc(-1 * var(--sketch-inset)); }
+.sketch-sheet::after { right: calc(-1 * var(--sketch-inset)); }
+
+.sketch-datum {
+  background: var(--sketch-rule);
+  height: 1px;
+  inset-inline: calc(-1 * var(--sketch-inset));
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+}
+
+.sketch-datum::before,
+.sketch-datum::after {
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  color: var(--ark-color-accent);
+  content: "";
+  height: 17px;
+  opacity: .7;
+  position: absolute;
+  top: -8px;
+  width: 17px;
+}
+
+.sketch-datum::before { left: -8px; rotate: 2deg; }
+.sketch-datum::after { right: -8px; rotate: -1.5deg; }
+
+@media (max-width: 600px) {
+  .sketch-datum::before,
+  .sketch-datum::after { scale: .67; }
+}
+
+.sketch-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ark-color-blush-400);
+  text-underline-offset: .4em;
+}
+
+.sketch-link:hover { text-decoration-color: currentColor; }
+
+.sketch-command {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--ark-color-text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font: 400 .82rem/1.5 var(--ark-font-mono);
+  gap: .58rem;
+  min-height: 44px;
+  padding: 0;
+}
+
+.sketch-command:hover,
+.sketch-command svg { color: var(--ark-color-accent); }
+
+@media (forced-colors: active), print {
+  body, main { background-image: none; }
+  .sketch-ornament,
+  .sketch-datum,
+  .sketch-sheet::before,
+  .sketch-sheet::after { display: none; }
 }
 
 /* Page-transition keyframes for the "fade through blank" view transition.
@@ -235,6 +344,9 @@ body::before {
 }
 
 main {
+  /* The named view-transition layer isolates blend modes from the body. */
+  background: var(--ark-color-bg) var(--sketch-grain) repeat;
+  background-size: 384px 384px;
   flex: 1;
   /* `clip` (not `hidden`) prevents main from becoming a scroll container,
      which would otherwise break `position: sticky` for descendants like the
@@ -267,9 +379,12 @@ button:focus-visible {
    cursor hiding, and hover state, so no app-level cursor CSS is needed here. */
 
 /* ── Scroll reveal (site-wide, IntersectionObserver-driven) ──────────── */
-.reveal {
+.reveal.reveal-pending:not(.visible) {
   opacity: 0;
   transform: translateY(28px);
+}
+
+.reveal {
   transition:
     opacity 850ms var(--ark-ease-standard),
     transform 850ms var(--ark-ease-standard);
@@ -309,7 +424,7 @@ button:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal.reveal-pending:not(.visible) {
     opacity: 1;
     transform: none;
   }
@@ -324,4 +439,49 @@ button:focus-visible {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Keep the persistent chrome on an opaque surface independent of the sheet. */
+ark-floating-action-container {
+  --ark-color-border-floating: var(--ark-color-neutral-200);
+  --ark-chatbot-launcher-bg: var(--ark-color-bg);
+  --ark-chatbot-launcher-border: var(--ark-color-neutral-200);
+  --ark-scroll-top-bg: var(--ark-color-bg);
+  --ark-scroll-top-border: var(--ark-color-neutral-200);
+  --ark-shadow-float: var(--ark-shadow-sm);
+}
+
+.sketch-section {
+  overflow: visible;
+  position: relative;
+}
+
+.sketch-heading {
+  font: 500 clamp(2.75rem, 4.3vw, 4rem)/1 var(--ark-font-display);
+  letter-spacing: -.044em;
+  margin: 0;
+}
+
+.sketch-square {
+  aspect-ratio: 1;
+  display: block;
+  filter: saturate(.72) hue-rotate(-6deg);
+  height: auto;
+  mix-blend-mode: multiply;
+  object-fit: contain;
+  width: 100%;
+}
+
+.sketch-anchor {
+  position: absolute;
+  scroll-margin-top: calc(var(--sketch-header-height) + 1rem);
+  top: 0;
+}
+
+@media (max-width: 840px) {
+  .sketch-heading { font-size: clamp(2.45rem, 7.5vw, 3.5rem); }
+}
+
+@media (max-width: 374px) {
+  .sketch-heading { font-size: 2.24rem; }
 }

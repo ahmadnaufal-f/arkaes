@@ -1,23 +1,48 @@
-<ark-navigation-root>
-  <ark-navigation-brand href="/"></ark-navigation-brand>
+---
+import "./SiteHeader.css";
+
+const links = [
+  { href: "/case-studies", label: "Case Studies" },
+  { href: "/projects", label: "Projects" },
+  { href: "/about", label: "About" },
+  { href: "/blog", label: "Blog" },
+];
+---
+
+<ark-navigation-root class="sketch-header">
+  <ark-navigation-brand href="/" label="ARKÆS home"></ark-navigation-brand>
 
   <ark-navigation-links>
-    <ark-nav-link href="/case-studies" auto-active>Case Studies</ark-nav-link>
-    <ark-nav-link href="/projects" auto-active>Projects</ark-nav-link>
-    <ark-nav-link href="/about" auto-active>About</ark-nav-link>
-    <ark-nav-link href="/blog" auto-active>Blog</ark-nav-link>
+    {links.map(({ href, label }) => <ark-nav-link href={href} auto-active>{label}</ark-nav-link>)}
   </ark-navigation-links>
 
   <ark-navigation-cta href="/#contact">Let's Talk</ark-navigation-cta>
   <ark-navigation-mobile-toggle></ark-navigation-mobile-toggle>
 
+  <span class="header-datum sketch-datum sketch-ornament" aria-hidden="true"></span>
+
   <ark-navigation-mobile-menu>
-    <ark-nav-link href="/case-studies" auto-active>Case Studies</ark-nav-link>
-    <ark-nav-link href="/projects" auto-active>Projects</ark-nav-link>
-    <ark-nav-link href="/about" auto-active>About</ark-nav-link>
-    <ark-nav-link href="/blog" auto-active>Blog</ark-nav-link>
+    {links.map(({ href, label }) => <ark-nav-link href={href} auto-active>{label}</ark-nav-link>)}
   </ark-navigation-mobile-menu>
 </ark-navigation-root>
+
+<header class="sketch-header-fallback">
+  <a class="sketch-header-fallback-brand" href="/" aria-label="ARKÆS home">ARK<em>Æ</em>S</a>
+  <nav class="sketch-header-fallback-desktop" aria-label="Main navigation">
+    {links.map(({ href, label }) => <a href={href}>{label}</a>)}
+  </nav>
+  <a class="sketch-header-fallback-cta" href="/#contact">Let's Talk</a>
+  <details class="sketch-header-fallback-mobile">
+    <summary aria-label="Main menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 8h18M3 16h18"></path>
+      </svg>
+    </summary>
+    <nav aria-label="Main navigation">
+      {links.map(({ href, label }) => <a href={href}>{label}</a>)}
+    </nav>
+  </details>
+</header>
 
 <script>
   import "@arkaes/ui/register/ark-navigation";

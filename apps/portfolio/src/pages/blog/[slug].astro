@@ -50,10 +50,11 @@ const jsonLd = [
     {/* The cover deliberately stays out of slot="visual": that slot is
         scroll-animated (scaled + collapsed as the header sticks), which isn't
         wanted for a blog cover. It renders with the body instead. */}
-    <ark-project-header eyebrow={post.category}>
+    <ark-project-header>
       {/* Light-DOM h1 so the post title is in the served HTML, not only in the
           shadow root after upgrade. See FilterableListing.astro. */}
       <h1 slot="title">{post.title}</h1>
+      {post.category && <ark-chip slot="tag">{post.category}</ark-chip>}
       {post.tags.map((tag) => <ark-chip slot="tag">{tag}</ark-chip>)}
     </ark-project-header>
 
@@ -91,7 +92,7 @@ const jsonLd = [
       <div class="blog-footer-nav">
         <ark-button href="/blog" variant="link">
           <span slot="prefix" aria-hidden="true">&larr;</span>
-          Back to blog
+          <span class="interior-link-label">Back to blog</span>
         </ark-button>
       </div>
     </div>

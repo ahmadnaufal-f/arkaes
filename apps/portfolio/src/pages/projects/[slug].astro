@@ -107,7 +107,7 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <article class="cs-page">
-    <ark-project-header eyebrow={categoryLabel(category)}>
+    <ark-project-header>
       <ark-breadcrumbs slot="breadcrumbs" items={JSON.stringify(breadcrumbItems)}></ark-breadcrumbs>
       {/* Light-DOM h1 so the title is in the served HTML, not only in the
           shadow root after upgrade. See FilterableListing.astro. */}
@@ -117,13 +117,14 @@ const jsonLd = [
         asSlot="visual"
         transitionName={`proj-thumb-${project.id}`}
       />
+      <ark-chip slot="tag">{categoryLabel(category)}</ark-chip>
       {stack.map((tech) => <ark-chip slot="tag">{tech}</ark-chip>)}
     </ark-project-header>
 
     <section class="cs-overview-section">
       <div class="cs-overview-inner">
         <div class="proj-overview-meta">
-          <div class="cs-overview-label">Role</div>
+          <h2 class="cs-overview-label">Role</h2>
           <p class="proj-overview-role">{role}</p>
         </div>
         <div class="cs-overview-body">
@@ -169,7 +170,7 @@ const jsonLd = [
           {
             links.map((link) => (
               <ark-button href={link.url} target="_blank" variant="link">
-                View {link.label}
+                <span class="interior-link-label">View {link.label}</span>
                 <span slot="suffix" aria-hidden="true">&rarr;</span>
               </ark-button>
             ))
@@ -177,14 +178,14 @@ const jsonLd = [
           {
             relatedCaseStudyId && (
               <ark-button href={`/case-studies/${relatedCaseStudyId}`} variant="link">
-                View related case study
+                <span class="interior-link-label">View related case study</span>
                 <span slot="suffix" aria-hidden="true">&rarr;</span>
               </ark-button>
             )
           }
           <ark-button class="project-footer-back" href="/projects" variant="link">
             <span slot="prefix" aria-hidden="true">&larr;</span>
-            Back to projects
+            <span class="interior-link-label">Back to projects</span>
           </ark-button>
         </div>
       </div>

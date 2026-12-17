@@ -1,0 +1,54 @@
+---
+import type { SelectedWorkItem } from "../../data/selected-work";
+
+interface Props {
+  item: SelectedWorkItem;
+  title: string;
+  href: string;
+}
+const { item, title, href } = Astro.props;
+const linkLabel = item.collection === "projects" ? "View project" : "Read case study";
+---
+
+<div>
+  <ark-accordion-item variant="sketchbook" heading-level="3">
+    <span slot="trigger" class="work-title">{title}</span>
+    <p slot="summary" class="work-summary">{item.summary}</p>
+    <div class="work-note">
+      <p class="work-question">{item.question}</p>
+      <p>{item.answer}</p>
+      <a class="sketch-link" href={href}>{linkLabel}</a>
+    </div>
+  </ark-accordion-item>
+  <a class="sketch-link work-fallback" href={href}>{linkLabel}</a>
+</div>
+
+<style>
+  ark-accordion-item {
+    --accordion-sketch-heading-font: 600 clamp(1.5rem, 2vw, 1.92rem)/1.15 var(--ark-font-display);
+    display: block;
+  }
+  .work-title { letter-spacing: -.027em; }
+  .work-summary { color: var(--ark-color-text-muted); margin: .4rem 0 0; text-wrap: pretty; }
+  .work-note {
+    border-top: 1px dashed var(--ark-color-neutral-300);
+    color: var(--ark-color-text-muted);
+    margin-top: 1.3rem;
+    padding-top: 1.25rem;
+  }
+  .work-note p { margin: 0 0 .55rem; }
+  .work-note .work-question {
+    color: var(--ark-color-accent);
+    font: 500 1.5rem/1.2 var(--ark-font-hand);
+    rotate: -1deg;
+  }
+  .work-note a, .work-fallback {
+    align-items: center;
+    display: inline-flex;
+    min-height: 44px;
+  }
+  ark-accordion-item:not(:defined) { visibility: visible; }
+  ark-accordion-item:not(:defined) .work-note,
+  ark-accordion-item:defined + .work-fallback { display: none; }
+  ark-accordion-item:not(:defined) .work-title { font: var(--accordion-sketch-heading-font); }
+</style>

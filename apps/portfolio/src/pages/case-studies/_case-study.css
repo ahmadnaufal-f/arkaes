@@ -1,3 +1,5 @@
+@import "../../styles/interior.css";
+
 .cs-page {
   padding-bottom: 120px;
 }
@@ -5,9 +7,8 @@
 /* ── Overview ─────────────────────────────────────────────── */
 
 .cs-overview-section {
-  background: var(--ark-color-accent-soft);
-  border-block: 1px solid color-mix(in srgb, var(--ark-color-accent) 20%, transparent);
-  padding: 72px var(--site-content-padding);
+  border-bottom: 1px solid var(--sketch-rule);
+  padding: clamp(2rem, 5vw, 4.5rem) var(--sketch-side);
 }
 
 .cs-overview-inner {
@@ -19,17 +20,15 @@
 
 .cs-overview-label {
   color: var(--ark-color-accent-strong);
-  font-family: var(--ark-font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.16em;
-  padding-top: 6px;
-  text-transform: uppercase;
+  font: 600 clamp(1.65rem, 2.5vw, 2.3rem) / 1.1 var(--ark-font-display);
+  letter-spacing: -.027em;
+  margin: 0;
 }
 
 /* ── Accordion ────────────────────────────────────────────── */
 
 .cs-accordion-section {
-  padding: 0 var(--site-content-padding);
+  padding-inline: var(--sketch-side);
 }
 
 .cs-accordion-inner {
@@ -50,7 +49,7 @@ ark-markdown.cs-section-content :is(p, li) {
 /* ── Back link ────────────────────────────────────────────── */
 
 .cs-back {
-  padding: 56px var(--site-content-padding) 0;
+  padding: var(--ark-space-10) var(--sketch-side) 0;
 }
 
 /* ── Responsive ───────────────────────────────────────────── */
@@ -61,25 +60,7 @@ ark-markdown.cs-section-content :is(p, li) {
     gap: 16px;
   }
 
-  .cs-overview-label {
-    padding-top: 0;
-  }
-
   .cs-accordion-inner {
     margin-top: 48px;
-  }
-}
-
-@media (max-width: 520px) {
-  .cs-overview-section {
-    padding: 48px 20px;
-  }
-
-  .cs-accordion-section {
-    padding: 0 20px;
-  }
-
-  .cs-back {
-    padding: 40px 20px 0;
   }
 }

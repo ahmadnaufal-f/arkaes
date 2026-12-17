@@ -36,3 +36,28 @@ load. Set it on the root to opt every item in, or per item. Use
   <ark-accordion-item heading="Another long section">…</ark-accordion-item>
 </ark-accordion>
 ```
+
+## Sketchbook disclosures
+
+Set `variant="sketchbook"` for a 44px minimum trigger with a plus/minus icon.
+Items can stand on their own so readers can expand multiple notes. An optional
+`heading-level` from 1 to 6 gives the trigger heading semantics. The
+`summary` slot stays visible when the panel is closed. Keep trigger slot
+content noninteractive and place links in the panel or alongside the item.
+
+```html
+<ark-accordion-item variant="sketchbook" heading-level="3">
+  <span slot="trigger">SmartThings Virtual Home</span>
+  <p slot="summary">The two product variants share about 87% of their code.</p>
+  <p>We shared the simulation logic and kept each device’s controls separate.</p>
+  <a href="/case-studies/virtual-home">Read case study</a>
+</ark-accordion-item>
+
+<ark-accordion-item variant="sketchbook" heading="See all tools">
+  <dl><dt>Frontend engineering</dt><dd>Lit, React, TypeScript</dd></dl>
+</ark-accordion-item>
+```
+
+Use `--accordion-sketch-heading-font` for the trigger shorthand,
+`--accordion-sketch-trigger-width` to size it to the label, and
+`--accordion-sketch-icon-order: -1` to put the icon first.

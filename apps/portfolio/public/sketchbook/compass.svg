@@ -1,0 +1,6 @@
+<svg fill="none" stroke="#784a43" stroke-width="1" stroke-linecap="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="ornament arch-study" viewBox="0 0 480 355">
+<g stroke-width=".85"><path d="M32 324V216A165 165 0 0 1 362 216V321M53 301L53 217A144 144 0 0 1 341 216V311M12 216L443 215M198 12L196 321M288 33L91 319M101 139L399 139.5"/><path stroke-width=".56" d="M0 50L417 51M0 72L385 72.5M21 291L457 290M260 216V46M239 215V56M50 146C90 50 213 10 307 88M78 135C108 80 203 51 260 85M0 109L407 106M132 314L372 55M21 133L395 300"/></g>
+<path d="M189 216h16M197 208v16M192 55l10-9M192 77l10-10M79 96l13 13M108 97L97 107M260 73v13M259 98V108M196 216L346 100"/>
+<circle cx="197" cy="216" r="3"/><circle cx="197" cy="216" r="97" stroke-dasharray="4 6" stroke-width=".7"/>
+<path d="M301 30Q354 71 369 148" stroke-width=".75"/>
+</svg>

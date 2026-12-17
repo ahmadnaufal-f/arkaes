@@ -1,10 +1,18 @@
 ---
+import { AUTHOR_NAME } from "../lib/seo";
 import "./SiteFooter.css";
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="footer-logo">ARKAES</div>
-  <div class="footer-copy">&copy; {year} - All rights reserved</div>
+  <div class="footer-content sketch-sheet">
+    <img class="footer-study sketch-ornament" src="/sketchbook/footer-study.svg" alt="" loading="lazy" />
+    <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
+    <div class="footer-signature">
+      <a class="footer-logo" href="/" aria-label="ARKÆS home">ARK<em>Æ</em>S</a>
+      <span>Architecture × Aesthetics</span>
+    </div>
+    <p class="footer-copy">© {year} {AUTHOR_NAME}</p>
+  </div>
 </footer>

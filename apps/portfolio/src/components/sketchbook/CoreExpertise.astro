@@ -1,0 +1,87 @@
+---
+import { EXPERTISE, type ExpertiseSlug } from "../../data/expertise";
+
+const presentation = {
+  "frontend-architecture": {
+    title: "Frontend architecture",
+    copy: "Deciding what to share between products and what belongs to each interface.",
+    href: "/case-studies/virtual-home",
+    link: "Virtual Home",
+  },
+  "design-systems": {
+    title: "Design systems",
+    copy: "Turning tokens and interactions into accessible component APIs.",
+    href: "https://ds.arkaes.dev/",
+    link: "Explore arkaes-ui",
+  },
+  performance: {
+    title: "Web performance",
+    copy: "Caching and smaller bundles helped cut the first load of Air Care by about half.",
+    href: "/case-studies/air-care",
+    link: "SmartThings Air Care",
+  },
+  "cross-platform": {
+    title: "Device interfaces",
+    copy: "Adapting navigation from touch to a TV remote.",
+    href: "/case-studies/virtual-home-tv",
+    link: "Virtual Home for TV",
+  },
+} satisfies Record<ExpertiseSlug, { title: string; copy: string; href: string; link: string }>;
+---
+
+<section id="expertise" class="sketch-section expertise" aria-labelledby="expertise-title">
+  <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
+  <h2 class="sketch-heading" id="expertise-title">Core expertise</h2>
+  <div class="expert-grid">
+    {EXPERTISE.map(({ slug }) => {
+      const { title, copy, href, link } = presentation[slug];
+      return (
+        <article class="expert">
+          <img class="sketch-square" src={`/sketchbook/${slug}.webp`} alt="" width="418" height="418" loading="lazy" decoding="async" />
+          <div>
+            <h3>{title}</h3>
+            <p>{copy}</p>
+            <a class="sketch-link" href={href}>{link}</a>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .expertise { padding-block: clamp(2.35rem, 3.4vw, 3.3rem) 3.6rem; }
+  .expert-grid {
+    display: grid;
+    gap: 2.5rem 5%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.55rem;
+  }
+  .expert {
+    align-items: center;
+    display: grid;
+    gap: 1.4rem;
+    grid-template-columns: 31% minmax(0, 1fr);
+  }
+  .expert h3 {
+    font: 600 clamp(1.6rem, 2vw, 1.85rem)/1.15 var(--ark-font-display);
+    letter-spacing: -.027em;
+    margin: 0;
+  }
+  .expert p { color: var(--ark-color-text-muted); line-height: 1.6; margin: .67rem 0 0; text-wrap: pretty; }
+  .expert a { align-items: center; display: inline-flex; font-size: .91rem; min-height: 44px; }
+  @media (max-width: 840px) {
+    .expertise { padding-bottom: 2.6rem; }
+    .expert-grid { gap: 2rem; grid-template-columns: 1fr; }
+    .expert { gap: 1.5rem; grid-template-columns: 26% minmax(0, 1fr); }
+    .expert img { margin-inline: auto; max-width: 170px; }
+  }
+  @media (max-width: 600px) {
+    .expertise { padding-block: 1.9rem 2rem; }
+    .expert-grid { gap: 1.6rem; }
+    .expert { align-items: start; gap: 1rem; grid-template-columns: 28% minmax(0, 1fr); }
+    .expert img { margin-top: .5rem; }
+    .expert h3 { font-size: 1.52rem; line-height: 1.08; }
+    .expert p { margin-top: .45rem; }
+  }
+</style>

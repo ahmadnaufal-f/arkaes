@@ -18,13 +18,12 @@ import "./_filterable-listing.css";
 import "./_blog-listing.css";
 
 interface Props {
-  eyebrow: string;
   title: string;
   description?: string;
   posts: BlogPost[];
 }
 
-const { eyebrow, title, description, posts } = Astro.props;
+const { title, description, posts } = Astro.props;
 
 const categories = categoriesOf(posts);
 const tags = tagsOf(posts);
@@ -34,7 +33,7 @@ const tags = tagsOf(posts);
   {/* Light-DOM slot content rather than `heading`/`lead` attributes, so the
       page's h1 and lead exist in the served HTML instead of only after the Lit
       bundle upgrades the element. See FilterableListing.astro. */}
-  <ark-page-header eyebrow={eyebrow}>
+  <ark-page-header>
     <h1 slot="title">{title}</h1>
     {description && <p slot="lead">{description}</p>}
   </ark-page-header>
@@ -96,6 +95,7 @@ const tags = tagsOf(posts);
               />
             )}
             {post.tags.map((tag) => <ark-chip slot="tag">{tag}</ark-chip>)}
+            <a class="listing-fallback interior-link-label" href={`/blog/${post.slug}`}>{post.title}</a>
           </ark-media-card>
         </div>
       ))
@@ -114,7 +114,7 @@ const tags = tagsOf(posts);
   <div class="listing-footer">
     <ark-button href="/" variant="link">
       <span slot="prefix" aria-hidden="true">&larr;</span>
-      Back to home page
+      <span class="interior-link-label">Back to home page</span>
     </ark-button>
   </div>
 </section>

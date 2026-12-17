@@ -1,0 +1,49 @@
+<section id="about" class="sketch-section about-strip" aria-labelledby="about-strip-title">
+  <div>
+    <h2 id="about-strip-title" class="sketch-heading">About me</h2>
+    <p>I started out designing circuit boards at Epson before moving into the interfaces people use every day.</p>
+    <p>A TV remote still gives me one of my favorite design questions. When someone presses right, where should focus go?</p>
+    <a class="sketch-link" href="/about">More about me</a>
+  </div>
+  <img
+    class="sketch-square about-summary-portrait"
+    src="/sketchbook/portrait.webp"
+    alt="Pencil portrait of Ahmad Naufal"
+    width="418"
+    height="418"
+    loading="lazy"
+    decoding="async"
+    transition:name="about-portrait"
+  />
+</section>
+
+<style>
+  .about-strip {
+    align-items: center;
+    background: var(--ark-color-sage-100) var(--sketch-grain) repeat;
+    background-blend-mode: multiply;
+    background-size: 384px 384px;
+    display: grid;
+    gap: 2rem 8%;
+    grid-template-columns: minmax(0, 1fr) 31%;
+    margin-bottom: 4.5rem;
+    padding: 2.85rem 6%;
+  }
+  .about-strip p {
+    color: var(--ark-color-text-muted);
+    font-size: 1.05rem;
+    margin: 1.25rem 0 0;
+    max-width: 36rem;
+  }
+  .about-strip a { align-items: center; display: inline-flex; margin-top: .9rem; min-height: 44px; }
+  .about-strip img { margin: auto; max-width: 267px; }
+  @media (max-width: 840px) {
+    .about-strip { gap: 1.5rem; grid-template-columns: minmax(0, 1fr) 29%; margin-bottom: 2.5rem; padding: 2.5rem 5%; }
+  }
+  @media (max-width: 600px) {
+    .about-strip { display: flex; flex-direction: column-reverse; align-items: start; padding: 1.8rem 1.4rem; }
+    .about-strip p { font-size: 1rem; }
+    .about-strip img { max-width: 164px; }
+  }
+  @media (forced-colors: active), print { .about-strip { background-image: none; } }
+</style>

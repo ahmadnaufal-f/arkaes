@@ -80,3 +80,23 @@ own stylesheet:
 Below 1400px the band bleeds out to the hero's own inline edge; above it, where
 the page gutter stops being a gutter and becomes open margin, it stays
 self-contained.
+
+## Sketchbook layout
+
+Use `variant="sketchbook"` for an unboxed figure and introduction. It keeps
+the existing slots and lets the consumer style the slotted heading and copy.
+Empty eyebrow, action and visual slots add no fallback interface. The layout
+stacks at 840px and the visual remains centered. Set `--sketch-hero-padding`
+and `--sketch-gap` to align the hero with the surrounding page.
+
+```html
+<ark-hero variant="sketchbook" disable-parallax>
+  <h1 slot="title">Ahmad Naufal</h1>
+  <p slot="subtitle">Frontend engineer at Samsung Research Indonesia.</p>
+  <a slot="actions" href="#case-studies">Explore my work</a>
+  <figure slot="visual">
+    <img src="/sketchbook/jakarta-arch.webp" alt="An arch framing the Jakarta skyline" />
+    <figcaption>A view of Jakarta</figcaption>
+  </figure>
+</ark-hero>
+```

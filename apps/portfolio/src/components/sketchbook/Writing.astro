@@ -1,0 +1,77 @@
+---
+import type { BlogPost } from "../../lib/contentful";
+
+interface Props { posts: readonly BlogPost[] }
+const { posts } = Astro.props;
+const format = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+{posts.length > 0 && (
+  <section id="writing" class="sketch-section writing" aria-labelledby="writing-title">
+    <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
+    <div class="writing-heading">
+      <h2 id="writing-title" class="sketch-heading">Writing</h2>
+      <a class="sketch-link" href="/blog">All posts</a>
+    </div>
+    <ul>
+      {posts.slice(0, 3).map((post) => (
+        <li>
+          <a class="post" href={`/blog/${post.slug}`}>
+            {Number.isFinite(post.publishDate.getTime()) && (
+              <time datetime={post.publishDate.toISOString()}>{format.format(post.publishDate)}</time>
+            )}
+            <span class="post-title">{post.title}</span>
+            {post.category && <span class="topic">{post.category}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .writing { padding-block: clamp(2.35rem, 3.4vw, 3.3rem) 3.8rem; }
+  .writing-heading {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.55rem;
+  }
+  .writing ul { list-style: none; margin: 0; padding: 0; }
+  .post {
+    align-items: center;
+    border-top: 1px solid var(--ark-color-neutral-200);
+    display: grid;
+    gap: var(--sketch-gap);
+    grid-template-columns: 1.65fr minmax(0, 7fr) minmax(0, 1.45fr);
+    padding-block: 1.35rem;
+  }
+  .post-title {
+    font: 600 clamp(1.55rem, 2.12vw, 2rem)/1.15 var(--ark-font-display);
+    letter-spacing: -.027em;
+    overflow-wrap: anywhere;
+  }
+  .post:hover .post-title, .post:focus-visible .post-title {
+    color: var(--ark-color-accent);
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+  .post time, .topic { color: var(--ark-color-text-muted); font: .8rem/1.5 var(--ark-font-mono); }
+  .topic { color: var(--ark-color-secondary); overflow-wrap: anywhere; text-align: right; }
+  @media (max-width: 840px) {
+    .writing { padding-bottom: 2rem; }
+    .post { grid-template-columns: 8rem minmax(0, 1fr); }
+    .topic { display: none; }
+  }
+  @media (max-width: 600px) {
+    .writing { padding-top: 1.9rem; }
+    .post { display: flex; flex-direction: column; align-items: start; gap: .35rem; }
+  }
+</style>

@@ -69,3 +69,12 @@ only to pin a state (a story, a screenshot). Tune the look with:
 | `--ark-nav-immersive-hidden-shift`    | `-8px`                     |
 
 The scrim is also exposed as the `scrim` CSS part.
+
+Set the brand’s `label` when the home link’s accessible name needs a different
+spelling or language. The brand can display an optional decorative background image through
+`--ark-nav-brand-decoration` and `--ark-nav-brand-decoration-content: ""`.
+Use `--ark-nav-link-font` and `--ark-nav-link-tracking` to set link type, and
+`--ark-nav-cta-font`, `--ark-nav-cta-tracking`, and
+`--ark-nav-cta-resting-padding` for the CTA. The CTA and mobile toggle
+support minimum hit targets through `--ark-nav-cta-min-height` and
+`--ark-nav-toggle-min-size`.

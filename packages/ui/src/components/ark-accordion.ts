@@ -1,4 +1,4 @@
-import { css, html, LitElement, type PropertyValues } from "lit";
+import { css, html, LitElement, svg, type PropertyValues } from "lit";
 import { defineElement } from "../define-element";
 
 /**
@@ -29,10 +29,14 @@ import { defineElement } from "../define-element";
  *   --accordion-scroll-margin   (default: 0px)
  *
  * @summary A single expandable accordion section.
+ * @slot summary - Optional always-visible text beneath a sketchbook trigger.
  * @slot trigger - Optional rich-text heading; falls back to the `heading` attribute.
  * @slot - The expandable body content.
  * @fires ark-accordion:toggle - Bubbles, composed. detail: `{ open: boolean }`.
  * @cssprop [--accordion-trigger-padding=28px 0] - Padding around the trigger row.
+ * @cssprop --accordion-sketch-trigger-width - Width of the sketchbook trigger.
+ * @cssprop --accordion-sketch-icon-order - Flex order of the sketchbook plus/minus.
+ * @cssprop --accordion-sketch-heading-font - Trigger type in the sketchbook variant.
  * @cssprop [--accordion-heading-size=clamp(1.25rem, 2vw, 1.75rem)] - Heading font size.
  * @cssprop [--accordion-duration=360ms] - Expand/collapse animation duration.
  * @cssprop [--accordion-body-padding=40px] - Padding around the body content.
@@ -41,6 +45,8 @@ import { defineElement } from "../define-element";
  */
 export class ArkAccordionItem extends LitElement {
   static override properties = {
+    variant: { type: String, reflect: true },
+    headingLevel: { type: Number, attribute: "heading-level" },
     heading: { type: String },
     open: { type: Boolean, reflect: true },
     expandCursorLabel: { type: String, attribute: "expand-cursor-label" },
@@ -62,6 +68,10 @@ export class ArkAccordionItem extends LitElement {
   private _hasCompletedFirstUpdate = false;
   private _realignScrollTimer = 0;
 
+  /** Use the simple plus/minus sketchbook disclosure. */
+  variant: "" | "sketchbook" = "";
+  /** Give the sketchbook trigger a heading level when the disclosure titles an article. */
+  headingLevel?: number;
   heading = "";
   open = false;
   expandCursorLabel = "Expand";
@@ -126,6 +136,30 @@ export class ArkAccordionItem extends LitElement {
      * needing a known pixel value. The inner .body-min wrapper keeps
      * min-height: 0 so it can collapse to nothing.
      */
+    :host([variant="sketchbook"]) { border-bottom: 0; }
+
+    :host([variant="sketchbook"]) .trigger {
+      gap: var(--ark-space-3);
+      min-height: 44px;
+      padding: var(--accordion-trigger-padding, 0);
+      width: var(--accordion-sketch-trigger-width, 100%);
+    }
+
+    :host([variant="sketchbook"]) .heading-slot {
+      font: var(--accordion-sketch-heading-font, inherit);
+      overflow-wrap: anywhere;
+    }
+
+    :host([variant="sketchbook"]) .icon {
+      color: var(--ark-color-accent);
+      display: inline-flex;
+      margin-left: 0;
+      order: var(--accordion-sketch-icon-order, 0);
+      transform: none;
+    }
+
+    :host([variant="sketchbook"][open]) .plus-vertical { display: none; }
+
     .body-clip {
       display: grid;
       grid-template-rows: 0fr;
@@ -145,6 +179,10 @@ export class ArkAccordionItem extends LitElement {
 
     .body-content {
       padding-bottom: var(--accordion-body-padding, 40px);
+    }
+
+    :host([variant="sketchbook"]) .body-content {
+      padding-bottom: var(--accordion-body-padding, 0);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -239,7 +277,7 @@ export class ArkAccordionItem extends LitElement {
     const triggerId = `${this._uid}-trigger`;
     const contentId = `${this._uid}-content`;
 
-    return html`
+    const trigger = html`
       <button
         id=${triggerId}
         class="trigger"
@@ -263,14 +301,28 @@ export class ArkAccordionItem extends LitElement {
             stroke="currentColor"
             stroke-width="1.5"
           >
-            <path
-              d="M3 6l5 5 5-5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
+            ${this.variant === "sketchbook"
+              ? svg`
+                <path d="M3 8h10" stroke-linecap="round" />
+                <path class="plus-vertical" d="M8 3v10" stroke-linecap="round" />
+              `
+              : svg`<path d="M3 6l5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />`}
           </svg>
         </span>
       </button>
+    `;
+    const sketchbook = this.variant === "sketchbook";
+    const headingLevel = this.headingLevel;
+    const hasHeading =
+      sketchbook &&
+      headingLevel &&
+      Number.isInteger(headingLevel) &&
+      headingLevel >= 1 &&
+      headingLevel <= 6;
+
+    return html`
+      ${hasHeading ? html`<div role="heading" aria-level=${headingLevel}>${trigger}</div>` : trigger}
+      ${sketchbook ? html`<slot name="summary"></slot>` : null}
 
       <div
         id=${contentId}

@@ -77,7 +77,7 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <article class="cs-page">
-    <ark-project-header eyebrow="Case Study">
+    <ark-project-header>
       {/* Light-DOM h1 so the title is in the served HTML, not only in the
           shadow root after upgrade. See FilterableListing.astro. */}
       <h1 slot="title">{title}</h1>
@@ -93,7 +93,7 @@ const jsonLd = [
       overviewSection && (
         <section class="cs-overview-section">
           <div class="cs-overview-inner">
-            <div class="cs-overview-label">Overview</div>
+            <h2 class="cs-overview-label">Overview</h2>
             <ark-markdown
               heading-style="section"
               class="cs-overview-body"
@@ -127,7 +127,7 @@ const jsonLd = [
     <div class="cs-back">
       <ark-button href="/case-studies" variant="link">
         <span slot="prefix" aria-hidden="true">&larr;</span>
-        Back to case studies
+        <span class="interior-link-label">Back to case studies</span>
       </ark-button>
     </div>
   </article>

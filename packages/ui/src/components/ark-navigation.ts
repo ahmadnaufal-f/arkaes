@@ -774,13 +774,18 @@ export class ArkNavigationRoot extends LitElement {
 /**
  * ArkNavigationBrand is the logo/brand wordmark component.
  * Delegates wordmark rendering to the <ark-brand-logo> primitive.
+ * @cssprop --ark-nav-brand-decoration - Optional decorative background image.
+ * @cssprop --ark-nav-brand-decoration-content - Set to an empty string to show the decoration.
  */
 export class ArkNavigationBrand extends LitElement {
   static override properties = {
     href: { type: String },
+    label: { type: String },
   };
 
   href = "/";
+  /** Accessible name for the home link. */
+  label = "Arkaes home";
 
   static override styles = css`
     :host {
@@ -794,6 +799,14 @@ export class ArkNavigationBrand extends LitElement {
       text-decoration: none;
     }
 
+    .brand::before {
+      background: var(--ark-nav-brand-decoration, none) center / contain no-repeat;
+      content: var(--ark-nav-brand-decoration-content, none);
+      height: 1.75rem;
+      margin-inline-end: min(.45rem, 9px);
+      width: 1.4rem;
+    }
+
     .brand:focus-visible {
       border-radius: var(--ark-radius-xs);
       outline: 2px solid var(--ark-color-focus);
@@ -803,7 +816,7 @@ export class ArkNavigationBrand extends LitElement {
 
   override render() {
     return html`
-      <a class="brand" href=${this.href} aria-label="Arkaes home">
+      <a class="brand" href=${this.href} aria-label=${this.label}>
         <ark-brand-logo></ark-brand-logo>
       </a>
     `;
@@ -845,6 +858,8 @@ export class ArkNavigationLinks extends LitElement {
 /**
  * ArkNavLink is an individual navigation link.
  *
+ * @cssprop --ark-nav-link-font - Link typeface, defaulting to the mono font.
+ * @cssprop --ark-nav-link-tracking - Letter spacing, defaulting to mono tracking.
  * @cssprop [--ark-nav-link-color=var(--ark-color-text-ghost)] - Resting link
  *   colour. Darkened by ark-navigation-root on the immersive links pill, whose
  *   tinted background the ghost grey is too light for.
@@ -876,9 +891,9 @@ export class ArkNavLink extends LitElement {
       align-items: center;
       flex-direction: row;
       gap: 0.5rem;
-      font-family: var(--ark-font-mono);
+      font-family: var(--ark-nav-link-font, var(--ark-font-mono));
       font-size: var(--ark-font-size-sm);
-      letter-spacing: var(--ark-letter-spacing-mono);
+      letter-spacing: var(--ark-nav-link-tracking, var(--ark-letter-spacing-mono));
       position: relative;
       text-decoration: none;
       transition: color var(--ark-duration-fast) var(--ark-ease-standard);
@@ -996,6 +1011,10 @@ export class ArkNavLink extends LitElement {
 /**
  * ArkNavigationCta is the CTA button.
  *
+ * @cssprop --ark-nav-cta-resting-padding - Resting horizontal link padding.
+ * @cssprop --ark-nav-cta-font - CTA typeface, defaulting to the mono font.
+ * @cssprop --ark-nav-cta-tracking - Letter spacing, defaulting to mono tracking.
+ * @cssprop --ark-nav-cta-min-height - Minimum CTA hit target height.
  * @cssprop [--ark-nav-cta-radius=var(--ark-radius-xs)] - Button radius. Set to
  *   the pill radius by ark-navigation-root while the header is immersive.
  * @cssprop [--ark-nav-cta-border-color=var(--ark-color-border)] - Outline
@@ -1016,7 +1035,7 @@ export class ArkNavigationCta extends LitElement {
 
   static override styles = css`
     :host {
-      --_cta-resting-padding-inline: 22px;
+      --_cta-resting-padding-inline: var(--ark-nav-cta-resting-padding, 22px);
       --_cta-padding-inline: var(--ark-nav-cta-inset-inline, var(--_cta-resting-padding-inline));
 
       display: inline-flex;
@@ -1026,6 +1045,7 @@ export class ArkNavigationCta extends LitElement {
 
     .cta {
       align-items: center;
+      box-sizing: border-box;
       /* Set by ark-navigation-root in immersive mode, so the CTA's own outline
          matches the one the sibling pills are drawn with. */
       border: 1px solid var(--ark-nav-cta-border-color, var(--ark-color-border));
@@ -1035,10 +1055,11 @@ export class ArkNavigationCta extends LitElement {
       color: var(--ark-color-text);
       cursor: var(--ark-cursor-interactive, pointer);
       display: inline-flex;
-      font-family: var(--ark-font-mono);
+      font-family: var(--ark-nav-cta-font, var(--ark-font-mono));
       font-size: var(--ark-font-size-sm);
       gap: 0.5rem;
-      letter-spacing: var(--ark-letter-spacing-mono);
+      letter-spacing: var(--ark-nav-cta-tracking, var(--ark-letter-spacing-mono));
+      min-height: var(--ark-nav-cta-min-height, auto);
       overflow: hidden;
       padding: 10px var(--_cta-padding-inline);
       position: relative;
@@ -1128,6 +1149,7 @@ export class ArkNavigationCta extends LitElement {
  * ark-navigation-root; the root listens for its event.
  *
  * @summary Mobile menu toggle button.
+ * @cssprop --ark-nav-toggle-min-size - Minimum width and height of the toggle hit target.
  * @fires ark-nav:menu-toggle - Bubbles, composed. detail: `{ open: boolean }`.
  */
 export class ArkNavigationMobileToggle extends LitElement {
@@ -1154,12 +1176,15 @@ export class ArkNavigationMobileToggle extends LitElement {
 
     .toggle {
       align-items: center;
+      box-sizing: border-box;
       background: transparent;
       border: none;
       color: var(--ark-color-text);
       cursor: var(--ark-cursor-interactive, pointer);
       display: flex;
       justify-content: center;
+      min-height: var(--ark-nav-toggle-min-size, auto);
+      min-width: var(--ark-nav-toggle-min-size, auto);
       padding: 6px;
       transition: color var(--ark-duration-fast) var(--ark-ease-standard);
     }

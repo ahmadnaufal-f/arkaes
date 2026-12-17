@@ -50,7 +50,7 @@ const jsonLd = [
   <section class="about-page">
     {/* Light-DOM slot content, not a `heading` attribute — see
         FilterableListing.astro. */}
-    <ark-page-header eyebrow="About">
+    <ark-page-header>
       <h1 slot="title">Frontend engineering with a product eye.</h1>
     </ark-page-header>
 
@@ -70,7 +70,7 @@ const jsonLd = [
     <div class="about-footer-nav">
       <ark-button href="/" variant="link">
         <span slot="prefix" aria-hidden="true">&larr;</span>
-        Back to home page
+        <span class="interior-link-label">Back to home page</span>
       </ark-button>
     </div>
   </section>

@@ -140,22 +140,27 @@ const schemaGraph = serializeJsonLd([
          text, which closes <head> early and paints as body content. */
     }
     <Font cssVariable="--font-sans" preload />
-    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-display" />
+    <Font cssVariable="--font-hand" />
     <Font cssVariable="--font-mono" preload />
+    <slot name="head" />
     <ClientRouter />
     <title>{title}</title>
     <style>
       #page-loader {
         align-items: center;
-        background: var(--ark-color-bg, #fbf8f3);
+        background: none;
         display: flex;
-        inset: 0;
+        inset: auto 1rem 1rem auto;
         justify-content: center;
         opacity: 1;
-        pointer-events: all;
+        pointer-events: none;
         position: fixed;
         transition: opacity 300ms var(--ark-ease-standard, cubic-bezier(0.2, 0, 0, 1));
-        z-index: 9999;
+        z-index: 10;
+      }
+      #page-loader[hidden] {
+        display: none;
       }
       #page-loader.page-loader--done {
         opacity: 0;
@@ -211,9 +216,18 @@ const schemaGraph = serializeJsonLd([
     }
     <Analytics />
     <div id="nav-progress" transition:persist aria-hidden="true"></div>
-    <div id="page-loader" aria-hidden="true">
+    <div id="page-loader" aria-hidden="true" hidden>
       <span class="page-loader-spinner"></span>
     </div>
+    <script is:inline>
+      const initialLoader = document.getElementById("page-loader");
+      if (initialLoader && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const showLoader = setTimeout(() => { initialLoader.hidden = false; }, 300);
+        document.addEventListener("astro:page-load", () => clearTimeout(showLoader), { once: true });
+        setTimeout(() => initialLoader.remove(), 2500);
+      }
+    </script>
+    <slot name="before-header" />
     <SiteHeader />
     <main id="top" transition:animate={fadeThroughBlank}>
       <slot />
@@ -409,6 +423,8 @@ const schemaGraph = serializeJsonLd([
       };
 
       // ── Per-page setup (runs on first load and after every navigation) ──
+      let revealObserver: IntersectionObserver | undefined;
+      document.addEventListener("astro:before-swap", () => revealObserver?.disconnect());
       const initPage = () => {
         const loader = document.getElementById("page-loader");
         if (loader) {
@@ -417,18 +433,24 @@ const schemaGraph = serializeJsonLd([
         }
 
         const reveals = document.querySelectorAll(".reveal");
-        const observer = new IntersectionObserver(
+        revealObserver?.disconnect();
+        revealObserver = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
               if (entry.isIntersecting) {
                 entry.target.classList.add("visible");
-                observer.unobserve(entry.target);
+                revealObserver?.unobserve(entry.target);
               }
             });
           },
           { threshold: 0.08 },
         );
-        reveals.forEach((element) => observer.observe(element));
+        reveals.forEach((element) => {
+          if (element.getBoundingClientRect().top > window.innerHeight) {
+            element.classList.add("reveal-pending");
+            revealObserver?.observe(element);
+          }
+        });
 
         document
           .querySelectorAll<HTMLElement>("[data-scroll-top]")

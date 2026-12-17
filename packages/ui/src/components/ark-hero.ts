@@ -32,10 +32,13 @@ export enum HeroTitleVariant {
  * @slot title - The hero headline.
  * @slot subtitle - Supporting sentence beneath the title.
  * @slot actions - Call-to-action controls (e.g. ark-button).
+ * @cssprop --sketch-hero-padding - Outer padding for the sketchbook layout.
+ * @cssprop --sketch-gap - Column gap for the sketchbook layout.
  * @slot visual - The right-column visual / media.
  */
 export class ArkHero extends LitElement {
   static override properties = {
+    variant: { type: String, reflect: true },
     chips: { type: Array },
     heading: { type: String, attribute: "title" },
     titleEmphasis: { type: String, attribute: "title-emphasis" },
@@ -61,6 +64,8 @@ export class ArkHero extends LitElement {
    * chips in the server-rendered HTML the way the portfolio's headline is.
    */
   chips: string[] = [];
+  /** Use the unboxed sketchbook layout with light-DOM slots. */
+  variant: "" | "sketchbook" = "";
   heading = "";
   titleEmphasis = "";
   titleVariant: HeroTitleVariant | string = HeroTitleVariant.Text;
@@ -141,12 +146,10 @@ export class ArkHero extends LitElement {
     if (this.hasUpdated) this._setupParallax();
   }
 
-  protected override firstUpdated() {
-    this._setupParallax();
-  }
-
   protected override updated(changedProperties: PropertyValues) {
-    if (changedProperties.has("disableParallax")) {
+    if (changedProperties.has("variant")) {
+      this._setupParallax();
+    } else if (changedProperties.has("disableParallax")) {
       this._syncParallaxListener();
     }
   }
@@ -157,6 +160,32 @@ export class ArkHero extends LitElement {
   }
 
   static override styles = css`
+    :host([variant="sketchbook"]) {
+      display: block;
+      overflow: visible;
+    }
+
+    .sketchbook {
+      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--sketch-gap, var(--ark-space-6));
+      padding: var(--sketch-hero-padding, 0);
+    }
+
+    .sketchbook-intro { grid-column: 1 / 6; }
+    .sketchbook-visual { grid-column: 6 / -1; min-width: 0; }
+
+    @media (max-width: 840px) {
+      .sketchbook { display: flex; flex-direction: column; align-items: stretch; gap: 1.6rem; }
+      .sketchbook-visual { align-self: center; width: min(100%, 530px); }
+    }
+
+    @media (max-width: 600px) {
+      .sketchbook { gap: var(--ark-space-4); }
+      .sketchbook-visual { max-width: 410px; }
+    }
+
     :host {
       display: block;
     }
@@ -749,6 +778,20 @@ export class ArkHero extends LitElement {
   }
 
   override render() {
+    if (this.variant === "sketchbook") {
+      return html`
+        <div class="sketchbook">
+          <div class="sketchbook-intro">
+            <slot name="eyebrow"></slot>
+            <slot name="title"></slot>
+            <slot name="subtitle"></slot>
+            <slot name="actions"></slot>
+          </div>
+          <div class="sketchbook-visual"><slot name="visual"></slot></div>
+        </div>
+      `;
+    }
+
     return html`
       <div class="hero">
         <!-- ── Left column ──────────────────────────────────── -->
