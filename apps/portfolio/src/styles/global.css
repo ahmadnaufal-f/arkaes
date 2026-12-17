@@ -291,7 +291,7 @@ body {
 /* Shared-element transitions: several images carry a matching
    `view-transition-name` across pages (the about-me portrait, blog post
    covers via `coverTransitionName()`, project/case-study thumbnails via
-   `CaseStudyVisual`/`thumbnail.astro`). Each gets pulled into its own
+   `CaseStudyVisual`). Each gets pulled into its own
    view-transition group, independent of `<main>`'s fade-through-blank. Most
    of these names are generated per-item at render time, so they can't be
    targeted individually here. `::view-transition-*(*:not(...))` would be the
