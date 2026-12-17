@@ -20,13 +20,12 @@ export interface ListingItem {
 }
 
 interface Props {
-  eyebrow: string;
   title: string;
   description?: string;
   items: ListingItem[];
 }
 
-const { eyebrow, title, description, items } = Astro.props;
+const { title, description, items } = Astro.props;
 ---
 
 <section class="page-section listing">
@@ -34,7 +33,7 @@ const { eyebrow, title, description, items } = Astro.props;
       attributes — attribute text renders into the shadow root and so is absent
       from the served HTML until Lit upgrades the element. ark-page-header
       styles both through `::slotted()`. */}
-  <ark-page-header eyebrow={eyebrow}>
+  <ark-page-header>
     <h1 slot="title">{title}</h1>
     {description && <p slot="lead">{description}</p>}
   </ark-page-header>
@@ -96,6 +95,7 @@ const { eyebrow, title, description, items } = Astro.props;
                 {tag}
               </ark-chip>
             ))}
+            <a class="listing-fallback interior-link-label" href={item.href}>{item.title}</a>
           </ark-media-card>
         </div>
       ))

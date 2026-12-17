@@ -23,6 +23,8 @@ const variantRoles: Record<ButtonVariant, string> = {
   [ButtonVariant.Outline]: "Alternate path",
   [ButtonVariant.Ghost]: "Quiet utility",
   [ButtonVariant.Link]: "Inline navigation",
+  [ButtonVariant.Command]: "Monospace utility",
+  [ButtonVariant.Pencil]: "Penciled call to action",
 };
 
 const renderButton = ({
@@ -118,13 +120,12 @@ const meta = {
     docs: {
       description: {
         component: `
-\`ark-button\` is the action control of the system, spanning a five-step emphasis scale:
-\`primary\` (the one loud action per view), \`secondary\` (supporting), \`outline\` (alternate paths),
-\`ghost\` (quiet utility), and \`link\` (inline serif navigation).
+\`ark-button\` offers filled, outlined, ghost, underlined link, monospace command, and
+pencil oval variants.
 
-Provide an \`href\` to render as an anchor; omit it for a regular button. Use \`type\` to set button
-behavior (\`button\`, \`submit\`, \`reset\`). Sizes \`sm\`/\`md\`/\`lg\` scale the box for the four
-button-shaped variants and only the font size for \`link\`. Set \`tone="danger"\` on any variant for
+Set \`href\` for an anchor or \`type\` for a native button. Sizes
+\`sm\`/\`md\`/\`lg\` scale the filled, outlined, ghost and pencil
+buttons and the text link label. Set \`tone="danger"\` on any variant for
 destructive actions, and use the \`prefix\`/\`suffix\` slots for directional glyphs.
         `,
       },
@@ -143,7 +144,7 @@ export const EmphasisScale: Story = {
   parameters: {
     docs: {
       description: {
-        story: "The five variants form a deliberate emphasis ladder, from the single loud action down to inline navigation.",
+        story: "Action treatments for primary and supporting actions, text links, and utilities.",
       },
     },
   },

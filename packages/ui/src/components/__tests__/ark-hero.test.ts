@@ -170,3 +170,23 @@ describe("ArkHero parallax", () => {
     expect(visual.style.transform).not.toBe("");
   });
 });
+
+it("keeps sketchbook content slotted without creating default actions", async () => {
+  const el = await mount();
+  el.variant = "sketchbook";
+  el.primaryLabel = "Default action";
+  const title = document.createElement("h1");
+  title.slot = "title";
+  title.textContent = "Ahmad Naufal";
+  el.append(title);
+  await el.updateComplete;
+
+  expect(el.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="title"]')?.assignedElements()).toEqual([title]);
+  expect(el.shadowRoot?.querySelector('slot[name="actions"]')?.children.length).toBe(0);
+  expect(el.shadowRoot?.querySelector(".hero-image-panel")).toBeNull();
+  expect(el.shadowRoot?.querySelector("h1")).toBeNull();
+
+  el.variant = "";
+  await el.updateComplete;
+  expect(el.shadowRoot?.querySelector("ark-button")?.textContent).toContain("Default action");
+});

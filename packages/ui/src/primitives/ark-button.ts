@@ -1,7 +1,8 @@
-import { css, html, LitElement } from "lit";
+import { css, html, LitElement, type PropertyValues } from "lit";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { when } from "lit/directives/when.js";
 import { defineElement } from "../define-element";
+import { pencilOutline, pencilOutlineStyles } from "../styles/pencil-outline";
 import { defineArkSpinner } from "./ark-spinner";
 
 export enum ButtonVariant {
@@ -10,6 +11,8 @@ export enum ButtonVariant {
   Outline = "outline",
   Ghost = "ghost",
   Link = "link",
+  Command = "command",
+  Pencil = "pencil",
 }
 
 export enum ButtonTone {
@@ -35,24 +38,27 @@ const normalizeButtonTone = (tone: string): ButtonToneValue =>
   (buttonTones.has(tone) ? tone : ButtonTone.Neutral) as ButtonToneValue;
 
 /**
- * Action control spanning a five-step emphasis scale: `primary` (the one loud
- * action per view), `secondary` (supporting), `outline` (alternate paths),
- * `ghost` (quiet utility), and `link` (inline serif navigation). Renders a
- * native `<button>` by default, or an `<a>` when `href` is set. Shows a
- * spinner while `loading` is true or while a `loadingPromise` is pending.
- * Set `tone="danger"` on any variant for destructive actions.
+ * Renders a native `<button>` or an `<a>` when `href` is set. Choose a
+ * filled, outlined, ghost, text link, monospace command, or pencil oval
+ * treatment. Loading and destructive states are available for every variant.
  *
  * @summary Button / link action.
  * @slot - The button label.
  * @slot prefix - Leading glyph (e.g. a back arrow).
  * @slot suffix - Trailing glyph (e.g. a forward arrow).
+ * @csspart button - The rendered button or anchor.
+ * @cssprop --ark-button-font-size - Override the variant and size's font size.
+ * @cssprop --ark-button-link-min-height - Optional minimum target height for link actions.
+ * @cssprop --ark-button-link-weight - Font weight for link actions.
  * @cssprop [--ark-button-primary-bg=var(--ark-color-text)] - Primary variant background.
  * @cssprop [--ark-button-primary-bg-hover=var(--ark-color-text-soft)] - Primary hover background.
  * @cssprop [--ark-button-primary-fg=var(--ark-color-bg)] - Primary variant text color.
  */
 export class ArkButton extends LitElement {
   static override properties = {
+    controls: { attribute: "aria-controls", type: String },
     disabled: { reflect: true, type: Boolean },
+    expanded: { attribute: "aria-expanded", type: String },
     fullWidth: { attribute: "full-width", reflect: true, type: Boolean },
     href: { type: String },
     loading: { reflect: true, type: Boolean },
@@ -65,7 +71,7 @@ export class ArkButton extends LitElement {
     variant: { reflect: true, type: String },
   };
 
-  static override styles = css`
+  static override styles = [pencilOutlineStyles, css`
     :host {
       --button-font-size: var(--ark-font-size-sm);
       --button-link-font-size: var(--ark-font-size-md);
@@ -101,14 +107,15 @@ export class ArkButton extends LitElement {
       background: var(--button-bg, transparent);
       border: 1px solid var(--button-border-color, transparent);
       border-radius: var(--ark-radius-xs);
-      color: var(--button-fg);
+      color: var(--button-fg, var(--ark-color-text));
       cursor: var(--ark-cursor-interactive, pointer);
       display: inline-flex;
-      font-family: var(--ark-font-mono);
-      font-size: var(--button-font-size);
+      font-family: var(--ark-font-sans);
+      font-size: var(--ark-button-font-size, var(--button-font-size));
+      font-weight: var(--ark-weight-medium);
       gap: var(--button-gap, var(--ark-space-2));
       justify-content: center;
-      letter-spacing: var(--ark-letter-spacing-mono);
+      line-height: 1.5;
       min-height: var(--button-min-height);
       overflow: hidden;
       padding: var(--button-padding);
@@ -117,52 +124,18 @@ export class ArkButton extends LitElement {
       transition:
         background var(--ark-duration-normal) var(--ark-ease-out),
         border-color var(--ark-duration-normal) var(--ark-ease-out),
-        box-shadow var(--ark-duration-normal) var(--ark-ease-out),
-        color var(--ark-duration-normal) var(--ark-ease-out),
-        transform var(--ark-duration-normal) var(--ark-ease-out);
+        color var(--ark-duration-normal) var(--ark-ease-out);
       width: 100%;
-
-      /* The family signature: an underline that wipes in from the left on the
-         variants that declare an underline color (primary and link). */
-      &::after {
-        background: var(--button-underline-color, transparent);
-        bottom: 0;
-        content: "";
-        height: var(--button-underline-height, 0);
-        left: 0;
-        position: absolute;
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform var(--ark-duration-slow) var(--ark-ease-out);
-        width: 100%;
-      }
 
       &:not(:disabled):not([aria-disabled="true"]) {
         &:hover {
           background: var(--button-bg-hover, var(--button-bg, transparent));
           border-color: var(--button-border-color-hover, var(--button-border-color, transparent));
-          box-shadow: var(--button-shadow-hover, none);
           color: var(--button-fg-hover, var(--button-fg));
-          transform: var(--button-transform-hover, none);
-
-          &::after {
-            transform: scaleX(1);
-          }
-
-          ::slotted([slot="prefix"]) {
-            transform: translateX(-2px);
-          }
-
-          ::slotted([slot="suffix"]) {
-            transform: translateX(2px);
-          }
         }
 
-        /* Press settles the button back down for a tactile click. */
         &:active {
           background: var(--button-bg-active, var(--button-bg-hover, var(--button-bg, transparent)));
-          box-shadow: var(--button-shadow-active, none);
-          transform: none;
         }
       }
 
@@ -172,9 +145,9 @@ export class ArkButton extends LitElement {
       }
     }
 
-    ::slotted([slot="prefix"]),
-    ::slotted([slot="suffix"]) {
-      transition: transform var(--ark-duration-normal) var(--ark-ease-out);
+    .label {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     :host(:not([variant])),
@@ -182,11 +155,6 @@ export class ArkButton extends LitElement {
       --button-bg: var(--ark-button-primary-bg, var(--ark-color-text));
       --button-bg-hover: var(--ark-button-primary-bg-hover, var(--ark-color-text-soft));
       --button-fg: var(--ark-button-primary-fg, var(--ark-color-bg));
-      --button-shadow-active: var(--ark-shadow-sm);
-      --button-shadow-hover: var(--ark-shadow-md);
-      --button-transform-hover: translateY(-2px);
-      --button-underline-color: var(--ark-color-accent);
-      --button-underline-height: 2px;
     }
 
     :host([variant="secondary"]) {
@@ -195,18 +163,14 @@ export class ArkButton extends LitElement {
       --button-border-color: var(--ark-color-border);
       --button-border-color-hover: var(--ark-color-accent);
       --button-fg: var(--ark-color-accent-strong);
-      --button-shadow-hover: var(--ark-shadow-sm);
-      --button-transform-hover: translateY(-2px);
     }
 
     :host([variant="outline"]) {
       --button-bg-hover: var(--ark-color-surface-soft);
-      --button-border-color: var(--ark-color-border);
+      --button-border-color: var(--ark-color-neutral-500);
       --button-border-color-hover: var(--ark-color-accent);
       --button-fg: var(--ark-color-text);
       --button-fg-hover: var(--ark-color-accent-strong);
-      --button-shadow-hover: var(--ark-shadow-sm);
-      --button-transform-hover: translateY(-2px);
     }
 
     :host([variant="ghost"]) {
@@ -217,26 +181,60 @@ export class ArkButton extends LitElement {
     }
 
     :host([variant="link"]) {
-      --button-fg: var(--ark-color-text-muted);
+      --button-fg: var(--ark-color-text);
       --button-fg-hover: var(--ark-color-accent-strong);
       --button-gap: var(--ark-space-1);
-      --button-underline-color: var(--ark-color-accent-strong);
-      --button-underline-height: 1px;
+      --button-underline-color: var(--ark-color-blush-400);
     }
 
-    /* The link variant is an inline serif navigation affordance, not a boxed
-       button: sizes change its font-size only, never its box metrics. */
     :host([variant="link"]) .button {
-      border-radius: 0;
-      font-family: var(--ark-font-serif);
-      font-size: var(--button-link-font-size);
-      font-style: italic;
-      letter-spacing: normal;
-      min-height: auto;
+      border: 0;
+      font-size: var(--ark-button-font-size, var(--button-link-font-size));
+      font-weight: var(--ark-button-link-weight, var(--ark-weight-regular));
+      justify-content: flex-start;
+      min-height: var(--ark-button-link-min-height, 0);
       overflow: visible;
-      padding: 0 0 var(--ark-space-1);
-      text-transform: none;
-      width: auto;
+      padding: 0;
+    }
+
+    :host([variant="link"]) .label {
+      text-decoration: underline var(--button-underline-color);
+      text-underline-offset: .4em;
+    }
+
+    :host([variant="link"]) .button:not(:disabled, [aria-disabled="true"]):hover .label {
+      text-decoration-color: currentColor;
+    }
+
+    :host([variant="command"]) {
+      --button-font-size: var(--ark-font-size-xs);
+      --button-gap: var(--ark-space-2);
+      --button-fg: var(--ark-color-text-muted);
+      --button-fg-hover: var(--ark-color-accent);
+    }
+
+    :host([variant="command"]) .button {
+      border: 0;
+      font-family: var(--ark-font-mono);
+      font-weight: var(--ark-weight-regular);
+      min-height: calc(var(--ark-space-10) + var(--ark-space-1));
+      overflow: visible;
+      padding: 0;
+    }
+
+    :host([variant="command"]) ::slotted([slot="prefix"]),
+    :host([variant="command"]) ::slotted([slot="suffix"]) {
+      color: var(--button-fg-hover);
+    }
+
+    :host([variant="pencil"]) {
+      --button-fg: var(--ark-color-text);
+      --button-fg-hover: var(--ark-color-accent-strong);
+    }
+
+    :host([variant="pencil"]) .button {
+      border-radius: var(--ark-radius-full);
+      overflow: visible;
     }
 
     :host(:not([variant])[tone="danger"]),
@@ -244,7 +242,6 @@ export class ArkButton extends LitElement {
       --button-bg: var(--ark-color-danger);
       --button-bg-hover: color-mix(in srgb, var(--ark-color-danger), var(--ark-color-text) 20%);
       --button-fg: var(--ark-color-bg);
-      --button-underline-color: color-mix(in srgb, var(--ark-color-danger), var(--ark-color-text) 35%);
     }
 
     :host([variant="secondary"][tone="danger"]) {
@@ -274,6 +271,13 @@ export class ArkButton extends LitElement {
       --button-underline-color: var(--ark-color-danger);
     }
 
+    :host([variant="command"][tone="danger"]),
+    :host([variant="pencil"][tone="danger"]) {
+      --button-fg: var(--ark-color-danger);
+      --button-fg-hover: color-mix(in srgb, var(--ark-color-danger), var(--ark-color-text) 25%);
+      --pencil-outline-color: var(--ark-color-danger);
+    }
+
     :host([full-width]) .button {
       width: 100%;
     }
@@ -293,10 +297,12 @@ export class ArkButton extends LitElement {
     .button[aria-disabled="true"][aria-busy="true"] {
       cursor: progress;
     }
-  `;
+  `];
 
+  controls = "";
   href = "";
   disabled = false;
+  expanded?: string;
   fullWidth = false;
   loading = false;
   rel = "";
@@ -393,24 +399,49 @@ export class ArkButton extends LitElement {
     event.stopImmediatePropagation();
   }
 
+  override focus(options?: FocusOptions) {
+    this.renderRoot.querySelector<HTMLElement>(".button")?.focus(options);
+  }
+
+  protected override updated(changed: PropertyValues<this>) {
+    if (!this.controls || (!changed.has("controls") && !changed.has("href"))) return;
+    const button = this.renderRoot.querySelector<HTMLElement>(".button");
+    const scope = this.getRootNode();
+    if (!button || !("ariaControlsElements" in button)) return;
+    if (!(scope instanceof Document || scope instanceof ShadowRoot)) return;
+
+    // An ID on the shadow button cannot resolve a panel in the caller's tree.
+    const panels = this.controls.trim().split(/\s+/)
+      .map((id) => scope.getElementById(id))
+      .filter((panel): panel is HTMLElement => panel instanceof HTMLElement);
+    if (panels.length) button.ariaControlsElements = panels;
+  }
+
   private _renderContent(isLoading: boolean) {
     const spinner = when(isLoading, () => html`<ark-spinner size="sm" decorative></ark-spinner>`);
-    return html`${spinner}<slot name="prefix"></slot><slot></slot><slot name="suffix"></slot>`;
+    return html`
+      ${spinner}<slot name="prefix"></slot><span class="label"><slot></slot></span>
+      <slot name="suffix"></slot>${when(this.variant === ButtonVariant.Pencil, () => pencilOutline)}
+    `;
   }
 
   override render(): unknown {
     const isLoading = this._isEffectivelyLoading;
+    const className = this.variant === ButtonVariant.Pencil ? "button pencil-control" : "button";
 
     if (this.href) {
       const inactive = this.disabled || isLoading;
       return html`
         <a
-          class="button"
+          class=${className}
+          part="button"
           href=${ifDefined(inactive ? undefined : this.href)}
           target=${ifDefined(this.target || undefined)}
           rel=${ifDefined(this._linkRel)}
           aria-disabled=${ifDefined(inactive ? "true" : undefined)}
           aria-busy=${ifDefined(isLoading ? "true" : undefined)}
+          aria-controls=${ifDefined(this.controls || undefined)}
+          aria-expanded=${ifDefined(this.expanded)}
           tabindex=${ifDefined(inactive ? "-1" : undefined)}
           @click=${this._handleDisabledClick}
         >
@@ -421,10 +452,13 @@ export class ArkButton extends LitElement {
 
     return html`
       <button
-        class="button"
+        class=${className}
+        part="button"
         type=${this._buttonType}
         ?disabled=${this.disabled || isLoading}
         aria-busy=${ifDefined(isLoading ? "true" : undefined)}
+        aria-controls=${ifDefined(this.controls || undefined)}
+        aria-expanded=${ifDefined(this.expanded)}
       >
         ${this._renderContent(isLoading)}
       </button>

@@ -1,0 +1,82 @@
+---
+import { techGroups } from "../../data/techstack";
+---
+
+<section id="techstack" class="sketch-section tech" aria-labelledby="tools-title">
+  <span id="stack" class="sketch-anchor"></span>
+  <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
+  <img class="sketch-square tool-roll" src="/sketchbook/tool-roll.webp" alt="" width="418" height="418" loading="lazy" decoding="async" />
+  <div class="tech-copy">
+    <h2 id="tools-title" class="sketch-heading">Tech stack</h2>
+    <p>I use Lit and TypeScript for SmartThings, React for OneUX Lab, and Astro with my own web components for this portfolio.</p>
+    <ark-accordion-item variant="sketchbook">
+      <span slot="trigger">
+        <span class="show-tools">See all tools</span>
+        <span class="hide-tools">Hide tools</span>
+      </span>
+      <dl class="tools">
+        {techGroups.map(({ label, emerging, items }) => (
+          <div>
+            <dt>{label}{emerging && <small> (emerging)</small>}</dt>
+            <dd>
+              {items.map(({ name, learning }, index) => (
+                <>{index > 0 && ", "}{name}{learning && <small> (learning)</small>}</>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </ark-accordion-item>
+  </div>
+</section>
+
+<style>
+  .tech {
+    align-items: center;
+    display: grid;
+    column-gap: 8%;
+    grid-template-columns: 31% minmax(0, 1fr);
+    padding-block: var(--sketch-section-padding);
+  }
+  .tool-roll { margin: auto; width: 87%; }
+  .tech-copy p {
+    color: var(--ark-color-text-muted);
+    font-size: 1.05rem;
+    margin: 1.25rem 0 0;
+    max-width: 36rem;
+  }
+  ark-accordion-item {
+    --accordion-sketch-heading-font: 500 .95rem/1.5 var(--ark-font-sans);
+    --accordion-sketch-trigger-width: fit-content;
+    --accordion-sketch-icon-order: -1;
+    display: block;
+    margin-top: .85rem;
+  }
+  .hide-tools,
+  ark-accordion-item[open] .show-tools { display: none; }
+  ark-accordion-item[open] .hide-tools { display: inline; }
+  .tools { border-top: 1px solid var(--ark-color-neutral-200); margin: 1rem 0 0; }
+  .tools > div {
+    border-bottom: 1px solid var(--ark-color-neutral-200);
+    display: grid;
+    gap: 1.45rem;
+    grid-template-columns: minmax(9em, 1fr) minmax(0, 2.2fr);
+    padding-block: .83rem;
+  }
+  .tools dt { color: var(--ark-color-secondary); font: .875rem/1.75 var(--ark-font-mono); }
+  .tools dd { color: var(--ark-color-text-muted); line-height: 1.52; margin: 0; }
+  .tools small { font-size: .875em; }
+  ark-accordion-item:not(:defined) { visibility: visible; }
+  ark-accordion-item:not(:defined) > [slot] { display: none; }
+  @media (max-width: 840px) {
+    .tech { column-gap: 1.5rem; grid-template-columns: 26% minmax(0, 1fr); }
+    .tool-roll { align-self: start; margin-top: 0; width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .tech { display: flow-root; }
+    .tool-roll { float: right; margin: 0 0 .3rem .75rem; width: 38%; }
+    .tech-copy p { font-size: 1rem; }
+    .tools { clear: both; }
+    .tools > div { gap: .25rem; grid-template-columns: 1fr; }
+  }
+</style>

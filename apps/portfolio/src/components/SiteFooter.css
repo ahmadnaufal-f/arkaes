@@ -1,46 +1,58 @@
 .site-footer {
-  /* The floating action dock is fixed over the bottom of the viewport and
-     stands about 84px tall, so it covers the end of the footer once the page is
-     scrolled all the way down. This holds the footer's text above it.
+  overflow: clip;
+  padding-block-end: calc(104px + env(safe-area-inset-bottom, 0px));
+}
 
-     Deliberately a hardcoded number rather than the dock's measured height: the
-     footer would otherwise have to observe a component it does not own, for a
-     value that only ever changes when someone redesigns the dock — at which
-     point they can change this too. Keep it ahead of
-     --ark-floating-action-margin-block * 2 + the tallest action. */
-  --footer-dock-clearance: 104px;
-
-  align-items: center;
-  background: var(--ark-color-ink);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+.footer-content {
+  align-items: baseline;
   display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1.5rem;
   justify-content: space-between;
-  padding: 30px var(--site-content-padding);
-  padding-block-end: var(--footer-dock-clearance);
+  padding-block: 1.25rem;
+}
+
+.footer-content::before,
+.footer-content::after {
+  inset-block-start: 0;
+}
+
+.footer-study {
+  bottom: 0;
+  mask-image: linear-gradient(265deg, black 24%, rgb(0 0 0 / .56) 70%, transparent);
+  opacity: .23;
+  pointer-events: none;
+  position: absolute;
+  right: -9vw;
+  width: clamp(200px, 22vw, 340px);
+}
+
+.footer-signature {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.15rem;
 }
 
 .footer-logo {
-  color: rgba(250, 247, 245, 0.6);
-  font-family: var(--ark-font-display);
-  font-size: 1.05rem;
-  font-weight: var(--ark-weight-thin);
-  letter-spacing: 0.1em;
+  align-items: center;
+  display: inline-flex;
+  font: 600 1.6rem/1 var(--ark-font-display);
+  letter-spacing: .035em;
+  min-height: 44px;
 }
 
-.footer-copy {
-  color: rgba(250, 247, 245, 0.62);
-  font-family: var(--ark-font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+.footer-logo em { color: var(--ark-color-accent); }
+
+.footer-copy,
+.footer-signature span {
+  color: var(--ark-color-text-muted);
+  font: .75rem/1.5 var(--ark-font-mono);
+  margin: 0;
 }
 
-@media (max-width: 900px) {
-  .site-footer {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 18px;
-    padding: 28px 24px;
-    /* Re-applied after the shorthand, which would otherwise reset it. */
-    padding-block-end: var(--footer-dock-clearance);
-  }
+@media (max-width: 600px) {
+  .footer-content { padding-block: .8rem; }
+  .footer-study { display: none; }
+  .footer-logo { font-size: 1.37rem; }
 }

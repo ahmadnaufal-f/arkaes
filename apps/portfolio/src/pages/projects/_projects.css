@@ -46,15 +46,12 @@
 }
 
 .proj-gallery-item:focus-visible {
-  border-radius: 20px;
   outline: 2px solid var(--ark-color-focus);
   outline-offset: 3px;
 }
 
 .proj-gallery-item img {
-  border: 1px solid color-mix(in srgb, var(--ark-color-accent) 24%, transparent);
-  border-radius: 20px;
-  box-shadow: 0 16px 36px rgba(78, 52, 120, 0.16);
+  border: 1px solid var(--sketch-rule);
   display: block;
   height: auto;
   width: 100%;
@@ -208,7 +205,7 @@
    (GitHub, related case study, back), aligned to the start. */
 .project-footer-nav {
   align-items: center;
-  border-top: 1px solid var(--ark-color-border);
+  border-top: 1px solid var(--sketch-rule);
   display: flex;
   flex-wrap: wrap;
   gap: var(--ark-space-5);

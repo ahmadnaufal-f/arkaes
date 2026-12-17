@@ -1,10 +1,10 @@
+@import "../styles/interior.css";
+
 .about-page {
   --about-toc-offset: calc(var(--ark-space-20) + var(--ark-space-2));
 
-  margin-inline: auto;
-  max-width: 1120px;
-  padding: 160px 0 120px;
-  width: min(calc(100% - (var(--site-content-gutter) * 2)), 1120px);
+  margin-inline: var(--sketch-side);
+  padding-block: calc(var(--sketch-header-height) + clamp(2rem, 5vw, 4.5rem)) clamp(5rem, 8vw, 7.5rem);
 }
 
 .about-content {
@@ -17,10 +17,9 @@
   margin-block-end: var(--ark-space-6);
 }
 
-/* Animated portrait above the summary, centered and framed. */
+/* The approved pencil portrait uses the same sage paper as the homepage. */
 .about-summary-portrait {
-  border: 1px solid var(--ark-color-border);
-  border-radius: var(--ark-radius-md);
+  border: 1px solid var(--sketch-rule);
   display: block;
   height: auto;
   margin: 0 auto var(--ark-space-8);
@@ -50,7 +49,7 @@ ark-markdown.about-body :is(h2, h3, h4, h5, h6)[id] {
 
 /* Closing navigation: a single ghost link back to the homepage. */
 .about-footer-nav {
-  border-top: 1px solid var(--ark-color-border);
+  border-top: 1px solid var(--sketch-rule);
   margin-top: var(--ark-space-16);
   max-inline-size: var(--ark-measure-md);
   padding-top: var(--ark-space-8);
@@ -78,11 +77,6 @@ ark-markdown.about-body :is(h2, h3, h4, h5, h6)[id] {
 }
 
 @media (max-width: 900px) {
-  .about-page {
-    padding: 140px 24px 86px;
-    width: auto;
-  }
-
   .about-content {
     margin-block-start: var(--ark-space-8);
   }

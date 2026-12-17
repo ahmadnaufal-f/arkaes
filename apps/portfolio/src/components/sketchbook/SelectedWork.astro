@@ -1,0 +1,119 @@
+---
+import SketchActionLink from "../SketchActionLink.astro";
+import { getCollection } from "astro:content";
+import { selectedWork } from "../../data/selected-work";
+import CaseStudyVisual from "../CaseStudyVisual.astro";
+import WorkNote from "./WorkNote.astro";
+
+const [studies, projects] = await Promise.all([
+  getCollection("caseStudies"),
+  getCollection("projects"),
+]);
+const collections = { caseStudies: studies, projects };
+const items = selectedWork.map((item) => ({
+  item,
+  entry: collections[item.collection].find(({ id }) => id === item.slug),
+}));
+---
+
+<section id="case-studies" class="sketch-section selected-work" aria-labelledby="selected-work-title" tabindex="-1">
+  <span id="work" class="sketch-anchor"></span>
+  <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
+  <div class="work-heading">
+    <h2 id="selected-work-title" class="sketch-heading">Selected work</h2>
+    <div class="archive-links">
+      <SketchActionLink href="/case-studies" label="All case studies" />
+      <SketchActionLink class="project-archive-wide" href="/projects" label="All projects" />
+    </div>
+  </div>
+  <div class="work-list">
+    {items.map(({ item, entry }) => {
+      const archive = item.collection === "projects" ? "/projects" : "/case-studies";
+      if (!entry) {
+        console.warn(`Selected work entry ${item.collection}/${item.slug} is unavailable.`);
+        return (
+          <article class="work-card">
+            <h3>{item.title}</h3>
+            <SketchActionLink href={archive} label={item.collection === "projects" ? "All projects" : "All case studies"} />
+          </article>
+        );
+      }
+
+      return (
+        <article class:list={["work-card", item.visual === "virtual-home" && "work-card-virtual-home"]}>
+          <div class="work-visual">
+            <CaseStudyVisual visual={item.visual} transitionName={`proj-thumb-${entry.id}`} />
+          </div>
+          <WorkNote item={item} title={entry.data.projectName} href={`${archive}/${entry.id}`} />
+        </article>
+      );
+    })}
+  </div>
+  <SketchActionLink class="project-archive-phone" href="/projects" label="All projects" />
+</section>
+
+<style>
+  .selected-work { padding-block: clamp(2.35rem, 3.4vw, 3.3rem) var(--sketch-section-padding); }
+  .work-heading {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem 1rem;
+    justify-content: space-between;
+    margin-bottom: 1.55rem;
+  }
+  .archive-links {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(.75rem, 2vw, 1.75rem);
+  }
+  .archive-links, .project-archive-phone {
+    --ark-button-font-size: .95rem;
+    --ark-button-link-weight: var(--ark-weight-medium);
+  }
+  .project-archive-phone { display: none; }
+  .work-list {
+    align-items: start;
+    display: grid;
+    gap: 2.1rem clamp(2rem, 4vw, 4rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .work-card { min-width: 0; }
+  .work-visual {
+    aspect-ratio: 1;
+    margin: 0 auto 1.55rem;
+    position: relative;
+    width: min(64%, 236px);
+  }
+  @media (min-width: 841px) {
+    .work-card-virtual-home .work-visual :global(.thumb-sketch) {
+      inset-block-start: -3%;
+      inset-inline-start: -3%;
+      position: absolute;
+      width: 106%;
+    }
+  }
+  @media (max-width: 840px) {
+    .work-heading { margin-bottom: 1.65rem; }
+    .work-list { gap: 0; grid-template-columns: 1fr; }
+    .work-card {
+      align-items: center;
+      border-top: 1px solid var(--ark-color-neutral-200);
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: 26% minmax(0, 1fr);
+      padding-block: 1.85rem;
+    }
+    .work-visual { margin: 0 auto; max-width: 175px; width: 100%; }
+  }
+  @media (max-width: 600px) {
+    .selected-work { padding-top: 1.9rem; }
+    .work-heading { margin-bottom: 1rem; }
+    .archive-links { --ark-button-font-size: .9rem; }
+    .archive-links .project-archive-wide { display: none; }
+    .project-archive-phone { display: inline-flex; }
+    .work-card { display: block; padding-block: 1.75rem; }
+    .work-visual { margin-bottom: 1rem; width: min(51%, 169px); }
+  }
+</style>

@@ -31,8 +31,7 @@ toggle automatically.
 The root also drives an immersive state, at every viewport width: once the page
 has scrolled past the resting height of the bar, the bar itself dissolves and
 its children become separate floating pills — brand, links and CTA on a desktop;
-below the links' own 900px breakpoint the links are already gone and the
-hamburger pill takes their place. Behind them sits a
+at 900px and below, the brand and hamburger appear as pills. Behind them sits a
 scrim layer as tall as the pills plus their block margins; it is unfilled by
 default, so give `--ark-nav-immersive-scrim` a value to paint one. While the
 page is moving the pills tuck away — the scrim stays put, since it is the
@@ -51,9 +50,8 @@ The pills sit on `--ark-shadow-md` rather than the `--ark-shadow-float` the
 bottom dock uses: they share the top of the screen with `ark-project-header`,
 itself elevated while pinned, and two float-height shadows stacked there is more
 depth than that corner can carry. The CTA takes the pill radius through
-to its own inner button, and drops its hover underline while it is one — a
-straight bar across the foot of a pill is clipped by the curve into a stub, and
-the background and border-colour change carry the hover on their own.
+to its anchor. On the solid header, the pencil outline traces on hover when
+motion is enabled. The immersive CTA uses a solid pill border.
 
 The root sets `immersive` and `immersive-hidden` on itself — set them by hand
 only to pin a state (a story, a screenshot). Tune the look with:
@@ -69,3 +67,19 @@ only to pin a state (a story, a screenshot). Tune the look with:
 | `--ark-nav-immersive-hidden-shift`    | `-8px`                     |
 
 The scrim is also exposed as the `scrim` CSS part.
+
+Set the brand’s `label` when the home link’s accessible name needs a different
+spelling or language. The brand can display an optional decorative background image through
+`--ark-nav-brand-decoration` and `--ark-nav-brand-decoration-content: ""`.
+Desktop and mobile menu links use the system sans font with zero letter
+spacing. The desktop CTA uses the same type. At 900px and below, the CTA
+is hidden in both menu states.
+
+Use `--ark-nav-link-font` and `--ark-nav-link-tracking` to set link type, and
+`--ark-nav-cta-font`, `--ark-nav-cta-tracking`, and
+`--ark-nav-cta-resting-padding` for the CTA. The CTA and mobile toggle
+support minimum hit targets through `--ark-nav-cta-min-height` and
+`--ark-nav-toggle-min-size`.
+
+Use `ark-navigation-cta::part(link)` to style the CTA anchor, including its
+hover and focus presentation.

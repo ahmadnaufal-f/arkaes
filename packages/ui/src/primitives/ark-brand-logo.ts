@@ -7,6 +7,10 @@ import { defineElement } from "../define-element";
  * Extracted as a standalone primitive so it can be composed in both
  * ark-navigation-brand and ark-hero (title="brand") without duplication.
  *
+ * @cssprop --ark-brand-nav-size - Navigation wordmark font size.
+ * @cssprop --ark-brand-nav-weight - Navigation wordmark font weight.
+ * @cssprop --ark-brand-nav-tracking - Navigation wordmark tracking, including hover.
+ *
  * Usage:
  *   <ark-brand-logo></ark-brand-logo>
  *   <ark-brand-logo size="display"></ark-brand-logo>
@@ -31,9 +35,9 @@ export class ArkBrandLogo extends LitElement {
     :host(:not([size="display"])) .wordmark {
       color: var(--ark-color-text);
       font-family: var(--ark-font-display);
-      font-size: 1.15rem;
-      font-weight: var(--ark-weight-thin);
-      letter-spacing: 0.14em;
+      font-size: var(--ark-brand-nav-size, 1.15rem);
+      font-weight: var(--ark-brand-nav-weight, var(--ark-weight-thin));
+      letter-spacing: var(--ark-brand-nav-tracking, 0.14em);
       overflow: hidden;
       padding-bottom: 3px;
       position: relative;
@@ -60,7 +64,7 @@ export class ArkBrandLogo extends LitElement {
 
     :host(:not([size="display"])) .wordmark:hover {
       color: var(--ark-color-accent-strong);
-      letter-spacing: 0.18em;
+      letter-spacing: var(--ark-brand-nav-tracking, 0.18em);
     }
 
     :host(:not([size="display"])) .wordmark:hover::after {

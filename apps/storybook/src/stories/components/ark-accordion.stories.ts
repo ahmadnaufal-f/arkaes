@@ -112,3 +112,16 @@ export const AutoScrollWhenExpanded = {
     },
   },
 } satisfies Story;
+
+export const SketchbookDisclosures = {
+  render: () => html`
+    <ark-accordion-item variant="sketchbook" heading-level="3">
+      <span slot="trigger">Shared product foundations</span>
+      <p slot="summary">A common simulation core supports two interfaces.</p>
+      <p>Controls remain specific to each device.</p>
+    </ark-accordion-item>
+    <ark-accordion-item variant="sketchbook" heading="See all tools">
+      <dl><dt>Frontend engineering</dt><dd>Lit, React, TypeScript</dd></dl>
+    </ark-accordion-item>
+  `,
+} satisfies Story;

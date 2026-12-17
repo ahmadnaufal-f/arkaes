@@ -37,7 +37,9 @@ test("desktop navigation CTA focus", async ({ page }) => {
 test("mobile navigation drawer", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await story(page, "components-ark-navigation--default");
+  await expect(page.locator("ark-navigation-cta")).toBeHidden();
   await page.getByRole("button", { name: "Open menu" }).click();
   await expect(page.getByRole("navigation", { name: "Mobile navigation" })).toBeVisible();
+  await expect(page.locator("ark-navigation-cta")).toBeHidden();
   await capture(page, "navigation-drawer");
 });

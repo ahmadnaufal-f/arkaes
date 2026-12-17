@@ -1,0 +1,148 @@
+.sketch-header,
+.sketch-header-fallback {
+  --site-content-padding: var(--sketch-side);
+  --ark-nav-links-gap: clamp(1.25rem, 3.1vw, 3.2rem);
+  --ark-nav-immersive-pill-bg: var(--ark-color-bg);
+  --ark-color-border-floating: var(--ark-color-neutral-200);
+  --ark-shadow-md: var(--ark-shadow-sm);
+  --sketch-brand-size: 1.78rem;
+  --sketch-brand-mark: url("/sketchbook/arch-mark.svg");
+  --sketch-cta-mark: url("/sketchbook/contact-oval.svg");
+  --ark-brand-nav-size: var(--sketch-brand-size);
+  --ark-brand-nav-weight: 600;
+  --ark-brand-nav-tracking: .035em;
+  --ark-nav-toggle-min-size: 44px;
+}
+
+ark-navigation-root.sketch-header {
+  box-sizing: border-box;
+  width: auto;
+}
+
+ark-navigation-root.sketch-header:not([scrolled]) {
+  --ark-nav-header-height: var(--sketch-header-height);
+  background: var(--ark-color-bg) var(--sketch-grain) repeat;
+  background-size: 384px 384px;
+  height: var(--sketch-header-height);
+  padding-block: 0;
+}
+
+.sketch-header .header-datum {
+  bottom: 0;
+  inset-inline: calc(var(--sketch-side) - var(--sketch-inset));
+  top: auto;
+}
+
+.sketch-header[scrolled] .header-datum { display: none; }
+
+.sketch-header[scrolled]:not([immersive]),
+.sketch-header[menu-open] {
+  background: var(--ark-color-bg);
+  backdrop-filter: none;
+}
+
+.sketch-header [href="/"] {
+  --ark-nav-brand-decoration: var(--sketch-brand-mark);
+  --ark-nav-brand-decoration-content: "";
+}
+
+.sketch-header-fallback {
+  display: none;
+}
+
+.sketch-header:not(:defined) + .sketch-header-fallback {
+  align-items: center;
+  background: var(--ark-color-bg) var(--sketch-grain) repeat;
+  background-size: 384px 384px;
+  display: flex;
+  height: var(--sketch-header-height);
+  inset: 0 0 auto;
+  justify-content: space-between;
+  padding-inline: var(--sketch-side);
+  position: fixed;
+  z-index: 100;
+}
+
+.sketch-header-fallback-brand {
+  align-items: center;
+  display: inline-flex;
+  font: 600 var(--sketch-brand-size)/1 var(--ark-font-display);
+  min-height: 44px;
+}
+
+.sketch-header-fallback-brand em { color: var(--ark-color-accent); }
+
+.sketch-header-fallback-brand::before {
+  background: var(--sketch-brand-mark) center / contain no-repeat;
+  content: "";
+  height: 1.75rem;
+  margin-inline-end: min(.45rem, 9px);
+  width: 1.4rem;
+}
+
+.sketch-header-fallback-desktop {
+  display: flex;
+  gap: var(--ark-nav-links-gap);
+}
+
+.sketch-header-fallback-mobile { display: none; }
+
+.sketch-header-fallback a:not(.sketch-header-fallback-brand),
+.sketch-header-fallback summary {
+  align-items: center;
+  display: inline-flex;
+  font-size: .875rem;
+  min-height: 44px;
+}
+
+.sketch-header-fallback-cta {
+  padding-inline: var(--ark-nav-cta-resting-padding, 22px);
+  position: relative;
+}
+
+.sketch-header-fallback-cta::after {
+  background: var(--sketch-cta-mark) center / 100% 100% no-repeat;
+  content: "";
+  inset: 0 -5px;
+  pointer-events: none;
+  position: absolute;
+}
+
+@media (max-width: 900px) {
+  .sketch-header,
+  .sketch-header-fallback {
+    --sketch-brand-size: min(1.55rem, 7.5vw);
+  }
+
+  .sketch-header-fallback-desktop,
+  .sketch-header-fallback a.sketch-header-fallback-cta { display: none; }
+  .sketch-header-fallback-mobile { display: block; }
+  .sketch-header-fallback summary { cursor: pointer; justify-content: center; width: 44px; }
+  .sketch-header-fallback summary::-webkit-details-marker { display: none; }
+  .sketch-header-fallback-mobile nav {
+    background: var(--ark-color-bg);
+    border-bottom: 1px solid var(--ark-color-neutral-200);
+    display: grid;
+    inset: 100% 0 auto;
+    padding: .5rem var(--sketch-side);
+    position: absolute;
+  }
+}
+
+@media (max-width: 374px) {
+  .sketch-header,
+  .sketch-header-fallback { --sketch-brand-size: min(1.35rem, 7.4vw); }
+}
+
+@media (forced-colors: active), print {
+  .sketch-header,
+  .sketch-header-fallback {
+    --sketch-brand-mark: none;
+    --sketch-cta-mark: none;
+    --sketch-grain: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .sketch-header-fallback-cta { text-decoration: underline; }
+}

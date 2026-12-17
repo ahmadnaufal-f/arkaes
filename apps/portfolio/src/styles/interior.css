@@ -1,0 +1,64 @@
+/* Public reading and archive surfaces share the homepage's type and rules. */
+:is(.listing, .about-page) > ark-page-header {
+  border-bottom: 1px solid var(--sketch-rule);
+  display: block;
+  padding-bottom: clamp(1.25rem, 3vw, 2.3rem);
+  visibility: visible;
+}
+
+:is(.listing, .about-page) > ark-page-header::part(header) {
+  gap: var(--ark-space-3);
+}
+
+:is(.listing, .about-page) > ark-page-header h1 {
+  color: var(--ark-color-text);
+  font: 500 clamp(2.75rem, 5vw, 5.25rem) / 1 var(--ark-font-display);
+  letter-spacing: -.044em;
+  margin: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+:is(.listing, .about-page) > ark-page-header p {
+  color: var(--ark-color-text-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+  margin: 0;
+}
+
+:is(.cs-page, .blog-page) ark-project-header::part(hero) {
+  background: var(--ark-color-bg) var(--sketch-grain) repeat;
+  background-size: 384px 384px;
+  border-bottom: 1px solid var(--sketch-rule);
+  padding-inline: var(--sketch-side);
+}
+
+:is(.cs-page, .blog-page) ark-project-header h1 {
+  font-family: var(--ark-font-display);
+  font-size: clamp(2.1rem, 4vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -.036em;
+  overflow-wrap: anywhere;
+}
+
+:is(.cs-page, .blog-page) ark-project-header:not(:defined) {
+  border-bottom: 1px solid var(--sketch-rule);
+  display: block;
+  padding: calc(var(--sketch-header-height) + var(--ark-space-6)) var(--sketch-side) var(--ark-space-6);
+  visibility: visible;
+}
+
+:is(.cs-page, .blog-page) ark-project-header:not(:defined) > [slot]:not([slot="title"]) {
+  display: none;
+}
+
+.interior-link-label {
+  text-decoration: underline;
+  text-decoration-color: var(--ark-color-blush-400);
+  text-underline-offset: .27em;
+}
+
+@media (forced-colors: active), print {
+  :is(.cs-page, .blog-page) ark-project-header::part(hero) { background-image: none; }
+  .interior-link-label { text-decoration-color: currentColor; }
+}

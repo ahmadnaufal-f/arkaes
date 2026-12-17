@@ -1,20 +1,20 @@
+@import "../styles/interior.css";
+
 .listing.page-section {
-  margin-inline: auto;
-  max-width: 1120px;
-  padding: 160px 0 120px;
-  width: min(calc(100% - (var(--site-content-gutter) * 2)), 1120px);
+  margin-inline: var(--sketch-side);
+  padding-block: calc(var(--sketch-header-height) + clamp(2rem, 5vw, 4.5rem)) clamp(5rem, 8vw, 7.5rem);
 }
 
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ark-space-3);
-  margin-block: var(--ark-space-8) var(--ark-space-6);
+  margin-block: var(--ark-space-8);
 }
 
 .listing .project-grid {
   display: grid;
-  gap: var(--ark-space-4);
+  gap: clamp(var(--ark-space-10), 4vw, var(--ark-space-16)) var(--sketch-gap);
   grid-template-columns: repeat(3, minmax(min(100%, 280px), 1fr));
 
   @media (max-width: 1000px) {
@@ -29,7 +29,49 @@
 /* Uniform thumbnail band for every listing card. The custom property inherits
    through the card's slot into the thumbnail, which reads it for its height. */
 .listing-card {
-  --thumbnail-height: 200px;
+  --thumbnail-height: clamp(150px, 18vw, 220px);
+
+  border-top: 1px solid var(--sketch-rule);
+}
+
+.listing-card > ark-media-card {
+  --ark-color-surface: transparent;
+  --ark-color-background: transparent;
+  --ark-radius-md: 0;
+  --ark-weight-thin: 600;
+
+  font-family: system-ui, sans-serif;
+}
+
+.listing-card > ark-media-card:hover {
+  /* The raised card forms its own paint layer, so it needs its own paper tone. */
+  --ark-color-surface: var(--ark-color-bg);
+}
+
+.listing-card img.thumb-sketch {
+  height: var(--thumbnail-height);
+  object-fit: contain;
+  transform: none;
+}
+
+/* These real links are available before the linked media cards upgrade. */
+.listing-card ark-media-card:not(:defined) {
+  display: block;
+  visibility: visible;
+}
+
+.listing-card ark-media-card:not(:defined) > [slot="tag"] {
+  display: none;
+}
+
+.listing-card .listing-fallback {
+  display: block;
+  font: 600 var(--ark-font-size-xl) / 1.15 var(--ark-font-display);
+  padding: var(--ark-space-4) var(--ark-space-5);
+}
+
+.listing-card ark-media-card:defined > .listing-fallback {
+  display: none;
 }
 
 .listing-card[hidden] {
@@ -41,16 +83,9 @@
 }
 
 .listing-footer {
-  border-top: 1px solid var(--ark-color-border);
+  border-top: 1px solid var(--sketch-rule);
   margin-top: 64px;
   padding-top: var(--ark-space-6);
-}
-
-@media (max-width: 900px) {
-  .listing.page-section {
-    padding: 140px 24px 86px;
-    width: auto;
-  }
 }
 
 @media (max-width: 520px) {
