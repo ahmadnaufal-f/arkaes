@@ -78,3 +78,6 @@ Use `--ark-nav-link-font` and `--ark-nav-link-tracking` to set link type, and
 `--ark-nav-cta-resting-padding` for the CTA. The CTA and mobile toggle
 support minimum hit targets through `--ark-nav-cta-min-height` and
 `--ark-nav-toggle-min-size`.
+
+Use `ark-navigation-cta::part(link)` to style the CTA anchor, including its
+hover and focus presentation.

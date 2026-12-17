@@ -50,12 +50,12 @@ const presentation = {
 </section>
 
 <style>
-  .expertise { padding-block: clamp(2.35rem, 3.4vw, 3.3rem) 3.6rem; }
+  .expertise { padding-block: var(--sketch-section-padding); }
   .expert-grid {
     display: grid;
-    gap: 2.5rem 5%;
+    gap: 3.25rem 5%;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 1.55rem;
+    margin-top: 1.85rem;
   }
   .expert {
     align-items: center;
@@ -71,14 +71,12 @@ const presentation = {
   .expert p { color: var(--ark-color-text-muted); line-height: 1.6; margin: .67rem 0 0; text-wrap: pretty; }
   .expert a { align-items: center; display: inline-flex; font-size: .91rem; min-height: 44px; }
   @media (max-width: 840px) {
-    .expertise { padding-bottom: 2.6rem; }
-    .expert-grid { gap: 2rem; grid-template-columns: 1fr; }
+    .expert-grid { gap: 2.4rem; grid-template-columns: 1fr; }
     .expert { gap: 1.5rem; grid-template-columns: 26% minmax(0, 1fr); }
     .expert img { margin-inline: auto; max-width: 170px; }
   }
   @media (max-width: 600px) {
-    .expertise { padding-block: 1.9rem 2rem; }
-    .expert-grid { gap: 1.6rem; }
+    .expert-grid { gap: 2rem; }
     .expert { align-items: start; gap: 1rem; grid-template-columns: 28% minmax(0, 1fr); }
     .expert img { margin-top: .5rem; }
     .expert h3 { font-size: 1.52rem; line-height: 1.08; }

@@ -54,7 +54,7 @@ const items = selectedWork.map((item) => ({
 </section>
 
 <style>
-  .selected-work { padding-block: clamp(2.35rem, 3.4vw, 3.3rem) 3.6rem; }
+  .selected-work { padding-block: clamp(2.35rem, 3.4vw, 3.3rem) var(--sketch-section-padding); }
   .work-heading {
     align-items: center;
     display: flex;
@@ -99,7 +99,6 @@ const items = selectedWork.map((item) => ({
     }
   }
   @media (max-width: 840px) {
-    .selected-work { padding-bottom: 2rem; }
     .work-heading { margin-bottom: 1.65rem; }
     .work-list { gap: 0; grid-template-columns: 1fr; }
     .work-card {
@@ -108,7 +107,7 @@ const items = selectedWork.map((item) => ({
       display: grid;
       gap: 1.5rem;
       grid-template-columns: 26% minmax(0, 1fr);
-      padding-block: 1.5rem;
+      padding-block: 1.85rem;
     }
     .work-visual { margin: 0 auto; max-width: 175px; width: 100%; }
   }
@@ -118,7 +117,7 @@ const items = selectedWork.map((item) => ({
     .archive-links a { font-size: .9rem; }
     .archive-links .project-archive-wide { display: none; }
     .project-archive-phone { display: inline-flex; }
-    .work-card { display: block; padding-block: 1.4rem; }
+    .work-card { display: block; padding-block: 1.75rem; }
     .work-visual { margin-bottom: 1rem; width: min(51%, 169px); }
   }
 </style>

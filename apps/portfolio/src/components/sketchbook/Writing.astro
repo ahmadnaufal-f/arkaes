@@ -35,7 +35,7 @@ const format = new Intl.DateTimeFormat("en-GB", {
 )}
 
 <style>
-  .writing { padding-block: clamp(2.35rem, 3.4vw, 3.3rem) 3.8rem; }
+  .writing { padding-block: var(--sketch-section-padding); }
   .writing-heading {
     align-items: baseline;
     display: flex;
@@ -66,12 +66,10 @@ const format = new Intl.DateTimeFormat("en-GB", {
   .post time, .topic { color: var(--ark-color-text-muted); font: .8rem/1.5 var(--ark-font-mono); }
   .topic { color: var(--ark-color-secondary); overflow-wrap: anywhere; text-align: right; }
   @media (max-width: 840px) {
-    .writing { padding-bottom: 2rem; }
     .post { grid-template-columns: 8rem minmax(0, 1fr); }
     .topic { display: none; }
   }
   @media (max-width: 600px) {
-    .writing { padding-top: 1.9rem; }
     .post { display: flex; flex-direction: column; align-items: start; gap: .35rem; }
   }
 </style>

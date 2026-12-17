@@ -36,7 +36,7 @@ import { techGroups } from "../../data/techstack";
     display: grid;
     column-gap: 8%;
     grid-template-columns: 31% minmax(0, 1fr);
-    padding-block: 3.75rem;
+    padding-block: var(--sketch-section-padding);
   }
   .tool-roll { margin: auto; width: 87%; }
   .tech-copy p {
@@ -69,7 +69,7 @@ import { techGroups } from "../../data/techstack";
   ark-accordion-item:not(:defined) { visibility: visible; }
   ark-accordion-item:not(:defined) > [slot] { display: none; }
   @media (max-width: 840px) {
-    .tech { column-gap: 1.5rem; grid-template-columns: 26% minmax(0, 1fr); padding-block: 2.5rem; }
+    .tech { column-gap: 1.5rem; grid-template-columns: 26% minmax(0, 1fr); }
     .tool-roll { align-self: start; margin-top: 0; width: 100%; }
   }
   @media (max-width: 600px) {

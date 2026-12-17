@@ -12,6 +12,7 @@
 .sketch-skip:focus { translate: 0; }
 
 .home-sketchbook {
+  --sketch-section-padding: clamp(2.5rem, 5.25vw, 4.75rem);
   padding-top: var(--sketch-header-height);
 }
 
@@ -172,6 +173,8 @@
   padding-block: clamp(2rem, 4vw, 3.75rem);
   position: relative;
 }
+
+.sketch-contact { padding-block: clamp(2.5rem, 4.5vw, 4.25rem); }
 
 .sketchbook-notes-head,
 .sketch-contact {

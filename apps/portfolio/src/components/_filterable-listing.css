@@ -9,12 +9,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--ark-space-3);
-  margin-block: var(--ark-space-8) var(--ark-space-6);
+  margin-block: var(--ark-space-8);
 }
 
 .listing .project-grid {
   display: grid;
-  gap: var(--ark-space-8) var(--sketch-gap);
+  gap: clamp(var(--ark-space-10), 4vw, var(--ark-space-16)) var(--sketch-gap);
   grid-template-columns: repeat(3, minmax(min(100%, 280px), 1fr));
 
   @media (max-width: 1000px) {

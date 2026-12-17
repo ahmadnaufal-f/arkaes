@@ -27,7 +27,7 @@
     gap: 2rem 8%;
     grid-template-columns: minmax(0, 1fr) 31%;
     margin-bottom: 4.5rem;
-    padding: 2.85rem 6%;
+    padding: clamp(2.75rem, 4.2vw, 3.75rem) 6%;
   }
   .about-strip p {
     color: var(--ark-color-text-muted);
@@ -41,7 +41,7 @@
     .about-strip { gap: 1.5rem; grid-template-columns: minmax(0, 1fr) 29%; margin-bottom: 2.5rem; padding: 2.5rem 5%; }
   }
   @media (max-width: 600px) {
-    .about-strip { display: flex; flex-direction: column-reverse; align-items: start; padding: 1.8rem 1.4rem; }
+    .about-strip { display: flex; flex-direction: column-reverse; align-items: start; padding: 2.25rem 1.4rem; }
     .about-strip p { font-size: 1rem; }
     .about-strip img { max-width: 164px; }
   }

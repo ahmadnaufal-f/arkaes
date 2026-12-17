@@ -1011,6 +1011,7 @@ export class ArkNavLink extends LitElement {
 /**
  * ArkNavigationCta is the CTA button.
  *
+ * @csspart link - The CTA anchor.
  * @cssprop --ark-nav-cta-resting-padding - Resting horizontal link padding.
  * @cssprop --ark-nav-cta-font - CTA typeface, defaulting to the mono font.
  * @cssprop --ark-nav-cta-tracking - Letter spacing, defaulting to mono tracking.
@@ -1136,7 +1137,7 @@ export class ArkNavigationCta extends LitElement {
 
   override render() {
     return html`
-      <a class="cta" href=${this.href}>
+      <a class="cta" part="link" href=${this.href}>
         ${when(this.navigating, () => html`<ark-spinner size="sm" decorative></ark-spinner>`)}
         <slot></slot>
       </a>
