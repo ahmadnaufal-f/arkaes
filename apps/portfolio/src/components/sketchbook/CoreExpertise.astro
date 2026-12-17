@@ -1,4 +1,5 @@
 ---
+import SketchActionLink from "../SketchActionLink.astro";
 import { EXPERTISE, type ExpertiseSlug } from "../../data/expertise";
 
 const presentation = {
@@ -41,7 +42,7 @@ const presentation = {
           <div>
             <h3>{title}</h3>
             <p>{copy}</p>
-            <a class="sketch-link" href={href}>{link}</a>
+            <SketchActionLink href={href} label={link} />
           </div>
         </article>
       );
@@ -69,7 +70,7 @@ const presentation = {
     margin: 0;
   }
   .expert p { color: var(--ark-color-text-muted); line-height: 1.6; margin: .67rem 0 0; text-wrap: pretty; }
-  .expert a { align-items: center; display: inline-flex; font-size: .91rem; min-height: 44px; }
+  .expert { --ark-button-font-size: .91rem; }
   @media (max-width: 840px) {
     .expert-grid { gap: 2.4rem; grid-template-columns: 1fr; }
     .expert { gap: 1.5rem; grid-template-columns: 26% minmax(0, 1fr); }

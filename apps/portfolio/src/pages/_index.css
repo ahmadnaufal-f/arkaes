@@ -115,13 +115,13 @@
   margin-top: 1.25rem;
 }
 
-.sketch-hero-actions a {
-  align-items: center;
-  display: inline-flex;
-  font-size: .95rem;
-  font-weight: 500;
-  min-height: 44px;
+.sketch-hero-actions ark-button[variant="link"] {
+  --ark-button-font-size: .95rem;
+  --ark-button-link-weight: var(--ark-weight-medium);
 }
+
+.sketch-hero-actions [data-inspect],
+.sketchbook-notes-head [data-inspect-close] { --ark-button-font-size: .82rem; }
 
 .sketch-hero-labels { display: none; }
 
@@ -223,12 +223,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.sketch-contact li a {
-  align-items: center;
-  display: inline-flex;
-  min-height: 44px;
 }
 
 @media (max-width: 1050px) {

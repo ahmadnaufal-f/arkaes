@@ -3,6 +3,7 @@ import { when } from "lit/directives/when.js";
 import { defineElement } from "../define-element";
 import { defineArkBrandLogo } from "../primitives/ark-brand-logo";
 import { defineArkSpinner } from "../primitives/ark-spinner";
+import { pencilOutline, pencilOutlineStyles } from "../styles/pencil-outline";
 import {
   lockBodyScroll,
   unlockBodyScroll,
@@ -32,7 +33,7 @@ const SCROLLED_THRESHOLD_PX = 40;
 /**
  * Viewport width (px) above which the desktop links are shown and the
  * hamburger and its drawer are not. Kept in step with the `max-width: 900px`
- * queries in ark-navigation-root, -links, -mobile-toggle and -mobile-menu.
+ * queries in ark-navigation-root, -links, -cta, -mobile-toggle and -mobile-menu.
  */
 const MOBILE_BREAKPOINT_PX = 900;
 
@@ -311,6 +312,10 @@ export class ArkNavigationRoot extends LitElement {
       --ark-nav-header-height: 60px;
     }
 
+    :host([scrolled]) ::slotted(ark-navigation-cta) {
+      --pencil-outline-scale-y: .91;
+    }
+
     /* backdrop-filter makes an element a containing block for its
        fixed-position descendants, which would trap the menu scrim inside the
        bar instead of letting it cover the page. The bar is 97% opaque here, so
@@ -411,10 +416,8 @@ export class ArkNavigationRoot extends LitElement {
       }
 
       /* Custom properties inherit through the shadow boundary, so this is how
-         the links pill tightens the gap its own stylesheet draws. The link
-         colour steps up one notch for the same reason: the tinted pill is
-         darker than the page, and the resting ghost grey drops under 4.5:1
-         against it. */
+         the links pill tightens the gap its own stylesheet draws and sets its
+         link colour. */
       & ::slotted(ark-navigation-links) {
         --ark-nav-links-gap: var(--ark-nav-immersive-links-gap);
         --ark-nav-link-color: var(--ark-color-text-muted);
@@ -430,16 +433,17 @@ export class ArkNavigationRoot extends LitElement {
          stay square inside a rounded backdrop. Stretching rather than centring
          it makes the two outlines concentric — at this radius a button a couple
          of pixels shorter than its host shows as a crescent of background at
-         the ends. The hover underline goes: a straight 2px bar across the foot
-         of a pill is clipped by the curve into a stub. Hover still reads
-         through the background and border-colour change. */
+         the ends. The pill border takes the place of the pencil outline. */
       & ::slotted(ark-navigation-cta) {
         align-items: stretch;
         border-radius: var(--ark-nav-immersive-pill-radius);
         --ark-nav-cta-radius: var(--ark-nav-immersive-pill-radius);
-        --ark-nav-cta-border-color: var(--ark-color-border-floating);
+        --ark-nav-cta-border-color: var(--ark-color-accent);
         --ark-nav-cta-inset-inline: var(--ark-nav-immersive-pill-reach-inline);
         --ark-nav-cta-underline-opacity: 0;
+        --_cta-hover-background: var(--ark-color-accent-soft);
+        --_cta-hover-transform: translateY(-1px);
+        --pencil-outline-display: none;
       }
     }
 
@@ -858,11 +862,9 @@ export class ArkNavigationLinks extends LitElement {
 /**
  * ArkNavLink is an individual navigation link.
  *
- * @cssprop --ark-nav-link-font - Link typeface, defaulting to the mono font.
- * @cssprop --ark-nav-link-tracking - Letter spacing, defaulting to mono tracking.
- * @cssprop [--ark-nav-link-color=var(--ark-color-text-ghost)] - Resting link
- *   colour. Darkened by ark-navigation-root on the immersive links pill, whose
- *   tinted background the ghost grey is too light for.
+ * @cssprop --ark-nav-link-font - Link typeface, defaulting to the sans font.
+ * @cssprop [--ark-nav-link-tracking=0] - Link letter spacing.
+ * @cssprop [--ark-nav-link-color=var(--ark-color-text)] - Resting link colour.
  */
 export class ArkNavLink extends LitElement {
   static override properties = {
@@ -883,17 +885,15 @@ export class ArkNavLink extends LitElement {
     }
 
     .nav-link {
-      /* Set by ark-navigation-root on the links pill, where the tinted
-         background needs a darker ink to stay readable. */
-      color: var(--ark-nav-link-color, var(--ark-color-text-ghost));
+      color: var(--ark-nav-link-color, var(--ark-color-text));
       cursor: var(--ark-cursor-interactive, pointer);
       display: inline-flex;
       align-items: center;
       flex-direction: row;
       gap: 0.5rem;
-      font-family: var(--ark-nav-link-font, var(--ark-font-mono));
+      font-family: var(--ark-nav-link-font, var(--ark-font-sans));
       font-size: var(--ark-font-size-sm);
-      letter-spacing: var(--ark-nav-link-tracking, var(--ark-letter-spacing-mono));
+      letter-spacing: var(--ark-nav-link-tracking, 0);
       position: relative;
       text-decoration: none;
       transition: color var(--ark-duration-fast) var(--ark-ease-standard);
@@ -938,7 +938,7 @@ export class ArkNavLink extends LitElement {
     }
 
     :host([navigating]) .nav-link:hover {
-      color: var(--ark-nav-link-color, var(--ark-color-text-ghost));
+      color: var(--ark-nav-link-color, var(--ark-color-text));
     }
 
     :host([navigating]) .nav-link:hover .underline {
@@ -1009,21 +1009,19 @@ export class ArkNavLink extends LitElement {
 }
 
 /**
- * ArkNavigationCta is the CTA button.
+ * ArkNavigationCta is a desktop action link with a penciled outline.
  *
  * @csspart link - The CTA anchor.
  * @cssprop --ark-nav-cta-resting-padding - Resting horizontal link padding.
- * @cssprop --ark-nav-cta-font - CTA typeface, defaulting to the mono font.
- * @cssprop --ark-nav-cta-tracking - Letter spacing, defaulting to mono tracking.
+ * @cssprop --ark-nav-cta-font - CTA typeface, defaulting to the sans font.
+ * @cssprop [--ark-nav-cta-tracking=0] - Letter spacing.
  * @cssprop --ark-nav-cta-min-height - Minimum CTA hit target height.
  * @cssprop [--ark-nav-cta-radius=var(--ark-radius-xs)] - Button radius. Set to
  *   the pill radius by ark-navigation-root while the header is immersive.
- * @cssprop [--ark-nav-cta-border-color=var(--ark-color-border)] - Outline
- *   colour. Set to the floating-chrome border by ark-navigation-root while the
- *   button is a pill, so it matches the pills beside it.
- * @cssprop [--ark-nav-cta-underline-opacity=1] - Opacity of the hover
- *   underline. Zeroed by ark-navigation-root while the button is a pill, where
- *   the curve would clip a straight bar into a stub.
+ * @cssprop [--ark-nav-cta-border-color=transparent] - Anchor border colour.
+ *   Set to the accent colour in the immersive header.
+ * @cssprop [--ark-nav-cta-underline-opacity=0] - Optional straight hover
+ *   underline. Suppressed in the immersive header.
  */
 export class ArkNavigationCta extends LitElement {
   static override properties = {
@@ -1034,7 +1032,7 @@ export class ArkNavigationCta extends LitElement {
   href = "";
   navigating = false;
 
-  static override styles = css`
+  static override styles = [pencilOutlineStyles, css`
     :host {
       --_cta-resting-padding-inline: var(--ark-nav-cta-resting-padding, 22px);
       --_cta-padding-inline: var(--ark-nav-cta-inset-inline, var(--_cta-resting-padding-inline));
@@ -1047,21 +1045,18 @@ export class ArkNavigationCta extends LitElement {
     .cta {
       align-items: center;
       box-sizing: border-box;
-      /* Set by ark-navigation-root in immersive mode, so the CTA's own outline
-         matches the one the sibling pills are drawn with. */
-      border: 1px solid var(--ark-nav-cta-border-color, var(--ark-color-border));
+      border: 1px solid var(--ark-nav-cta-border-color, transparent);
       /* Set by ark-navigation-root in immersive mode, where the button floats
          as a pill of its own rather than sitting on a solid bar. */
       border-radius: var(--ark-nav-cta-radius, var(--ark-radius-xs));
       color: var(--ark-color-text);
       cursor: var(--ark-cursor-interactive, pointer);
       display: inline-flex;
-      font-family: var(--ark-nav-cta-font, var(--ark-font-mono));
+      font-family: var(--ark-nav-cta-font, var(--ark-font-sans));
       font-size: var(--ark-font-size-sm);
       gap: 0.5rem;
-      letter-spacing: var(--ark-nav-cta-tracking, var(--ark-letter-spacing-mono));
-      min-height: var(--ark-nav-cta-min-height, auto);
-      overflow: hidden;
+      letter-spacing: var(--ark-nav-cta-tracking, 0);
+      min-height: var(--ark-nav-cta-min-height, calc(var(--ark-space-10) + var(--ark-space-1)));
       padding: 10px var(--_cta-padding-inline);
       position: relative;
       text-decoration: none;
@@ -1073,16 +1068,14 @@ export class ArkNavigationCta extends LitElement {
         transform var(--ark-duration-normal) var(--ark-ease-standard);
     }
 
-    /* Blush underline — scaleX from left on hover (primary button pattern §6).
-       Suppressed while the button is a floating pill, where the curve would
-       clip it to a stub; ark-navigation-root sets the opacity for that. */
+    /* Preserve the opt-in underline hook for existing consumers. */
     .cta::after {
       background: var(--ark-color-accent);
       bottom: 0;
       content: '';
       height: 2px;
       left: 0;
-      opacity: var(--ark-nav-cta-underline-opacity, 1);
+      opacity: var(--ark-nav-cta-underline-opacity, 0);
       position: absolute;
       transform: scaleX(0);
       transform-origin: left;
@@ -1092,14 +1085,13 @@ export class ArkNavigationCta extends LitElement {
       width: 100%;
     }
 
-    .cta:hover {
-      background: var(--ark-color-accent-soft);
-      border-color: var(--ark-color-accent);
+    .cta:hover:not([aria-busy="true"]) {
+      background: var(--_cta-hover-background, transparent);
       color: var(--ark-color-accent-strong);
-      transform: translateY(-1px);
+      transform: var(--_cta-hover-transform, none);
     }
 
-    .cta:hover::after {
+    .cta:hover:not([aria-busy="true"])::after {
       transform: scaleX(1);
     }
 
@@ -1117,29 +1109,19 @@ export class ArkNavigationCta extends LitElement {
       opacity: 0.6;
     }
 
-    :host([navigating]) .cta:hover {
-      background: transparent;
-      border-color: var(--ark-nav-cta-border-color, var(--ark-color-border));
-      color: var(--ark-color-text);
-      transform: none;
-    }
-
-    :host([navigating]) .cta:hover::after {
-      transform: scaleX(0);
-    }
-
-    @media (max-width: 520px) {
+    @media (max-width: 900px) {
       :host {
         display: none;
       }
     }
-  `;
+  `];
 
   override render() {
     return html`
-      <a class="cta" part="link" href=${this.href}>
+      <a class="cta pencil-control" part="link" href=${this.href} aria-busy=${this.navigating ? "true" : nothing}>
         ${when(this.navigating, () => html`<ark-spinner size="sm" decorative></ark-spinner>`)}
         <slot></slot>
+        ${pencilOutline}
       </a>
     `;
   }

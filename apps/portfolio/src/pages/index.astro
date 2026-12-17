@@ -1,4 +1,5 @@
 ---
+import SketchActionLink from "../components/SketchActionLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HomeHeroVisual from "../components/HomeHeroVisual.astro";
 import SelectedWork from "../components/sketchbook/SelectedWork.astro";
@@ -62,13 +63,13 @@ const jsonLd = [
           I build interfaces for phones, TVs and appliances, and lead the OneUX Lab design system.
         </p>
         <div slot="actions" class="sketch-hero-actions">
-          <a class="sketch-link" href="#case-studies">Explore my work</a>
-          <button class="sketch-command" type="button" data-inspect aria-expanded="false" aria-controls="sketchbook-notes" hidden>
-            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+          <SketchActionLink href="#case-studies" label="Explore my work" />
+          <ark-button variant="command" data-inspect aria-expanded="false" aria-controls="sketchbook-notes" hidden>
+            <svg slot="prefix" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
               <path d="M5 2v20m7-17v14m7-17v20M2 5h20M5 12h14M2 19h20"></path>
             </svg>
             Inspect layout
-          </button>
+          </ark-button>
         </div>
         <HomeHeroVisual slot="visual" />
       </ark-hero>
@@ -78,7 +79,7 @@ const jsonLd = [
       <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
       <div class="sketchbook-notes-head">
         <h2 id="sketchbook-notes-title">Inside the sketchbook</h2>
-        <button class="sketch-command" type="button" data-inspect-close>Close notes</button>
+        <ark-button variant="command" data-inspect-close>Close notes</ark-button>
       </div>
       <ul>
         <li><strong>Grid.</strong> Twelve columns align the introduction, drawing and work. Narrow screens use four.</li>
@@ -101,9 +102,9 @@ const jsonLd = [
         <a class="sketch-contact-email sketch-link" href="mailto:me@arkaes.dev">me@arkaes.dev</a>
       </div>
       <ul>
-        <li><a class="sketch-link" href="https://www.linkedin.com/in/ahmad-naufal-f/">LinkedIn</a></li>
-        <li><a class="sketch-link" href="https://github.com/ahmadnaufal-f">GitHub</a></li>
-        <li><a class="sketch-link" href="/case-studies/arkhe-ai-chatbot">About Arkhe</a></li>
+        <li><SketchActionLink href="https://www.linkedin.com/in/ahmad-naufal-f/" label="LinkedIn" /></li>
+        <li><SketchActionLink href="https://github.com/ahmadnaufal-f" label="GitHub" /></li>
+        <li><SketchActionLink href="/case-studies/arkhe-ai-chatbot" label="About Arkhe" /></li>
       </ul>
     </section>
   </div>
@@ -115,8 +116,8 @@ const jsonLd = [
   function initInspector() {
     inspectorListeners?.abort();
     const home = document.querySelector<HTMLElement>("[data-sketchbook]");
-    const opener = home?.querySelector<HTMLButtonElement>("[data-inspect]");
-    const close = home?.querySelector<HTMLButtonElement>("[data-inspect-close]");
+    const opener = home?.querySelector<HTMLElement>("[data-inspect]");
+    const close = home?.querySelector<HTMLElement>("[data-inspect-close]");
     const notes = home?.querySelector<HTMLElement>("#sketchbook-notes");
     const grid = home?.querySelector<HTMLElement>(".sketch-grid");
     if (!home || !opener || !close || !notes || !grid) return;

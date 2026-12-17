@@ -1,3 +1,5 @@
+import type { ArkButton } from "@arkaes/ui";
+
 const WIDTH = 1536;
 const HEIGHT = 1024;
 const DURATION = 3550;
@@ -85,7 +87,7 @@ export function bindSketchReveal(root: HTMLElement): (() => void) | undefined {
   const stage = root.querySelector<HTMLElement>("[data-frame]");
   const image = stage?.querySelector("img");
   const output = stage?.querySelector("canvas");
-  const button = root.querySelector<HTMLButtonElement>("[data-replay]");
+  const button = root.querySelector<ArkButton>("[data-replay]");
   const label = button?.querySelector("span");
   if (!stage || !image || !output || !button || !label || !window.Path2D) return;
 

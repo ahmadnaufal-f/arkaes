@@ -17,7 +17,7 @@ const linkLabel = item.collection === "projects" ? "View project" : "Read case s
     <div class="work-note">
       <p class="work-question">{item.question}</p>
       <p>{item.answer}</p>
-      <a class="sketch-link" href={href}>{linkLabel}</a>
+      <ark-button href={href} variant="link">{linkLabel}</ark-button>
     </div>
   </ark-accordion-item>
   <a class="sketch-link work-fallback" href={href}>{linkLabel}</a>
@@ -42,7 +42,8 @@ const linkLabel = item.collection === "projects" ? "View project" : "Read case s
     font: 500 1.5rem/1.2 var(--ark-font-hand);
     rotate: -1deg;
   }
-  .work-note a, .work-fallback {
+  .work-note ark-button { --ark-button-link-min-height: 44px; }
+  .work-fallback {
     align-items: center;
     display: inline-flex;
     min-height: 44px;

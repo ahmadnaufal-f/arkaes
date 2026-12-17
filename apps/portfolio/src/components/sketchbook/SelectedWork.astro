@@ -1,4 +1,5 @@
 ---
+import SketchActionLink from "../SketchActionLink.astro";
 import { getCollection } from "astro:content";
 import { selectedWork } from "../../data/selected-work";
 import CaseStudyVisual from "../CaseStudyVisual.astro";
@@ -21,8 +22,8 @@ const items = selectedWork.map((item) => ({
   <div class="work-heading">
     <h2 id="selected-work-title" class="sketch-heading">Selected work</h2>
     <div class="archive-links">
-      <a class="sketch-link" href="/case-studies">All case studies</a>
-      <a class="sketch-link project-archive-wide" href="/projects">All projects</a>
+      <SketchActionLink href="/case-studies" label="All case studies" />
+      <SketchActionLink class="project-archive-wide" href="/projects" label="All projects" />
     </div>
   </div>
   <div class="work-list">
@@ -33,9 +34,7 @@ const items = selectedWork.map((item) => ({
         return (
           <article class="work-card">
             <h3>{item.title}</h3>
-            <a class="sketch-link" href={archive}>
-              {item.collection === "projects" ? "All projects" : "All case studies"}
-            </a>
+            <SketchActionLink href={archive} label={item.collection === "projects" ? "All projects" : "All case studies"} />
           </article>
         );
       }
@@ -50,7 +49,7 @@ const items = selectedWork.map((item) => ({
       );
     })}
   </div>
-  <a class="sketch-link project-archive-phone" href="/projects">All projects</a>
+  <SketchActionLink class="project-archive-phone" href="/projects" label="All projects" />
 </section>
 
 <style>
@@ -69,12 +68,9 @@ const items = selectedWork.map((item) => ({
     flex-wrap: wrap;
     gap: 0 clamp(.75rem, 2vw, 1.75rem);
   }
-  .archive-links a, .project-archive-phone {
-    align-items: center;
-    display: inline-flex;
-    font-size: .95rem;
-    font-weight: 500;
-    min-height: 44px;
+  .archive-links, .project-archive-phone {
+    --ark-button-font-size: .95rem;
+    --ark-button-link-weight: var(--ark-weight-medium);
   }
   .project-archive-phone { display: none; }
   .work-list {
@@ -114,7 +110,7 @@ const items = selectedWork.map((item) => ({
   @media (max-width: 600px) {
     .selected-work { padding-top: 1.9rem; }
     .work-heading { margin-bottom: 1rem; }
-    .archive-links a { font-size: .9rem; }
+    .archive-links { --ark-button-font-size: .9rem; }
     .archive-links .project-archive-wide { display: none; }
     .project-archive-phone { display: inline-flex; }
     .work-card { display: block; padding-block: 1.75rem; }

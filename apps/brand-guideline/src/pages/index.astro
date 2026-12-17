@@ -271,7 +271,7 @@ import BrandGuidelineLayout from "../layouts/BrandGuidelineLayout.astro";
 <section id="buttons">
   <ark-badge class="reveal" variant="eyebrow" size="lg">04 · Interface — Buttons</ark-badge>
   <h2 class="section-title reveal d1">The <em>Emphasis Scale</em></h2>
-  <p class="section-lead reveal d2">One button, five levels of emphasis. Every action on an Arkaes surface sits somewhere on this ladder — from the single loud call-to-action down to inline serif navigation. Variants never compete: one primary per view, and everything else steps down.</p>
+  <p class="section-lead reveal d2">Use ink for the primary action and blush for supporting actions. Underlined links, monospace commands and pencil outlines carry the portfolio’s sketchbook styling into the same component.</p>
 
   <div class="button-ladder reveal d3">
     <div class="bl-item">
@@ -304,6 +304,16 @@ import BrandGuidelineLayout from "../layouts/BrandGuidelineLayout.astro";
       </div>
       <div class="bl-role">Inline navigation</div>
     </div>
+    <div class="bl-item">
+      <div class="bl-name">command</div>
+      <div class="bl-demo"><ark-button variant="command">Inspect layout</ark-button></div>
+      <div class="bl-role">Monospace utility</div>
+    </div>
+    <div class="bl-item">
+      <div class="bl-name">pencil</div>
+      <div class="bl-demo"><ark-button variant="pencil">Let's Talk</ark-button></div>
+      <div class="bl-role">Penciled call to action</div>
+    </div>
   </div>
 
   <div class="type-scale reveal d4">
@@ -313,7 +323,7 @@ import BrandGuidelineLayout from "../layouts/BrandGuidelineLayout.astro";
       <ark-button variant="secondary" size="md">Medium</ark-button>
       <ark-button variant="secondary" size="lg">Large</ark-button>
     </div>
-    <p class="button-note">Three sizes scale the box for the four button-shaped variants. The link variant only scales its type — it never grows a box.</p>
+    <p class="button-note">Three sizes scale the filled, outlined, ghost and pencil buttons. They also scale the text link label.</p>
   </div>
 
   <div class="type-scale reveal d4">

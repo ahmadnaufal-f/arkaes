@@ -1,4 +1,5 @@
 ---
+import SketchActionLink from "../SketchActionLink.astro";
 import type { BlogPost } from "../../lib/contentful";
 
 interface Props { posts: readonly BlogPost[] }
@@ -16,7 +17,7 @@ const format = new Intl.DateTimeFormat("en-GB", {
     <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
     <div class="writing-heading">
       <h2 id="writing-title" class="sketch-heading">Writing</h2>
-      <a class="sketch-link" href="/blog">All posts</a>
+      <SketchActionLink href="/blog" label="All posts" />
     </div>
     <ul>
       {posts.slice(0, 3).map((post) => (

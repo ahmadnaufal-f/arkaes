@@ -1,0 +1,28 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  class?: string;
+}
+
+const { href, label, ...attributes } = Astro.props;
+---
+
+<ark-button {...attributes} variant="link" href={href}>
+  <span class="action-label">{label}</span>
+  <a class="sketch-link action-fallback" href={href} slot="fallback">{label}</a>
+</ark-button>
+
+<style>
+  ark-button { --ark-button-link-min-height: 44px; display: inline-flex; }
+  ark-button:not(:defined) .action-label { display: none; }
+  .action-fallback {
+    align-items: center;
+    display: inline-flex;
+    font-size: var(--ark-button-font-size, 1rem);
+    font-weight: var(--ark-button-link-weight, var(--ark-weight-regular));
+    min-height: var(--ark-button-link-min-height);
+    visibility: visible;
+  }
+  ark-button:defined .action-fallback { display: none; }
+</style>

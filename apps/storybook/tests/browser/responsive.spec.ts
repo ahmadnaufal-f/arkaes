@@ -11,6 +11,7 @@ test("breadcrumbs narrow long title on mobile", async ({ page }) => {
 });
 
 test("slotted hero on mobile", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await story(page, "components-ark-hero--slotted");
   await expect(page.getByRole("heading", { name: "Compose the message your product needs." })).toBeVisible();
   await expect(page.getByText("Custom visual")).toBeVisible();

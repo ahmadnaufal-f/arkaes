@@ -5,14 +5,14 @@ import { story } from "./stories";
 test("button emphasis scale", async ({ page }) => {
   await story(page, "primitives-ark-button--emphasis-scale");
   const root = page.locator("#storybook-root");
-  await expect(root.locator("ark-button")).toHaveCount(5);
+  await expect(root.locator("ark-button")).toHaveCount(7);
   await capture(page, "button-emphasis-scale", root);
 });
 
 test("button size matrix", async ({ page }) => {
   await story(page, "primitives-ark-button--size-matrix");
   const root = page.locator("#storybook-root");
-  await expect(root.locator("ark-button")).toHaveCount(15);
+  await expect(root.locator("ark-button")).toHaveCount(21);
   await capture(page, "button-size-matrix", root);
 });
 

@@ -1,9 +1,6 @@
 .sketch-header,
 .sketch-header-fallback {
   --site-content-padding: var(--sketch-side);
-  --ark-nav-link-font: var(--ark-font-sans);
-  --ark-nav-link-tracking: 0;
-  --ark-nav-link-color: var(--ark-color-text);
   --ark-nav-links-gap: clamp(1.25rem, 3.1vw, 3.2rem);
   --ark-nav-immersive-pill-bg: var(--ark-color-bg);
   --ark-color-border-floating: var(--ark-color-neutral-200);
@@ -14,9 +11,6 @@
   --ark-brand-nav-size: var(--sketch-brand-size);
   --ark-brand-nav-weight: 600;
   --ark-brand-nav-tracking: .035em;
-  --ark-nav-cta-font: var(--ark-font-sans);
-  --ark-nav-cta-tracking: 0;
-  --ark-nav-cta-min-height: 44px;
   --ark-nav-toggle-min-size: 44px;
 }
 
@@ -50,72 +44,6 @@ ark-navigation-root.sketch-header:not([scrolled]) {
 .sketch-header [href="/"] {
   --ark-nav-brand-decoration: var(--sketch-brand-mark);
   --ark-nav-brand-decoration-content: "";
-}
-
-.sketch-header ark-navigation-cta { min-width: 0; }
-
-.sketch-header:not([immersive]) ark-navigation-cta {
-  --ark-nav-cta-border-color: transparent;
-  --ark-nav-cta-underline-opacity: 0;
-}
-
-.sketch-header:not([immersive]) ark-navigation-cta::part(link) {
-  background: transparent;
-  border-color: var(--ark-nav-cta-border-color);
-  overflow: visible;
-  transform: none;
-}
-
-.sketch-cta-oval {
-  inset: -1px -6px;
-  pointer-events: none;
-  position: absolute;
-}
-
-.sketch-header[scrolled] .sketch-cta-oval { inset-block: 2px; }
-.sketch-header[immersive] .sketch-cta-oval { display: none; }
-
-.sketch-cta-oval::before {
-  background: var(--sketch-cta-mark) center / 100% 100% no-repeat;
-  content: "";
-  inset: 0;
-  position: absolute;
-}
-
-.sketch-cta-oval svg {
-  display: block;
-  height: 100%;
-  opacity: 0;
-  width: 100%;
-}
-
-.sketch-header-fallback-cta .sketch-cta-oval { inset: 0 -5px; }
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(
-    .sketch-header:not([immersive]) ark-navigation-cta:not([navigating]),
-    .sketch-header-fallback-cta
-  ):hover .sketch-cta-oval {
-    &::before {
-      opacity: .28;
-      transition: opacity var(--ark-duration-fast) var(--ark-ease-standard);
-    }
-    & svg { opacity: 1; }
-    & path {
-      animation: sketch-cta-trace 520ms var(--ark-ease-standard) backwards;
-      stroke-dasharray: 1;
-    }
-    & path + path { animation-delay: 70ms; }
-  }
-
-  @keyframes sketch-cta-trace {
-    from { stroke-dashoffset: 1; }
-    to { stroke-dashoffset: 0; }
-  }
-}
-
-.sketch-header[immersive] ark-navigation-cta {
-  --ark-nav-cta-border-color: var(--ark-color-accent);
 }
 
 .sketch-header-fallback {
@@ -172,16 +100,22 @@ ark-navigation-root.sketch-header:not([scrolled]) {
   position: relative;
 }
 
+.sketch-header-fallback-cta::after {
+  background: var(--sketch-cta-mark) center / 100% 100% no-repeat;
+  content: "";
+  inset: 0 -5px;
+  pointer-events: none;
+  position: absolute;
+}
+
 @media (max-width: 900px) {
   .sketch-header,
   .sketch-header-fallback {
     --sketch-brand-size: min(1.55rem, 7.5vw);
-    --ark-nav-cta-resting-padding: min(.85rem, 2.2vw);
   }
 
-  .sketch-header ark-navigation-cta { display: inline-flex; }
-
-  .sketch-header-fallback-desktop { display: none; }
+  .sketch-header-fallback-desktop,
+  .sketch-header-fallback a.sketch-header-fallback-cta { display: none; }
   .sketch-header-fallback-mobile { display: block; }
   .sketch-header-fallback summary { cursor: pointer; justify-content: center; width: 44px; }
   .sketch-header-fallback summary::-webkit-details-marker { display: none; }
@@ -210,6 +144,5 @@ ark-navigation-root.sketch-header:not([scrolled]) {
 }
 
 @media (forced-colors: active) {
-  .sketch-header:not([immersive]) ark-navigation-cta { --ark-nav-cta-border-color: ButtonText; }
   .sketch-header-fallback-cta { text-decoration: underline; }
 }

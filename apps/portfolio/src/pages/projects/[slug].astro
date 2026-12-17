@@ -170,7 +170,7 @@ const jsonLd = [
           {
             links.map((link) => (
               <ark-button href={link.url} target="_blank" variant="link">
-                <span class="interior-link-label">View {link.label}</span>
+                View {link.label}
                 <span slot="suffix" aria-hidden="true">&rarr;</span>
               </ark-button>
             ))
@@ -178,14 +178,14 @@ const jsonLd = [
           {
             relatedCaseStudyId && (
               <ark-button href={`/case-studies/${relatedCaseStudyId}`} variant="link">
-                <span class="interior-link-label">View related case study</span>
+                View related case study
                 <span slot="suffix" aria-hidden="true">&rarr;</span>
               </ark-button>
             )
           }
           <ark-button class="project-footer-back" href="/projects" variant="link">
             <span slot="prefix" aria-hidden="true">&larr;</span>
-            <span class="interior-link-label">Back to projects</span>
+            Back to projects
           </ark-button>
         </div>
       </div>

@@ -18,12 +18,12 @@ const { slot = "visual" } = Astro.props;
     <figcaption>
       <span class="caption">A view of Jakarta</span>
       <img class="swatches sketch-ornament" src="/sketchbook/swatches.svg" alt="" />
-      <button class="sketch-command" type="button" disabled data-replay>
-        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <ark-button variant="command" disabled data-replay>
+        <svg slot="prefix" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 11a9 9 0 1 1 2.7 7M3 5v6h6"></path>
         </svg>
         <span>Replay sketch</span>
-      </button>
+      </ark-button>
     </figcaption>
   </figure>
 </home-hero-visual>
@@ -89,18 +89,18 @@ const { slot = "visual" } = Astro.props;
     rotate: -5deg;
     width: clamp(78px, 9vw, 132px);
   }
-  button { flex: none; margin-left: auto; }
-  button:disabled { visibility: hidden; }
+  ark-button { --ark-button-font-size: .82rem; flex: none; margin-left: auto; }
+  ark-button[disabled] { visibility: hidden; }
   @media (max-width: 840px) {
     figcaption { gap: .65rem; margin-top: 0; padding: 0; }
     .caption { font-size: 1.38rem; }
-    button { font-size: .79rem; gap: .48rem; }
+    ark-button { --ark-button-font-size: .79rem; }
   }
   @media (max-width: 600px) {
     figcaption { gap: .4rem; margin-top: .3rem; }
     .caption { font-size: 1.25rem; }
     .swatches { width: 18vw; }
-    button { font-size: .765rem; }
+    ark-button { --ark-button-font-size: .765rem; }
   }
   @media (min-width: 375px) and (max-width: 404px) {
     .swatches { width: 15vw; }
@@ -108,10 +108,10 @@ const { slot = "visual" } = Astro.props;
   @media (max-width: 374px) {
     .swatches { display: none; }
     .caption { font-size: 1.12rem; }
-    button { font-size: .73rem; }
+    ark-button { --ark-button-font-size: .73rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    button { visibility: hidden; }
+    ark-button { visibility: hidden; }
     [data-running] canvas { display: none; }
     [data-running] img { opacity: 1; }
   }

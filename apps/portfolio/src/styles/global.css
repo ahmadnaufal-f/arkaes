@@ -263,22 +263,6 @@ body {
 
 .sketch-link:hover { text-decoration-color: currentColor; }
 
-.sketch-command {
-  align-items: center;
-  background: none;
-  border: 0;
-  color: var(--ark-color-text-muted);
-  cursor: pointer;
-  display: inline-flex;
-  font: 400 .82rem/1.5 var(--ark-font-mono);
-  gap: .58rem;
-  min-height: 44px;
-  padding: 0;
-}
-
-.sketch-command:hover,
-.sketch-command svg { color: var(--ark-color-accent); }
-
 @media (forced-colors: active), print {
   body, main { background-image: none; }
   .sketch-ornament,

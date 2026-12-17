@@ -257,6 +257,7 @@ const schemaGraph = serializeJsonLd([
       import { enableArkCursor } from "@arkaes/ui/components/ark-cursor";
       import type { ArkButton, ArkMediaCard } from "@arkaes/ui";
       import type { ArkNavLink, ArkNavigationCta } from "@arkaes/ui";
+      import { navigate } from "astro:transitions/client";
 
       // ── Persistent setup (runs once for the document lifetime) ──────────
       const reduceMotion = window.matchMedia(
@@ -382,7 +383,12 @@ const schemaGraph = serializeJsonLd([
         const path = e.composedPath();
 
         const anchor = path.find((el): el is HTMLAnchorElement => el instanceof HTMLAnchorElement);
-        if (!anchor?.href || (anchor.target && anchor.target !== "_self")) return;
+        if (
+          !anchor?.href ||
+          (anchor.target && anchor.target !== "_self") ||
+          anchor.hasAttribute("download") ||
+          anchor.hasAttribute("data-astro-reload")
+        ) return;
 
         let url: URL;
         try {
@@ -391,12 +397,24 @@ const schemaGraph = serializeJsonLd([
           return;
         }
 
-        // Only same-origin navigations that actually load a different page.
-        // Hash-only changes (same pathname) are instant scroll — no loading needed.
-        if (url.origin !== location.origin || url.pathname === location.pathname) return;
+        if (url.origin !== location.origin) return;
 
         const host = path.find((el): el is Element => el instanceof Element && NAV_TAGS.has(el.tagName));
         if (!host) return;
+
+        // ClientRouter checks the first node's DOM ancestors. For a slotted
+        // label, the anchor is only present on the composed path.
+        const origin = path[0];
+        if (!e.defaultPrevented && origin instanceof Element && !origin.closest("a, area")) {
+          e.preventDefault();
+          void navigate(url.href, {
+            history: anchor.dataset.astroHistory === "replace" ? "replace" : "auto",
+            sourceElement: anchor,
+          });
+        }
+
+        // Hash-only changes scroll immediately, without a loading indicator.
+        if (url.pathname === location.pathname) return;
 
         if (LOADING_PROP_TAGS.has(host.tagName)) {
           (host as ArkButton | ArkMediaCard).loading = true;
