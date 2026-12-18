@@ -23,8 +23,10 @@ export const AUTHOR_PROFILES: readonly string[] = [
   "https://linkedin.com/in/ahmad-naufal-f",
 ];
 
-/** Fallback social share image; see scripts/generate-og-image.ts. */
-export const DEFAULT_OG_IMAGE = "/og-default.png";
+/** Fallback social share image with a revision for social platform caches. */
+export const DEFAULT_OG_IMAGE = "/og-default.png?v=paper-pencil";
+export const DEFAULT_OG_IMAGE_ALT =
+  `${AUTHOR_NAME}, ${AUTHOR_JOB_TITLE}. Colored-pencil drawing of a terracotta arch framing the Jakarta skyline.`;
 export const DEFAULT_OG_IMAGE_WIDTH = 1200;
 export const DEFAULT_OG_IMAGE_HEIGHT = 630;
 

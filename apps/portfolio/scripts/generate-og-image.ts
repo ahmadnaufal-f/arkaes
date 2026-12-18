@@ -5,10 +5,8 @@
  * Run with `pnpm --filter @arkaes/portfolio og:image`. The output PNG is
  * committed, so this only needs re-running when the brand or the copy changes.
  *
- * Deliberately dependency-free: it fetches the two brand webfonts, inlines them
- * as data URIs (a headless render has no network and no system copy of them),
- * and drives a Chromium binary over the DevTools protocol. Adding Playwright as
- * a devDependency for one build-time image would cost more than it's worth.
+ * Fetches and inlines the portfolio webfonts, reads the existing sketchbook
+ * artwork locally, and drives a Chromium binary over the DevTools protocol.
  *
  * CDP rather than Chromium's simpler `--screenshot` flag: that flag sizes the
  * image to the *outer* window while painting only the *inner* viewport, which
@@ -22,39 +20,28 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
-
-const WIDTH = 1200;
-const HEIGHT = 630;
+import { colors } from "@arkaes/tokens";
+import {
+  AUTHOR_JOB_TITLE,
+  AUTHOR_NAME,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_HEIGHT as HEIGHT,
+  DEFAULT_OG_IMAGE_WIDTH as WIDTH,
+} from "../src/lib/seo";
 
 const OUTPUT = fileURLToPath(
-  new URL("../public/og-default.png", import.meta.url),
+  new URL(`../public${DEFAULT_OG_IMAGE}`, import.meta.url),
 );
-
-// Mirrors @arkaes/tokens (packages/tokens/src/styles/tokens.generated.css).
-// Duplicated rather than imported because this renders in a bare Chromium with
-// no build step; keep in sync if the palette moves.
-const COLOR = {
-  bg: "#fbf8f3",
-  ink: "#17130f",
-  muted: "#5f534a",
-  accent: "#8f554d",
-  accentSoft: "#f2ddd7",
-  accentStrong: "#653a35",
-  sage: "#aeb997",
-  // ark-chip's per-variant pairs: primary (blush) and emerging (sage).
-  blush50: "#fff8f6",
-  blush300: "#d7a79b",
-  sage50: "#f7f8f3",
-  secondary: "#5f6f48",
-};
+const sketchbook = (fileName: string) =>
+  new URL(`../public/sketchbook/${fileName}`, import.meta.url).href;
 
 const GOOGLE_FONTS_CSS =
   "https://fonts.googleapis.com/css2" +
-  "?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600" +
-  "&family=Plus+Jakarta+Sans:wght@400;500;600" +
-  "&family=Fira+Code:wght@400";
+  "?family=Caveat:wght@500" +
+  "&family=Cormorant+Garamond:ital,wght@0,600;1,600" +
+  "&family=Plus+Jakarta+Sans:wght@400;500";
 
 // Google Fonts serves a different @font-face set per User-Agent; a modern
 // browser UA is what gets us woff2 rather than ttf.
@@ -116,139 +103,139 @@ const inlineLatinFontFaces = async (css: string): Promise<string> => {
   return latin.join("\n");
 };
 
-const buildHtml = (fontFaces: string): string => `<!doctype html>
+const buildHtml = (fontFaces: string): string => {
+  const [givenName, ...familyName] = AUTHOR_NAME.split(" ");
+  return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <style>
       ${fontFaces}
 
-      * { box-sizing: border-box; margin: 0; padding: 0; }
+      * { box-sizing: border-box; margin: 0; }
 
       body {
-        background:
-          radial-gradient(circle at 88% 12%, ${COLOR.accentSoft}, transparent 46%),
-          radial-gradient(circle at 4% 96%, #e8eadf, transparent 40%),
-          ${COLOR.bg};
-        color: ${COLOR.ink};
-        display: flex;
-        flex-direction: column;
+        background: ${colors.bg} url("${sketchbook("paper-grain.png")}") repeat;
+        background-size: 384px;
+        color: ${colors.text};
+        display: grid;
         font-family: "Plus Jakarta Sans", sans-serif;
+        grid-template-rows: 64px 1fr 48px;
         height: ${HEIGHT}px;
-        justify-content: space-between;
-        padding: 76px 84px;
+        padding: 38px 68px 33px;
         width: ${WIDTH}px;
       }
 
-      /* Mirrors ark-hero's chip row (ark-chip: mono, uppercase, pill). */
-      .chips {
+      header, footer {
+        align-items: center;
         display: flex;
-        gap: 10px;
       }
 
-      .chips span {
-        border: 1px solid ${COLOR.blush300};
-        border-radius: 999px;
-        background: ${COLOR.blush50};
-        color: ${COLOR.accentStrong};
-        font-family: "Fira Code", monospace;
-        font-size: 20px;
-        letter-spacing: 0.06em;
-        padding: 7px 18px;
-        text-transform: uppercase;
+      header {
+        border-bottom: 1px solid ${colors["neutral-200"]};
+        font: 600 33px/1 "Cormorant Garamond", Georgia, serif;
+        gap: 11px;
+        letter-spacing: .035em;
       }
 
-      .chips span:last-child {
-        background: ${COLOR.sage50};
-        border-color: ${COLOR.sage};
-        color: ${COLOR.secondary};
+      header em { color: ${colors.accent}; }
+
+      main {
+        align-items: center;
+        display: grid;
+        gap: 22px;
+        grid-template-columns: 420px minmax(0, 1fr);
       }
 
       .name {
-        font-family: Fraunces, Georgia, serif;
-        font-size: 118px;
-        font-weight: 600;
-        letter-spacing: -0.025em;
-        line-height: 1;
-        margin-top: 26px;
+        font: 600 126px/.79 "Cormorant Garamond", Georgia, serif;
+        letter-spacing: -.047em;
       }
 
-      .tagline {
-        color: ${COLOR.muted};
-        font-size: 34px;
-        font-weight: 400;
-        line-height: 1.35;
-        margin-top: 30px;
-        max-width: 24ch;
-        text-wrap: balance;
+      .name em {
+        color: ${colors.accent};
+        display: table;
+        line-height: .92;
+        margin-left: .37em;
+        position: relative;
       }
 
-      /* Mirrors ark-hero's emphasis: the same face as its own line, filled,
-         rather than an italic accent run. */
-      .tagline em {
-        background: ${COLOR.accent};
-        color: ${COLOR.bg};
-        display: inline-block;
-        font-style: normal;
-        font-weight: inherit;
-        padding: 0.1em 0.5em 0.18em;
+      .name img {
+        bottom: -.1em;
+        height: .17em;
+        left: 0;
+        position: absolute;
+        width: 108%;
       }
 
-      .footer {
-        align-items: center;
-        display: flex;
-        gap: 22px;
-      }
-
-      .rule {
-        background: ${COLOR.accent};
-        flex: 1;
-        height: 2px;
-        opacity: 0.32;
-      }
-
-      .domain {
-        font-size: 23px;
+      .role {
+        font-size: 31px;
         font-weight: 500;
-        letter-spacing: 0.06em;
+        margin-top: 32px;
       }
 
-      /* Echoes the hero's block composition (apps/portfolio: ark-hero). */
-      .marks {
-        display: flex;
-        gap: 14px;
+      .specialty {
+        color: ${colors["text-muted"]};
+        font-size: 23px;
+        margin-top: 7px;
       }
 
-      .marks span {
-        border-radius: 3px;
+      figure {
+        justify-self: end;
+        max-width: 588px;
+        width: 100%;
+      }
+
+      .drawing {
         display: block;
-        height: 14px;
-        width: 14px;
+        filter: saturate(.615) hue-rotate(-8deg);
+        height: auto;
+        mix-blend-mode: multiply;
+        width: 100%;
       }
 
-      .marks span:nth-child(1) { background: ${COLOR.accent}; }
-      .marks span:nth-child(2) { background: ${COLOR.sage}; }
-      .marks span:nth-child(3) { background: ${COLOR.accentSoft}; }
+      figcaption {
+        align-items: center;
+        color: ${colors.accent};
+        display: flex;
+        font: 500 30px/1 "Caveat", cursive;
+        gap: 20px;
+        margin-left: 22px;
+      }
+
+      footer {
+        border-top: 1px solid ${colors["neutral-200"]};
+        color: ${colors["text-muted"]};
+        font-size: 22px;
+        font-weight: 500;
+        padding-top: 8px;
+      }
     </style>
   </head>
   <body>
-    <div>
-      <p class="chips">
-        <span>Frontend Engineer</span>
-        <span>UI Systems Architect</span>
-        <span>Applied AI Interfaces</span>
-      </p>
-      <h1 class="name">Ahmad Naufal</h1>
-      <p class="tagline">Frontend engineering <em>with clarity.</em></p>
-    </div>
-    <div class="footer">
-      <span class="domain">arkaes.dev</span>
-      <span class="rule"></span>
-      <span class="marks"><span></span><span></span><span></span></span>
-    </div>
+    <header>
+      <img src="${sketchbook("arch-mark.svg")}" width="29" height="33" alt="" />
+      <span>ARK<em>Æ</em>S</span>
+    </header>
+    <main>
+      <div>
+        <h1 class="name">${givenName} <em>${familyName.join(" ")}<img src="${sketchbook("name-strokes.svg")}" alt="" /></em></h1>
+        <p class="role">${AUTHOR_JOB_TITLE}</p>
+        <p class="specialty">UI architecture and design systems</p>
+      </div>
+      <figure>
+        <img class="drawing" src="${sketchbook("jakarta-arch.webp")}" width="1536" height="1024" alt="A terracotta arch and stairs frame the Jakarta skyline beside a tree." />
+        <figcaption>
+          A view of Jakarta
+          <img src="${sketchbook("swatches.svg")}" width="110" height="28" alt="" />
+        </figcaption>
+      </figure>
+    </main>
+    <footer>arkaes.dev</footer>
   </body>
 </html>
 `;
+};
 
 /** Minimal DevTools-protocol client over the browser's WebSocket endpoint. */
 class CdpSession {
@@ -367,14 +354,15 @@ const screenshot = async (htmlPath: string): Promise<Buffer> => {
         deviceScaleFactor: 1,
         mobile: false,
       });
-      await cdp.send("Page.navigate", { url: `file://${htmlPath}` });
+      await cdp.send("Page.navigate", { url: pathToFileURL(htmlPath).href });
       await cdp.waitForEvent("Page.loadEventFired");
-      // The inlined webfonts are data URIs, but decoding still happens off the
-      // critical path — screenshotting early can capture fallback glyphs.
-      await cdp.send("Runtime.evaluate", {
-        expression: "document.fonts.ready",
+      const ready = await cdp.send("Runtime.evaluate", {
+        expression: "Promise.all([document.fonts.ready, ...Array.from(document.images, image => image.decode())])",
         awaitPromise: true,
       });
+      if (ready.exceptionDetails) {
+        throw new Error("Could not decode the artwork for the social share card.");
+      }
       const { data } = (await cdp.send("Page.captureScreenshot", {
         format: "png",
         captureBeyondViewport: true,
