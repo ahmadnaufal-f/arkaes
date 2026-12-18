@@ -31,13 +31,29 @@ const { slot = "visual" } = Astro.props;
 
 <script>
   import { bindSketchReveal } from "../animations/sketch-reveal";
+  import type { SketchRevealController } from "../animations/sketch-reveal";
+  import { mountHomeIntro } from "../animations/home-intro";
 
   class HomeHeroVisual extends HTMLElement {
     private dispose?: () => void;
 
     connectedCallback() {
       if (this.dispose) return;
-      this.dispose = bindSketchReveal(this);
+      const controller: SketchRevealController = bindSketchReveal(this);
+      let disposeIntro: () => void;
+      try {
+        disposeIntro = mountHomeIntro(this, controller);
+      } catch (error) {
+        controller.dispose();
+        throw error;
+      }
+      this.dispose = () => {
+        try {
+          disposeIntro();
+        } finally {
+          controller.dispose();
+        }
+      };
     }
 
     disconnectedCallback() {

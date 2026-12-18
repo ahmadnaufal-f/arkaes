@@ -1,0 +1,178 @@
+---
+import { HOME_INTRO_TIMING } from "../animations/home-intro-policy";
+---
+
+<!-- Parser-time bootstrap: arm recovery before adding pending styling. -->
+<script
+  is:inline
+  data-home-intro-bootstrap
+  data-grid-delay-ms={HOME_INTRO_TIMING.gridDelayMs}
+  data-deadline-ms={HOME_INTRO_TIMING.deadlineMs}
+  data-max-grid-fade-ms={HOME_INTRO_TIMING.maxGridFadeMs}
+>
+  (() => {
+    const script = document.currentScript;
+    if (!script || document.readyState !== "loading") return;
+
+    const registry = window.__ARKAES_HOME_INTRO__ || (window.__ARKAES_HOME_INTRO__ = {});
+    if (registry.bootstrapInstalled) return;
+    registry.bootstrapInstalled = true;
+
+    const gridDelay = Number(script.dataset.gridDelayMs);
+    const deadline = Number(script.dataset.deadlineMs);
+    const maxGridFade = Number(script.dataset.maxGridFadeMs);
+    const startedAt = performance.now();
+    const key = "arkaes:home-intro:v1";
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const forced = matchMedia("(forced-colors: active)");
+    const print = matchMedia("print");
+    const nav = performance.getEntriesByType("navigation")[0];
+
+    const consumed = () => {
+      if (registry.memoryConsumed) return true;
+      try { return window.sessionStorage.getItem(key) === "1"; }
+      catch { return false; }
+    };
+    const consume = () => {
+      registry.memoryConsumed = true;
+      try { window.sessionStorage.setItem(key, "1"); } catch { /* memory fallback */ }
+    };
+    const eligible = (url) => url.pathname.replace(/\/$/, "") === "" && !url.hash &&
+      nav?.type !== "back_forward" && document.visibilityState === "visible" &&
+      !motion.matches && !forced.matches && !print.matches && !consumed();
+    const visible = (frame) => {
+      const rect = frame.getBoundingClientRect();
+      return rect.top < window.innerHeight && rect.bottom > 0;
+    };
+    const clearGrid = (root) => {
+      const grid = root.querySelector("[data-home-intro-grid]");
+      grid?.removeAttribute("data-visible");
+      grid?.removeAttribute("data-fading");
+      grid?.style.removeProperty("--home-intro-grid-fade");
+    };
+
+    if (!eligible(new URL(location.href))) return;
+    registry.bootstrapExpired = false;
+    registry.bootstrapClosed = false;
+
+    // This absolute watchdog starts in the parser pass, before a root exists.
+    const deadlineTimer = window.setTimeout(() => {
+      if (registry.bootstrapClosed) return;
+      registry.bootstrapExpired = true;
+      if (registry.attempt?.mode === "direct") {
+        registry.attempt.release("timeout", true, false);
+        return;
+      }
+      const root = document.querySelector("[data-home-intro-root]");
+      const frame = root?.querySelector("[data-frame]");
+      if (frame && visible(frame)) consume();
+      if (frame) {
+        registry.bootstrapClosed = true;
+        observer.disconnect();
+      }
+    }, deadline);
+
+    function arm(root) {
+      if (root.hasAttribute("data-home-intro-exposed")) {
+        window.clearTimeout(deadlineTimer);
+        registry.bootstrapClosed = true;
+        return false;
+      }
+      const frame = root.querySelector("[data-frame]");
+      if (!frame) return undefined;
+      if (!visible(frame)) {
+        window.clearTimeout(deadlineTimer);
+        registry.bootstrapClosed = true;
+        return false;
+      }
+      if (registry.bootstrapExpired) {
+        consume();
+        registry.bootstrapClosed = true;
+        return false;
+      }
+
+      const attempt = {
+        root,
+        mode: "direct",
+        startedAt,
+        state: "pending",
+        gridTimer: 0,
+        deadlineTimer,
+        listeners: new AbortController(),
+        release(outcome, shouldConsume, fadeGrid = false) {
+          if (attempt.state !== "pending") return;
+          attempt.state = outcome;
+          registry.bootstrapClosed = true;
+          clearTimeout(attempt.gridTimer);
+          clearTimeout(attempt.deadlineTimer);
+          attempt.listeners.abort();
+          root.removeAttribute("data-home-intro-pending");
+          if (shouldConsume) consume();
+
+          const grid = root.querySelector("[data-home-intro-grid]");
+          const fade = Math.max(0, Math.min(maxGridFade, deadline - (performance.now() - startedAt)));
+          if (fadeGrid && grid?.hasAttribute("data-visible") && fade > 0) {
+            grid.style.setProperty("--home-intro-grid-fade", `${fade}ms`);
+            grid.setAttribute("data-fading", "");
+            window.setTimeout(() => clearGrid(root), fade);
+          } else clearGrid(root);
+
+          if (registry.attempt === attempt) registry.attempt = undefined;
+        },
+      };
+      registry.attempt = attempt;
+
+      const skip = () => attempt.release("skipped", true);
+      const bypass = () => attempt.release("bypassed", false);
+      const opts = { signal: attempt.listeners.signal, capture: true };
+      document.addEventListener("pointerdown", skip, opts);
+      document.addEventListener("touchstart", skip, opts);
+      document.addEventListener("wheel", skip, opts);
+      document.addEventListener("focusin", skip, opts);
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (!document.querySelector("ark-navigation-root[menu-open], ark-chatbot[open], ark-dialog-root[open], dialog[open]")) skip();
+        } else if (event.key === "Tab" || event.key.length === 1) skip();
+      }, opts);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible") bypass();
+      }, { signal: attempt.listeners.signal });
+      window.addEventListener("pagehide", bypass, { signal: attempt.listeners.signal });
+      document.addEventListener("astro:before-swap", bypass, { signal: attempt.listeners.signal });
+      window.addEventListener("scroll", () => {
+        if (!visible(frame)) skip();
+      }, { signal: attempt.listeners.signal, passive: true });
+      for (const query of [motion, forced, print]) {
+        query.addEventListener("change", () => { if (query.matches) bypass(); }, { signal: attempt.listeners.signal });
+      }
+
+      root.setAttribute("data-home-intro-pending", "");
+      attempt.gridTimer = window.setTimeout(() => {
+        if (attempt.state !== "pending" || !root.isConnected) return;
+        if (performance.now() - startedAt < deadline) {
+          root.querySelector("[data-home-intro-grid]")?.setAttribute("data-visible", "");
+        }
+      }, Math.max(0, gridDelay - (performance.now() - startedAt)));
+      return true;
+    }
+
+    function findRoot() {
+      if (registry.attempt || registry.bootstrapClosed) {
+        observer.disconnect();
+        return;
+      }
+      if (!eligible(new URL(location.href))) {
+        window.clearTimeout(deadlineTimer);
+        registry.bootstrapClosed = true;
+        observer.disconnect();
+        return;
+      }
+      const root = document.querySelector("[data-home-intro-root]");
+      if (root && arm(root) !== undefined) observer.disconnect();
+    }
+
+    const observer = new MutationObserver(findRoot);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    findRoot();
+  })();
+</script>

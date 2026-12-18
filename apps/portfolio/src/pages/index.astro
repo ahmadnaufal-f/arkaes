@@ -2,6 +2,8 @@
 import SketchActionLink from "../components/SketchActionLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HomeHeroVisual from "../components/HomeHeroVisual.astro";
+import HomeIntro from "../components/HomeIntro.astro";
+import HomeIntroGrid from "../components/HomeIntroGrid.astro";
 import SelectedWork from "../components/sketchbook/SelectedWork.astro";
 import CoreExpertise from "../components/sketchbook/CoreExpertise.astro";
 import TechStack from "../components/sketchbook/TechStack.astro";
@@ -38,15 +40,18 @@ const jsonLd = [
   title={`${AUTHOR_NAME} — Frontend Engineer & UI Systems Architect`}
   description="Performance-focused frontend engineering portfolio for UI systems, design systems, and cross-platform products."
   jsonLd={jsonLd}
+  homeIntro
 >
   <link slot="head" rel="preload" as="image" href="/sketchbook/interface-study.webp" />
+  <HomeIntro slot="head" />
   <a slot="before-header" class="sketch-skip" href="#case-studies">Skip to case studies</a>
 
   <div class="sketch-sheet home-sketchbook" data-sketchbook>
     <div class="sketch-grid sketch-ornament" aria-hidden="true" hidden>
       {Array.from({ length: 12 }, () => <span></span>)}
     </div>
-    <div class="sketch-hero">
+    <div class="sketch-hero" data-home-intro-root>
+      <HomeIntroGrid />
       <div class="sketch-hero-labels sketch-ornament" aria-hidden="true">
         <span>Introduction</span><span>Hero drawing</span>
       </div>

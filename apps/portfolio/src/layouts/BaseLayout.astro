@@ -36,6 +36,7 @@ interface Props {
   noindex?: boolean;
   /** Page-specific schema.org nodes, merged into the site-wide @graph. */
   jsonLd?: readonly SchemaNode[];
+  homeIntro?: boolean;
 }
 
 const {
@@ -50,6 +51,7 @@ const {
   articleTags = [],
   noindex = false,
   jsonLd = [],
+  homeIntro = false,
 } = Astro.props;
 
 // Astro.site is set in astro.config.mjs; fall back to the request URL so
@@ -219,17 +221,21 @@ const schemaGraph = serializeJsonLd([
     }
     <Analytics />
     <div id="nav-progress" transition:persist aria-hidden="true"></div>
-    <div id="page-loader" aria-hidden="true" hidden>
-      <span class="page-loader-spinner"></span>
-    </div>
-    <script is:inline>
-      const initialLoader = document.getElementById("page-loader");
-      if (initialLoader && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const showLoader = setTimeout(() => { initialLoader.hidden = false; }, 300);
-        document.addEventListener("astro:page-load", () => clearTimeout(showLoader), { once: true });
-        setTimeout(() => initialLoader.remove(), 2500);
-      }
-    </script>
+    {!homeIntro && (
+      <>
+        <div id="page-loader" aria-hidden="true" hidden>
+          <span class="page-loader-spinner"></span>
+        </div>
+        <script is:inline>
+          const initialLoader = document.getElementById("page-loader");
+          if (initialLoader && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const showLoader = setTimeout(() => { initialLoader.hidden = false; }, 300);
+            document.addEventListener("astro:page-load", () => clearTimeout(showLoader), { once: true });
+            setTimeout(() => initialLoader.remove(), 2500);
+          }
+        </script>
+      </>
+    )}
     <slot name="before-header" />
     <SiteHeader />
     <main id="top" transition:animate={fadeThroughBlank}>
@@ -261,6 +267,7 @@ const schemaGraph = serializeJsonLd([
       import type { ArkButton, ArkMediaCard } from "@arkaes/ui";
       import type { ArkNavLink, ArkNavigationCta } from "@arkaes/ui";
       import { navigate } from "astro:transitions/client";
+      import { prepareClientHomeIntro } from "../animations/home-intro";
 
       // ── Persistent setup (runs once for the document lifetime) ──────────
       const reduceMotion = window.matchMedia(
@@ -274,7 +281,8 @@ const schemaGraph = serializeJsonLd([
 
       // Before the DOM swap, close any open dialogs so their portal containers
       // don't linger on the body after navigation.
-      document.addEventListener("astro:before-swap", () => {
+      document.addEventListener("astro:before-swap", (event) => {
+        prepareClientHomeIntro(event);
         document
           .querySelectorAll<
             HTMLElement & { open: boolean }
@@ -403,10 +411,12 @@ const schemaGraph = serializeJsonLd([
         if (url.origin !== location.origin) return;
 
         const host = path.find((el): el is Element => el instanceof Element && NAV_TAGS.has(el.tagName));
-        if (!host) return;
+        const brand = path.some((el) => el instanceof Element && el.tagName === "ARK-NAVIGATION-BRAND");
+        if (!host && !brand) return;
 
         // ClientRouter checks the first node's DOM ancestors. For a slotted
-        // label, the anchor is only present on the composed path.
+        // label or the brand mark's nested shadow DOM, the anchor is only
+        // present on the composed path.
         const origin = path[0];
         if (!e.defaultPrevented && origin instanceof Element && !origin.closest("a, area")) {
           e.preventDefault();
@@ -417,7 +427,7 @@ const schemaGraph = serializeJsonLd([
         }
 
         // Hash-only changes scroll immediately, without a loading indicator.
-        if (url.pathname === location.pathname) return;
+        if (!host || url.pathname === location.pathname) return;
 
         if (LOADING_PROP_TAGS.has(host.tagName)) {
           (host as ArkButton | ArkMediaCard).loading = true;

@@ -18,6 +18,8 @@
 
 .home-sketchbook [hidden] { display: none; }
 
+.sketch-header:not(:defined) { position: fixed; }
+
 .sketch-hero {
   --hero-pad-start: clamp(2.8rem, 4.4vw, 4.5rem);
   --hero-pad-end: clamp(1.9rem, 3.5vw, 3.5rem);
@@ -35,7 +37,7 @@
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--sketch-gap);
-  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
   padding: var(--sketch-hero-padding);
   visibility: visible;
 }
@@ -44,8 +46,9 @@
   grid-column: 1 / 6;
 }
 
-.sketch-hero-layout:not(:defined) > [slot="title"] { align-self: end; }
-.sketch-hero-layout:not(:defined) > [slot="actions"] { align-self: start; }
+.sketch-hero-layout:not(:defined) > [slot="title"] { grid-row: 2; }
+.sketch-hero-layout:not(:defined) > [slot="subtitle"] { grid-row: 3; }
+.sketch-hero-layout:not(:defined) > [slot="actions"] { grid-row: 4; }
 
 .sketch-hero-layout:not(:defined) > [slot="visual"] {
   grid-area: 1 / 6 / -1 / -1;
@@ -233,6 +236,10 @@
 
 @media (max-width: 600px) {
   .sketch-hero { --hero-pad-start: 2.35rem; }
+  .sketch-hero-layout:not(:defined) > [slot="visual"] {
+    margin-top: var(--ark-space-4);
+    max-width: 410px;
+  }
   .sketch-hero-layout:not(:defined) > [slot="visual"] {
     margin-top: 1rem;
     max-width: 410px;

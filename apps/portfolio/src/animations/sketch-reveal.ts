@@ -3,7 +3,6 @@ import type { ArkButton } from "@arkaes/ui";
 const WIDTH = 1536;
 const HEIGHT = 1024;
 const DURATION = 3550;
-const AUTOPLAY_PAINT_WINDOW = 200;
 
 type Guide = {
   start: number;
@@ -175,17 +174,22 @@ function makeGuidePaths() {
   });
 }
 
-let offeredAutoplay = false;
+export interface SketchRevealController {
+  readonly ready: Promise<boolean>;
+  play(): boolean;
+  finish(): void;
+  dispose(): void;
+}
 
-export function bindSketchReveal(root: HTMLElement): (() => void) | undefined {
+export function bindSketchReveal(root: HTMLElement): SketchRevealController {
   const stage = root.querySelector<HTMLElement>("[data-frame]");
   const image = stage?.querySelector("img");
   const output = stage?.querySelector("canvas");
   const button = root.querySelector<ArkButton>("[data-replay]");
   const label = button?.querySelector("span");
-  if (!stage || !image || !output || !button || !label || !window.Path2D) return;
-
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const forcedColors = matchMedia("(forced-colors: active)");
+  const print = matchMedia("print");
   const lifecycle = new AbortController();
   const events = { signal: lifecycle.signal };
   let frame = 0;
@@ -193,147 +197,262 @@ export function bindSketchReveal(root: HTMLElement): (() => void) | undefined {
   let mask: HTMLCanvasElement | undefined;
   let painted: HTMLCanvasElement | undefined;
   let decoded = false;
+  let canvasLost = false;
+  let disposed = false;
+  let readySettled = false;
+  let resolveReady!: (ready: boolean) => void;
+
+  const ready = new Promise<boolean>((resolve) => {
+    resolveReady = resolve;
+  });
+
+  function settleReady(value: boolean) {
+    if (readySettled) return;
+    readySettled = true;
+    resolveReady(value);
+  }
+
+  function usableContext(): boolean {
+    if (!output) return false;
+    try {
+      output.width = output.height = 1;
+      const context = output.getContext("2d");
+      const usable = Boolean(context && !context.isContextLost?.());
+      output.width = output.height = 0;
+      return usable;
+    } catch {
+      if (output) output.width = output.height = 0;
+      return false;
+    }
+  }
+
+  function canPlay(): boolean {
+    return Boolean(
+      !disposed &&
+      root.isConnected &&
+      stage && image && output && button && label &&
+      decoded &&
+      window.Path2D &&
+      !canvasLost &&
+      !motion.matches &&
+      !forcedColors.matches &&
+      !print.matches &&
+      !document.hidden &&
+      stage.getBoundingClientRect().width >= 1,
+    );
+  }
+
+  function updateButton() {
+    if (!button) return;
+    const disabled = !canPlay();
+    if (disabled && document.activeElement === button) button.blur();
+    button.disabled = disabled;
+  }
 
   function stop() {
     generation++;
     cancelAnimationFrame(frame);
-    stage!.removeAttribute("data-running");
-    label!.textContent = "Replay sketch";
+    stage?.removeAttribute("data-running");
+    if (label) label.textContent = "Replay sketch";
     if (mask) mask.width = mask.height = 0;
     if (painted) painted.width = painted.height = 0;
     mask = painted = undefined;
-    output!.width = output!.height = 0;
+    if (output) output.width = output.height = 0;
   }
 
   function setupPlayback(width: number, height: number) {
-    mask = document.createElement("canvas");
-    painted = document.createElement("canvas");
-    const layers = [output!, mask, painted].map((layer) => {
+    const nextMask = document.createElement("canvas");
+    const nextPainted = document.createElement("canvas");
+    mask = nextMask;
+    painted = nextPainted;
+    const layers = [output!, nextMask, nextPainted].map((layer) => {
       layer.width = width;
       layer.height = height;
       const context = layer.getContext("2d");
-      context?.setTransform(width / WIDTH, 0, 0, height / HEIGHT, 0, 0);
+      if (!context || context.isContextLost?.()) throw new Error("Canvas context unavailable");
+      context.setTransform(width / WIDTH, 0, 0, height / HEIGHT, 0, 0);
       return context;
     });
-    return layers;
+    return layers as [CanvasRenderingContext2D, CanvasRenderingContext2D, CanvasRenderingContext2D];
   }
 
-  function play() {
+  function play(): boolean {
+    if (stage?.hasAttribute("data-running")) return true;
+    if (!canPlay()) return false;
+
     stop();
-    const { width } = stage!.getBoundingClientRect();
-    if (!decoded || motion.matches || document.hidden || width < 1) return;
+    try {
+      const { width } = stage!.getBoundingClientRect();
+      const backingWidth = Math.min(WIDTH, Math.round(width * devicePixelRatio));
+      const backingHeight = Math.round(backingWidth * HEIGHT / WIDTH);
+      const [context, ink, brush] = setupPlayback(backingWidth, backingHeight);
+      const guidePaths = makeGuidePaths();
+      const strokes = buildStrokes();
+      const run = generation;
+      let started: number | undefined;
+      let cursor = 0;
+      brush.lineCap = "round";
+      context.strokeStyle = getComputedStyle(root).getPropertyValue("--ark-color-blush-600").trim();
 
-    const backingWidth = Math.min(WIDTH, Math.round(width * devicePixelRatio));
-    const backingHeight = Math.round(backingWidth * HEIGHT / WIDTH);
-    const [context, ink, brush] = setupPlayback(backingWidth, backingHeight);
-    if (!context || !ink || !brush) {
-      stop();
-      button!.disabled = true;
-      return;
-    }
+      function paint(now: number) {
+        if (run !== generation) return;
+        started ??= now;
+        const progress = (now - started) / DURATION;
+        if (
+          progress >= 1 || motion.matches || forcedColors.matches || print.matches ||
+          document.hidden || !root.isConnected
+        ) {
+          stop();
+          updateButton();
+          return;
+        }
 
-    const guidePaths = makeGuidePaths();
-    const strokes = buildStrokes();
-    const run = generation;
-    let started: number | undefined;
-    let cursor = 0;
-    brush.lineCap = "round";
-    context.strokeStyle = getComputedStyle(root).getPropertyValue("--ark-color-blush-600").trim();
-    stage!.setAttribute("data-running", "");
-    label!.textContent = "Finish sketch";
+        try {
+          context.clearRect(0, 0, WIDTH, HEIGHT);
+          context.save();
+          context.lineCap = "round";
+          const fade = 1 - clamp((progress - .56) / .42);
+          guidePaths.forEach(({ start, end, kind, path, length }) => {
+            if (progress <= start) return;
+            const drawn = clamp((progress - start) / (end - start));
+            const construction = kind === "construction";
+            context.globalAlpha = (construction ? .32 : .71) * fade;
+            context.lineWidth = construction ? 1.5 : kind === "handwriting" ? 2.2 : 2.6;
+            context.setLineDash(drawn === 1 ? [] : [length * drawn, length + 5]);
+            context.stroke(path);
+          });
+          context.restore();
 
-    function paint(now: number) {
-      if (run !== generation) return;
-      started ??= now;
-      const progress = (now - started) / DURATION;
-      if (progress >= 1 || motion.matches || document.hidden || !root.isConnected) {
-        stop();
-        return;
+          while (cursor < strokes.length && strokes[cursor].time <= progress) {
+            const stroke = strokes[cursor++];
+            brush.globalAlpha = stroke.opacity;
+            brush.lineWidth = stroke.width;
+            brush.beginPath();
+            brush.moveTo(stroke.x, stroke.y);
+            brush.lineTo(stroke.endX, stroke.endY);
+            brush.stroke();
+          }
+
+          ink.clearRect(0, 0, WIDTH, HEIGHT);
+          ink.drawImage(painted!, 0, 0, WIDTH, HEIGHT);
+          if (progress > .87) {
+            ink.globalAlpha = clamp((progress - .87) / .12);
+            ink.fillRect(0, 0, WIDTH, HEIGHT);
+            ink.globalAlpha = 1;
+          }
+          ink.globalCompositeOperation = "source-in";
+          ink.drawImage(image!, 0, 0, WIDTH, HEIGHT);
+          ink.globalCompositeOperation = "source-over";
+          context.drawImage(mask!, 0, 0, WIDTH, HEIGHT);
+          frame = requestAnimationFrame(paint);
+        } catch {
+          canvasLost = true;
+          stop();
+          updateButton();
+        }
       }
 
-      context!.clearRect(0, 0, WIDTH, HEIGHT);
-      context!.save();
-      context!.lineCap = "round";
-      const fade = 1 - clamp((progress - .56) / .42);
-      guidePaths.forEach(({ start, end, kind, path, length }) => {
-        if (progress <= start) return;
-        const drawn = clamp((progress - start) / (end - start));
-        const construction = kind === "construction";
-        context!.globalAlpha = (construction ? .32 : .71) * fade;
-        context!.lineWidth = construction ? 1.5 : kind === "handwriting" ? 2.2 : 2.6;
-        context!.setLineDash(drawn === 1 ? [] : [length * drawn, length + 5]);
-        context!.stroke(path);
-      });
-      context!.restore();
-
-      while (cursor < strokes.length && strokes[cursor].time <= progress) {
-        const stroke = strokes[cursor++];
-        brush!.globalAlpha = stroke.opacity;
-        brush!.lineWidth = stroke.width;
-        brush!.beginPath();
-        brush!.moveTo(stroke.x, stroke.y);
-        brush!.lineTo(stroke.endX, stroke.endY);
-        brush!.stroke();
-      }
-
-      ink!.clearRect(0, 0, WIDTH, HEIGHT);
-      ink!.drawImage(painted!, 0, 0, WIDTH, HEIGHT);
-      if (progress > .87) {
-        ink!.globalAlpha = clamp((progress - .87) / .12);
-        ink!.fillRect(0, 0, WIDTH, HEIGHT);
-        ink!.globalAlpha = 1;
-      }
-      ink!.globalCompositeOperation = "source-in";
-      ink!.drawImage(image!, 0, 0, WIDTH, HEIGHT);
-      ink!.globalCompositeOperation = "source-over";
-      context!.drawImage(mask!, 0, 0, WIDTH, HEIGHT);
+      // Running is set before the coordinator clears its pending image suppression.
+      stage!.setAttribute("data-running", "");
+      label!.textContent = "Finish sketch";
       frame = requestAnimationFrame(paint);
+      return true;
+    } catch {
+      stop();
+      canvasLost = true;
+      updateButton();
+      return false;
     }
-
-    frame = requestAnimationFrame(paint);
   }
 
-  button.addEventListener("click", () => {
-    if (stage.hasAttribute("data-running")) stop();
+  function finish() {
+    stop();
+    updateButton();
+  }
+
+  function activateManually(action: "replay" | "finish") {
+    button!.dispatchEvent(new CustomEvent("sketch:manual", {
+      bubbles: true,
+      detail: { action },
+    }));
+  }
+
+  button?.addEventListener("click", () => {
+    if (!canPlay()) return;
+    const running = Boolean(stage?.hasAttribute("data-running"));
+    activateManually(running ? "finish" : "replay");
+    if (running) finish();
     else play();
   }, events);
-  motion.addEventListener("change", () => {
-    stop();
-    button.disabled = !decoded || motion.matches;
-  }, events);
+
+  const updateMotion = () => {
+    if (motion.matches || forcedColors.matches || print.matches) finish();
+    else updateButton();
+  };
+  motion.addEventListener("change", updateMotion, events);
+  forcedColors.addEventListener("change", updateMotion, events);
+  print.addEventListener("change", updateMotion, events);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stop();
+    if (document.hidden) finish();
+    else updateButton();
   }, events);
-  window.addEventListener("resize", stop, { ...events, passive: true });
-  document.addEventListener("astro:before-swap", stop, events);
-  output.addEventListener("contextlost", () => {
-    stop();
+  window.addEventListener("pagehide", finish, events);
+  window.addEventListener("pageshow", updateButton, events);
+  window.addEventListener("resize", finish, { ...events, passive: true });
+  document.addEventListener("astro:before-swap", finish, events);
+  output?.addEventListener("contextlost", () => {
+    canvasLost = true;
+    finish();
+  }, events);
+  output?.addEventListener("contextrestored", () => {
+    canvasLost = !usableContext();
+    updateButton();
+  }, events);
+
+  if (!stage || !image || !output || !button || !label || !window.Path2D || typeof image.decode !== "function") {
+    settleReady(false);
+    updateButton();
+  } else {
     button.disabled = true;
-  }, events);
+    try {
+      void image.decode().then(() => {
+        if (disposed || !root.isConnected) {
+          settleReady(false);
+          return;
+        }
+        if (!usableContext()) {
+          settleReady(false);
+          updateButton();
+          return;
+        }
+        decoded = true;
+        settleReady(true);
+        updateButton();
+      }).catch(() => {
+        if (disposed || !root.isConnected) {
+          settleReady(false);
+          return;
+        }
+        settleReady(false);
+        updateButton();
+      });
+    } catch {
+      settleReady(false);
+      updateButton();
+    }
+  }
 
-  const allowAutoplay = !offeredAutoplay;
-  offeredAutoplay = true;
-  const initialGeneration = generation;
-  void image.decode().then(() => {
-    if (events.signal.aborted || !root.isConnected || !output.getContext("2d")) return;
-    decoded = true;
-    button.disabled = motion.matches;
-    const lastPaint = performance.getEntriesByName("first-contentful-paint")[0]?.startTime;
-    const top = stage.getBoundingClientRect().top;
-    if (
-      allowAutoplay &&
-      initialGeneration === generation &&
-      (lastPaint === undefined || performance.now() - lastPaint < AUTOPLAY_PAINT_WINDOW) &&
-      top >= 0 &&
-      top < window.innerHeight &&
-      !location.hash
-    ) play();
-  }).catch(() => {
-    // Image and alternative text remain available without the optional canvas.
-  });
-
-  return () => {
-    lifecycle.abort();
-    stop();
+  return {
+    ready,
+    play,
+    finish,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      settleReady(false);
+      lifecycle.abort();
+      stop();
+      if (button) button.disabled = true;
+    },
   };
 }
