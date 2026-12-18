@@ -5,19 +5,20 @@ const { slot = "visual" } = Astro.props;
 
 <home-hero-visual slot={slot}>
   <figure class="hero-art">
-    <div class="hero-art-frame" data-frame>
-      <img
-        src="/sketchbook/jakarta-arch.webp"
-        width="1536"
-        height="1024"
-        alt="A terracotta arch and curving stairs frame the Jakarta skyline beside a tree."
-        fetchpriority="high"
-      />
-      <canvas aria-hidden="true" width="0" height="0"></canvas>
+    <div class="paper">
+      <span class="tape" aria-hidden="true"></span>
+      <div class="hero-art-frame" data-frame>
+        <img
+          src="/sketchbook/interface-study.webp"
+          width="1536"
+          height="1024"
+          alt="Pencil study of a 24° thermostat dial with touch controls on a phone and remote navigation on a TV."
+          fetchpriority="high"
+        />
+        <canvas aria-hidden="true" width="0" height="0"></canvas>
+      </div>
     </div>
     <figcaption>
-      <span class="caption">A view of Jakarta</span>
-      <img class="swatches sketch-ornament" src="/sketchbook/swatches.svg" alt="" />
       <ark-button variant="command" disabled data-replay>
         <svg slot="prefix" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 11a9 9 0 1 1 2.7 7M3 5v6h6"></path>
@@ -52,6 +53,26 @@ const { slot = "visual" } = Astro.props;
 
 <style>
   home-hero-visual, .hero-art { display: block; margin: 0; min-width: 0; }
+  .paper {
+    background: #fcf9f1;
+    border: 1px solid rgb(123 88 36 / .16);
+    box-shadow: 1px 2px 3px rgb(87 50 28 / .12), 3px 10px 20px -8px rgb(80 51 21 / .25);
+    isolation: isolate;
+    padding: clamp(.8rem, 2.25vw, 1.85rem);
+    position: relative;
+    transform: rotate(-1.2deg);
+  }
+  .tape {
+    background: repeating-linear-gradient(95deg, rgb(178 161 122 / .08) 0 2px, transparent 2px 5px), rgb(212 188 144 / .52);
+    clip-path: polygon(1% 0, 100% 0, 99% 16%, 100% 30%, 99% 55%, 100% 78%, 99% 100%, 0 100%, 1% 73%, 0 62%, 1% 45%, 0 20%);
+    height: clamp(1.05rem, 2.25vw, 1.85rem);
+    left: 50%;
+    position: absolute;
+    top: clamp(-.9rem, -1.05vw, -.55rem);
+    transform: translateX(-50%) rotate(4deg);
+    width: clamp(5rem, 18%, 8rem);
+    z-index: 3;
+  }
   .hero-art-frame {
     aspect-ratio: 3 / 2;
     mix-blend-mode: multiply;
@@ -60,7 +81,7 @@ const { slot = "visual" } = Astro.props;
   }
   .hero-art-frame img, canvas {
     display: block;
-    filter: saturate(.615) hue-rotate(-8deg);
+    filter: saturate(.78) hue-rotate(-8deg);
     height: 100%;
     inset: 0;
     object-fit: contain;
@@ -73,42 +94,16 @@ const { slot = "visual" } = Astro.props;
   figcaption {
     align-items: center;
     display: flex;
-    gap: 1.25rem;
-    margin-top: .34rem;
+    justify-content: flex-end;
+    margin-top: .2rem;
     min-height: 44px;
-    padding-left: 3.6%;
   }
-  .caption {
-    color: var(--ark-color-accent);
-    font: 500 clamp(1.35rem, 1.75vw, 1.68rem)/1.2 var(--ark-font-hand);
-    rotate: -2deg;
-  }
-  .swatches {
-    flex: 0 1 auto;
-    opacity: .84;
-    rotate: -5deg;
-    width: clamp(78px, 9vw, 132px);
-  }
-  ark-button { --ark-button-font-size: .82rem; flex: none; margin-left: auto; }
+  ark-button { --ark-button-font-size: .76rem; flex: none; }
   ark-button[disabled] { visibility: hidden; }
-  @media (max-width: 840px) {
-    figcaption { gap: .65rem; margin-top: 0; padding: 0; }
-    .caption { font-size: 1.38rem; }
-    ark-button { --ark-button-font-size: .79rem; }
-  }
   @media (max-width: 600px) {
-    figcaption { gap: .4rem; margin-top: .3rem; }
-    .caption { font-size: 1.25rem; }
-    .swatches { width: 18vw; }
-    ark-button { --ark-button-font-size: .765rem; }
-  }
-  @media (min-width: 375px) and (max-width: 404px) {
-    .swatches { width: 15vw; }
-  }
-  @media (max-width: 374px) {
-    .swatches { display: none; }
-    .caption { font-size: 1.12rem; }
-    ark-button { --ark-button-font-size: .73rem; }
+    .paper { padding: .7rem; }
+    figcaption { margin-top: .1rem; }
+    ark-button { --ark-button-font-size: .74rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     ark-button { visibility: hidden; }
@@ -116,7 +111,11 @@ const { slot = "visual" } = Astro.props;
     [data-running] img { opacity: 1; }
   }
   @media (forced-colors: active), print {
+    .paper { box-shadow: none; transform: none; }
+    .tape, figcaption { display: none; }
     .hero-art-frame { mix-blend-mode: normal; }
     .hero-art-frame img { filter: none; }
+    [data-running] canvas { display: none; }
+    [data-running] img { opacity: 1; }
   }
 </style>

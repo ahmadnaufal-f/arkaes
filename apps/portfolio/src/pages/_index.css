@@ -51,23 +51,6 @@
   grid-area: 1 / 6 / -1 / -1;
 }
 
-.sketch-compass-layer {
-  inset-block: 0;
-  inset-inline: calc(-1 * var(--sketch-side));
-  overflow: clip;
-  pointer-events: none;
-  position: absolute;
-}
-
-.sketch-compass {
-  left: calc(var(--sketch-side) - max(12vw, 135px));
-  mask-image: linear-gradient(105deg, black 20%, rgb(0 0 0 / .53) 52%, transparent 95%);
-  opacity: .33;
-  position: absolute;
-  top: 1.4rem;
-  width: min(37vw, 495px);
-}
-
 .sketch-hero .sketch-hero-title {
   color: var(--ark-color-text);
   font: 500 clamp(5.7rem, 9.9vw, 9rem)/.81 var(--ark-font-display);
@@ -240,13 +223,6 @@
     margin: 1.6rem auto 0;
     width: min(100%, 530px);
   }
-  .sketch-compass {
-    left: calc(var(--sketch-side) - 95px);
-    mask-image: linear-gradient(105deg, black 12%, rgb(0 0 0 / .4) 60%, transparent 92%);
-    opacity: .27;
-    top: .3rem;
-    width: 315px;
-  }
   .sketch-hero .sketch-hero-title { font-size: clamp(4rem, 13.1vw, 6.4rem); line-height: 1; }
   .sketch-hero-title em { display: inline-block; margin-left: .04em; max-width: calc(100% - .04em); }
   .sketch-hero .sketch-hero-bio { margin-top: 1.75rem; max-width: 32em; }
@@ -260,14 +236,6 @@
   .sketch-hero-layout:not(:defined) > [slot="visual"] {
     margin-top: 1rem;
     max-width: 410px;
-  }
-  .sketch-compass {
-    left: auto;
-    opacity: .36;
-    right: calc(var(--sketch-side) - 26vw);
-    scale: -1 1;
-    top: .4rem;
-    width: 72vw;
   }
   .sketch-hero .sketch-hero-title { font-size: clamp(4.3rem, 19.7vw, 6.25rem); line-height: .84; }
   .sketch-hero-title em { display: table; margin-left: .45em; max-width: calc(100% - .45em); }
