@@ -5,28 +5,72 @@ const HEIGHT = 1024;
 const DURATION = 3550;
 const AUTOPLAY_PAINT_WINDOW = 200;
 
+// Trace /sketchbook/jakarta-arch.webp in its native 1536 × 1024 coordinates.
+// Give each continuous stroke its own interval. Canvas restarts a dash at every moveTo.
 const GUIDE_PATHS = [
-  "M26 986L714 986M240 706L249 176M560 3L555 211M157 323L515 341M941 109L942 885M1433 980L1227 981",
-  "M255 710L254 387C254 230 394 64 567 64C731 64 858 160 854 354L854 882",
-  "M323 680L327 420C331 122 739 36 775 327L775 908",
-  "M526 638L526 481C526 366 679 233 774 311M684 87L947 210L946 852",
-  "M46 982L71 876Q166 682 574 632Q771 590 518 562M463 958Q391 805 694 697L774 659M476 966L801 918",
-  "M73 945Q159 723 508 685L727 626M1059 839L1061 704Q1100 583 1124 721L1127 839M1117 618L1360 736L1368 837",
-  "M947 868Q1068 670 946 504M1020 864Q946 670 1200 518M1033 706L1124 479L1324 366M1005 664L953 492L882 436",
-  "M546 557L741 558M655 533L667 444L676 535L708 535L666 558L628 534Z",
-];
+  // Construction marks.
+  [0, .055, "M51 968L579 985", "construction"],
+  [.012, .075, "M207 790L245 186", "construction"],
+  [.025, .072, "M554 16L554 128", "construction"],
+  [.04, .095, "M179 325L347 325", "construction"],
+  [.06, .105, "M862 170L863 312", "construction"],
+  [.08, .13, "M820 230L897 230", "construction"],
+
+  // Outer arch, inner curve and the far edge of the soffit.
+  [.045, .235, "M222 782L223 406C223 214 372 63 554 63C728 63 879 213 880 407L881 840"],
+  [.11, .275, "M308 730L309 407C310 266 419 158 553 158C681 158 771 264 770 412L769 854"],
+  [.165, .28, "M379 579L380 404C381 293 465 203 580 203C666 203 732 245 759 322"],
+
+  // The two stair parapets and selected tread edges, climbing towards the landing.
+  [.155, .265, "M72 891C163 797 319 754 351 673C376 612 386 533 433 530L451 530"],
+  [.19, .29, "M109 893C201 803 341 772 375 682C395 631 411 548 450 531"],
+  [.205, .31, "M504 903C535 817 699 756 708 664C712 616 687 548 708 531L731 531"],
+  [.235, .34, "M534 981L534 903C576 816 738 756 740 662C741 617 717 555 731 531"],
+  [.255, .29, "M107 948L503 961"],
+  [.27, .305, "M143 918L504 934"],
+  [.285, .32, "M203 882L509 898"],
+  [.30, .335, "M255 840L540 857"],
+  [.315, .35, "M319 793L591 811"],
+  [.33, .365, "M367 755L641 766"],
+  [.345, .38, "M390 715L686 720"],
+  [.36, .395, "M408 677L706 678"],
+  [.375, .41, "M420 633L703 633"],
+  [.39, .425, "M438 578L700 578"],
+
+  // Receding arcade, then the skyline and Monas in the opening.
+  [.29, .365, "M880 577L1422 577L1422 743"],
+  [.33, .385, "M895 692C895 575 1019 574 1019 691L1019 805"],
+  [.35, .405, "M1047 797L1047 679C1047 586 1144 583 1144 675L1144 781"],
+  [.37, .42, "M1168 776L1168 667C1168 589 1249 587 1249 663L1249 767"],
+  [.39, .44, "M1270 764L1270 662C1270 589 1337 588 1337 654L1337 754"],
+  [.41, .455, "M1354 750L1354 656C1354 591 1408 590 1408 650L1408 744"],
+  [.375, .425, "M449 566L471 566V528L483 524L493 528V554L504 551V508L518 503L530 508V550"],
+  [.405, .455, "M584 564L597 555L572 541L607 537L644 541L619 555L632 564"],
+  [.425, .47, "M600 538L606 471L599 467L608 451L618 467L611 471L616 538"],
+  [.445, .48, "M675 551L676 507L695 490L696 549"],
+
+  // The trunk forks above the first bay and spreads across the right pier.
+  [.42, .53, "M855 860C906 811 883 737 917 675C948 614 942 573 882 492"],
+  [.45, .55, "M987 856C919 806 949 711 979 620C1029 536 1147 470 1271 451"],
+  [.48, .57, "M938 623Q1003 502 921 434L869 402"],
+  [.50, .59, "M966 574Q1022 530 1021 437L1090 350"],
+  [.52, .62, "M1016 550Q1106 451 1235 379L1387 346"],
+  [.55, .64, "M1096 518Q1206 442 1302 462L1441 465"],
+] as const;
+
+// [start, end, left, top, right, bottom, opacity] in the same coordinate space.
 const GRAIN_WINDOWS = [
-  [0, .36, 0, 0, 1536, 1024, .13],
-  [.16, .48, 228, 40, 875, 475, .82],
-  [.29, .48, 200, 332, 562, 713, .95],
-  [.31, .52, 770, 168, 970, 891, .85],
-  [.41, .7, 0, 554, 817, 1024, .99],
-  [.5, .69, 984, 527, 1500, 904, .96],
-  [.53, .7, 500, 384, 780, 592, .95],
-  [.58, .85, 790, 170, 1536, 613, .94],
-  [.65, .85, 858, 502, 1116, 907, .94],
-  [.71, .9, 401, 838, 1536, 990, .89],
-  [.76, .99, 0, 0, 1536, 1024, 1],
+  [.10, .47, 0, 0, WIDTH, HEIGHT, .06],
+  [.18, .41, 213, 38, 854, 355, .82], // crown
+  [.26, .46, 215, 232, 381, 777, .95], // left pier
+  [.29, .51, 769, 329, 873, 855, .9], // right pier
+  [.385, .66, 58, 537, 743, 986, .98], // stairs
+  [.45, .69, 890, 572, 1430, 808, .95], // arcade
+  [.47, .58, 437, 440, 750, 570, .95], // skyline
+  [.55, .76, 860, 408, 1080, 874, .95], // trunk
+  [.59, .84, 713, 129, 1516, 557, .94], // canopy and birds
+  [.68, .88, 535, 738, 1495, 982, .89], // ground
+  [.77, .99, 0, 0, WIDTH, HEIGHT, 1],
 ] as const;
 
 type Stroke = {
@@ -44,19 +88,21 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 function buildStrokes(): Stroke[] {
   const strokes: Stroke[] = [];
   for (const [start, end, x, y, right, bottom, opacity] of GRAIN_WINDOWS) {
-    const length = 150;
-    const columns = Math.ceil((right - x + 160) / 12);
-    const rows = Math.ceil((bottom - y) / length);
+    // Shorten diagonal strokes on narrow features so the piers don't shade the tree.
+    const rows = Math.ceil((bottom - y) / Math.min(150, (right - x) / 2));
+    const length = (bottom - y) / rows;
+    const slant = length * .7;
+    const columns = Math.ceil((right - x + slant) / 12);
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
         const z = Math.sin(3.2 * column + row * 8.36);
         const u = Math.sin(37.7 * column + row * 3.57);
-        const left = x - 128 + (row % 2 ? columns - column : column) * 12;
-        const top = y + row * length - 25;
-        const x0 = left + z * 9;
-        const x1 = left + 120 + u * 13;
-        const y0 = top + length + 54 + u * 15;
-        const y1 = top - 6 + z * 17;
+        const left = x - slant + (row % 2 ? columns - column : column) * 12;
+        const top = y + row * length;
+        const x0 = left + z * 4;
+        const x1 = left + slant + u * 6;
+        const y0 = top + length + 16 + u * 12;
+        const y1 = top - 16 + z * 12;
         const reverse = (column + row) % 2 === 0;
         strokes.push({
           time: start + (end - start) * ((row + column / columns) / rows + z * .025),
@@ -65,7 +111,7 @@ function buildStrokes(): Stroke[] {
           endX: reverse ? x0 : x1,
           endY: reverse ? y0 : y1,
           opacity,
-          width: 13 + u * 4,
+          width: 15 + u * 3,
         });
       }
     }
@@ -74,10 +120,10 @@ function buildStrokes(): Stroke[] {
 }
 
 function makeGuidePaths() {
-  return GUIDE_PATHS.map((instructions) => {
+  return GUIDE_PATHS.map(([start, end, instructions, kind]) => {
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", instructions);
-    return { path: new Path2D(instructions), length: path.getTotalLength() };
+    return { start, end, kind, path: new Path2D(instructions), length: path.getTotalLength() };
   });
 }
 
@@ -160,12 +206,14 @@ export function bindSketchReveal(root: HTMLElement): (() => void) | undefined {
       context!.clearRect(0, 0, WIDTH, HEIGHT);
       context!.save();
       context!.lineCap = "round";
-      guidePaths.forEach(({ path, length }, index) => {
-        const drawn = clamp((progress - index * .037) / .14);
-        if (drawn === 0) return;
-        context!.globalAlpha = (index === 0 ? .32 : .71) * (1 - clamp((progress - .56) / .42));
-        context!.lineWidth = index === 0 ? 1.5 : 2.6;
-        context!.setLineDash([length * drawn, length + 5]);
+      const fade = 1 - clamp((progress - .56) / .42);
+      guidePaths.forEach(({ start, end, kind, path, length }) => {
+        if (progress <= start) return;
+        const drawn = clamp((progress - start) / (end - start));
+        const construction = kind === "construction";
+        context!.globalAlpha = (construction ? .32 : .71) * fade;
+        context!.lineWidth = construction ? 1.5 : 2.6;
+        context!.setLineDash(drawn === 1 ? [] : [length * drawn, length + 5]);
         context!.stroke(path);
       });
       context!.restore();
