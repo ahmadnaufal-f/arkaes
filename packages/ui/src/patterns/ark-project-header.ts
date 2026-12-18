@@ -211,7 +211,7 @@ export class ArkProjectHeader extends LitElement {
     ::slotted([slot="visual"]) {
       opacity: 0.5;
       transform: scale(var(--_visual-scale, 1));
-      transform-origin: center;
+      transform-origin: top center;
       transition: transform var(--ark-duration-slow) var(--ark-ease-standard);
     }
 

@@ -8,6 +8,7 @@ import { fadeThroughBlank } from "../transitions/fade-through-blank";
 import {
   AUTHOR_NAME,
   DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_ALT,
   DEFAULT_OG_IMAGE_HEIGHT,
   DEFAULT_OG_IMAGE_WIDTH,
   SITE_NAME,
@@ -66,6 +67,7 @@ const canonical = new URL(
 // og:image must be absolute. Resolving through URL() leaves an already-absolute
 // source (e.g. a Contentful asset) untouched and promotes a root-relative path.
 const ogImage = new URL(image ?? DEFAULT_OG_IMAGE, site);
+const ogImageAlt = imageAlt ?? (image ? title : DEFAULT_OG_IMAGE_ALT);
 // Dimensions are only known for the built-in default unless a caller supplies
 // them; emitting wrong ones is worse than emitting none.
 const ogImageWidth = image ? imageWidth : DEFAULT_OG_IMAGE_WIDTH;
@@ -86,9 +88,10 @@ const schemaGraph = serializeJsonLd([
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=arch" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png?v=arch" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png?v=arch" />
     <meta name="theme-color" content="#8f554d" />
     <meta name="author" content={AUTHOR_NAME} />
     {noindex && <meta name="robots" content="noindex, follow" />}
@@ -106,7 +109,7 @@ const schemaGraph = serializeJsonLd([
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content={imageAlt ?? title} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     {ogImageWidth && <meta property="og:image:width" content={String(ogImageWidth)} />}
     {ogImageHeight && <meta property="og:image:height" content={String(ogImageHeight)} />}
     {
@@ -127,7 +130,7 @@ const schemaGraph = serializeJsonLd([
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content={imageAlt ?? title} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <script type="application/ld+json" is:inline set:html={schemaGraph} />
     {
       /* Self-hosted fonts (see astro.config.mjs `fonts`). Emits @font-face plus
