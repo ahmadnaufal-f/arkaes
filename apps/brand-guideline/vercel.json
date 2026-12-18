@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
-  "buildCommand": "astro build",
+  "buildCommand": "pnpm -w exec turbo run build --filter=@arkaes/brand-guideline",
   "outputDirectory": "dist"
 }
