@@ -4,6 +4,8 @@ import { type BlogPost, coverSrcSet, coverTransitionName, coverUrl } from "../..
 
 interface Props { posts: readonly BlogPost[] }
 const { posts } = Astro.props;
+const count = posts.length > 99 ? "99+" : posts.length;
+const archiveLabel = posts.length === 1 ? "View 1 post →" : `View all ${count} posts →`;
 const format = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -15,10 +17,7 @@ const format = new Intl.DateTimeFormat("en-GB", {
 {posts.length > 0 && (
   <section id="writing" class="sketch-section writing" aria-labelledby="writing-title">
     <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
-    <div class="writing-heading">
-      <h2 id="writing-title" class="sketch-heading">Writing</h2>
-      <SketchActionLink href="/blog" label="All posts" />
-    </div>
+    <h2 id="writing-title" class="sketch-heading">Recent Writing</h2>
     <ul>
       {posts.slice(0, 3).map((post) => (
         <li>
@@ -50,18 +49,21 @@ const format = new Intl.DateTimeFormat("en-GB", {
         </li>
       ))}
     </ul>
+    <div class="writing-archive">
+      <SketchActionLink href="/blog" label={archiveLabel} />
+    </div>
   </section>
 )}
 
 <style>
   .writing { padding-block: var(--sketch-section-padding); }
-  .writing-heading {
-    align-items: baseline;
+  .writing .sketch-heading { margin-bottom: 1.55rem; }
+  .writing-archive {
+    --ark-button-link-weight: var(--ark-weight-semibold);
+    border-top: 1px solid var(--ark-color-neutral-200);
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    justify-content: space-between;
-    margin-bottom: 1.55rem;
+    justify-content: center;
+    padding-top: 1.35rem;
   }
   .writing ul { list-style: none; margin: 0; padding: 0; }
   .post {
