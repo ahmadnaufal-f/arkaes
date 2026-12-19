@@ -1,6 +1,6 @@
 ---
 import SketchActionLink from "../SketchActionLink.astro";
-import type { BlogPost } from "../../lib/contentful";
+import { type BlogPost, coverSrcSet, coverTransitionName, coverUrl } from "../../lib/contentful";
 
 interface Props { posts: readonly BlogPost[] }
 const { posts } = Astro.props;
@@ -23,11 +23,29 @@ const format = new Intl.DateTimeFormat("en-GB", {
       {posts.slice(0, 3).map((post) => (
         <li>
           <a class="post" href={`/blog/${post.slug}`}>
-            {Number.isFinite(post.publishDate.getTime()) && (
-              <time datetime={post.publishDate.toISOString()}>{format.format(post.publishDate)}</time>
+            {post.cover && (
+              <img
+                class="thumb-writing"
+                src={coverUrl(post.cover.src, 320)}
+                srcset={coverSrcSet(post.cover.src, [100, 160, 200, 320, 480])}
+                sizes="(max-width: 600px) clamp(88px, 24vw, 100px), clamp(140px, 14vw, 160px)"
+                alt=""
+                width={post.cover.width}
+                height={post.cover.height}
+                loading="lazy"
+                decoding="async"
+                style={`view-transition-name: ${coverTransitionName(post.slug)};`}
+              />
             )}
-            <span class="post-title">{post.title}</span>
-            {post.category && <span class="topic">{post.category}</span>}
+            <span class="post-copy">
+              <span class="post-meta">
+                {Number.isFinite(post.publishDate.getTime()) && (
+                  <time datetime={post.publishDate.toISOString()}>{format.format(post.publishDate)}</time>
+                )}
+                {post.category && <span class="topic">{post.category}</span>}
+              </span>
+              <span class="post-title">{post.title}</span>
+            </span>
           </a>
         </li>
       ))}
@@ -49,12 +67,32 @@ const format = new Intl.DateTimeFormat("en-GB", {
   .post {
     align-items: center;
     border-top: 1px solid var(--ark-color-neutral-200);
-    display: grid;
+    display: flex;
     gap: var(--sketch-gap);
-    grid-template-columns: 1.65fr minmax(0, 7fr) minmax(0, 1.45fr);
     padding-block: 1.35rem;
   }
+  .thumb-writing {
+    aspect-ratio: 16 / 9;
+    filter: url("#sketch-ink") saturate(.72) hue-rotate(-6deg);
+    flex: none;
+    height: auto;
+    mix-blend-mode: normal;
+    object-fit: contain;
+    width: clamp(140px, 14vw, 160px);
+  }
+  .post-copy { min-width: 0; }
+  .post-meta {
+    color: var(--ark-color-text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    font: .8rem/1.5 var(--ark-font-mono);
+    gap: .1rem 1rem;
+    margin-bottom: .35rem;
+  }
+  .post-meta:empty { display: none; }
+  .topic { color: var(--ark-color-secondary); overflow-wrap: anywhere; }
   .post-title {
+    display: block;
     font: 600 clamp(1.55rem, 2.12vw, 2rem)/1.15 var(--ark-font-display);
     letter-spacing: -.027em;
     overflow-wrap: anywhere;
@@ -64,13 +102,13 @@ const format = new Intl.DateTimeFormat("en-GB", {
     text-decoration: underline;
     text-underline-offset: .15em;
   }
-  .post time, .topic { color: var(--ark-color-text-muted); font: .8rem/1.5 var(--ark-font-mono); }
-  .topic { color: var(--ark-color-secondary); overflow-wrap: anywhere; text-align: right; }
-  @media (max-width: 840px) {
-    .post { grid-template-columns: 8rem minmax(0, 1fr); }
-    .topic { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .thumb-writing { transition: transform 200ms ease; }
+    .post:is(:hover, :focus-visible) .thumb-writing { transform: translateY(-3px); }
   }
   @media (max-width: 600px) {
-    .post { display: flex; flex-direction: column; align-items: start; gap: .35rem; }
+    .thumb-writing { width: clamp(88px, 24vw, 100px); }
+    .post-meta { font-size: .75rem; gap: .1rem .65rem; }
+    .post-title { font-size: 1.35rem; }
   }
 </style>
