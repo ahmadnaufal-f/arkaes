@@ -19,6 +19,37 @@
 
 .home-sketchbook > .sketch-section { margin-block-start: var(--sketch-section-gap); }
 
+@media screen and (min-width: 601px) and (forced-colors: none) {
+  .home-sketchbook > :is(.selected-work, .expertise, .tech)::after {
+    aspect-ratio: 3 / 2;
+    background: center / contain no-repeat;
+    content: "";
+    left: max(-9vw, -150px);
+    mask-image: linear-gradient(100deg, black 25%, transparent 98%);
+    opacity: .23;
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    translate: 0 -54%;
+    width: min(21vw, 315px);
+  }
+
+  .home-sketchbook > .selected-work::after {
+    background-image: url("/sketchbook/dial-study.svg");
+    translate: 0 -65%;
+  }
+  .home-sketchbook > .expertise::after {
+    background-image: url("/sketchbook/layers-study.svg");
+    left: auto;
+    mask-image: linear-gradient(265deg, black 25%, transparent 98%);
+    right: max(-9vw, -150px);
+  }
+  .home-sketchbook > .tech::after {
+    background-image: url("/sketchbook/stair-study.svg");
+    left: max(-7vw, -110px);
+  }
+}
+
 .home-sketchbook [hidden] { display: none; }
 
 .sketch-header:not(:defined) { position: fixed; }
@@ -115,7 +146,7 @@
 .sketch-hero-labels { display: none; }
 
 @media (min-width: 841px) {
-  .home-sketchbook[data-inspecting] .sketch-hero-labels {
+  .sketch-hero-labels {
     display: grid;
     gap: var(--sketch-gap);
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -156,11 +187,59 @@
   border-inline: 1px solid color-mix(in srgb, var(--ark-color-blush-600) 20%, transparent);
 }
 
-.sketchbook-notes,
-.sketch-contact {
-  overflow: visible;
-  padding-block: clamp(2rem, 4vw, 3.75rem);
-  position: relative;
+.sketch-grid span,
+.sketch-hero-labels,
+.sketchbook-notes {
+  opacity: 0;
+}
+
+.home-sketchbook > .sketchbook-notes {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-block-start: 0;
+}
+
+.sketchbook-notes-body {
+  min-height: 0;
+  overflow: clip;
+}
+
+.sketchbook-notes-head { margin-top: clamp(2rem, 4vw, 3.75rem); }
+
+.home-sketchbook[data-inspecting] > .sketchbook-notes {
+  grid-template-rows: 1fr;
+  margin-block-start: var(--sketch-section-gap);
+}
+
+[data-inspecting] :is(.sketch-grid span, .sketch-hero-labels, .sketchbook-notes) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketch-grid span,
+  .sketch-hero-labels {
+    transition: opacity 160ms ease-out;
+  }
+
+  [data-inspecting] .sketch-grid span {
+    transition: opacity 260ms ease-out calc(var(--column-index) * 24ms);
+  }
+
+  [data-inspecting] .sketch-hero-labels {
+    transition-delay: 120ms;
+  }
+
+  .sketchbook-notes {
+    transition:
+      grid-template-rows 360ms var(--ark-ease-standard),
+      margin-block-start 360ms var(--ark-ease-standard),
+      opacity 180ms ease-out;
+  }
+
+  [data-inspecting] .sketchbook-notes {
+    transition-duration: 460ms, 460ms, 300ms;
+    transition-delay: 0ms, 0ms, 80ms;
+  }
 }
 
 .sketch-contact { padding-block: clamp(2.5rem, 4.5vw, 4.25rem); }
@@ -186,7 +265,7 @@
   gap: 1rem 2rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   list-style: none;
-  margin: 1.25rem 0 0;
+  margin: 1.25rem 0 clamp(2rem, 4vw, 3.75rem);
   padding: 0;
 }
 

@@ -1,12 +1,13 @@
 ---
 import "./SiteHeader.css";
+import MobileNavItem from "./MobileNavItem.astro";
 
 const links = [
-  { href: "/case-studies", label: "Case Studies" },
-  { href: "/projects", label: "Projects" },
-  { href: "/about", label: "About" },
-  { href: "/blog", label: "Blog" },
-];
+  { href: "/case-studies", label: "Case Studies", icon: "studies" },
+  { href: "/projects", label: "Projects", icon: "projects" },
+  { href: "/about", label: "About", icon: "about" },
+  { href: "/blog", label: "Blog", icon: "blog" },
+] as const;
 ---
 
 <ark-navigation-root class="sketch-header">
@@ -22,7 +23,12 @@ const links = [
   <span class="header-datum sketch-datum sketch-ornament" aria-hidden="true"></span>
 
   <ark-navigation-mobile-menu>
-    {links.map(({ href, label }) => <ark-nav-link href={href} auto-active>{label}</ark-nav-link>)}
+    {links.map(({ href, label, icon }) => (
+      <ark-nav-link href={href} auto-active>
+        <MobileNavItem icon={icon} label={label} />
+      </ark-nav-link>
+    ))}
+    <ark-navigation-cta class="mobile-menu-cta" href="/#contact">Let's Talk</ark-navigation-cta>
   </ark-navigation-mobile-menu>
 </ark-navigation-root>
 
@@ -39,11 +45,25 @@ const links = [
       </svg>
     </summary>
     <nav aria-label="Main navigation">
-      {links.map(({ href, label }) => <a href={href}>{label}</a>)}
+      {links.map(({ href, label, icon }) => (
+        <a href={href}><MobileNavItem icon={icon} label={label} /></a>
+      ))}
+      <a class="mobile-menu-cta" href="/#contact">Let's Talk</a>
     </nav>
   </details>
 </header>
 
 <script>
   import "@arkaes/ui/register/ark-navigation";
+
+  // A same-page jump keeps the header mounted. Release its scroll lock first.
+  document.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const cta = event.target instanceof Element && event.target.closest(".mobile-menu-cta");
+    if (!cta || !document.getElementById("contact")) return;
+    const header = cta.closest("ark-navigation-root");
+    if (header) header.menuOpen = false;
+    const fallback = cta.closest("details");
+    if (fallback) fallback.open = false;
+  });
 </script>
