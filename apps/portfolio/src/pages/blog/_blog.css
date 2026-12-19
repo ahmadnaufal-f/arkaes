@@ -24,6 +24,8 @@
 
   border-radius: var(--ark-radius-sm);
   display: block;
+  filter: url("#sketch-ink") saturate(.72) hue-rotate(-6deg);
+  mix-blend-mode: normal;
   height: auto;
   margin-bottom: var(--ark-space-6);
   max-height: var(--blog-cover-max-height);
