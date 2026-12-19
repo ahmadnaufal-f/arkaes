@@ -99,6 +99,21 @@ ark-hero:not(:defined) {
   }
 }
 
+/* Give the reading pages a little more contrast in Cormorant Garamond. */
+.about-page > ark-page-header h1,
+.blog-page ark-project-header h1 {
+  font-weight: 600;
+}
+
+:is(.about-page, .blog-page) ark-markdown[heading-style="article"] .ark-md-heading {
+  font-weight: 500;
+}
+
+/* The default trigger reads the thin token inside its shadow root. */
+ark-accordion-item:not([variant="sketchbook"]) {
+  --ark-weight-thin: 500;
+}
+
 /* Every accordion on the site opts in to `auto-scroll-when-expanded`, which
    parks the opening trigger at the top of the viewport. Two layers of chrome can
    be in the way, so the trigger has to clear whichever is lower:
