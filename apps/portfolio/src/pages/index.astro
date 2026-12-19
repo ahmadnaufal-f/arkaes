@@ -20,7 +20,7 @@ import "./_index.css";
 
 // The homepage shares the blog's request-time Contentful fetch and ISR.
 export const prerender = false;
-const latestPosts = (await getAllPosts()).slice(0, 3);
+const posts = await getAllPosts();
 
 const site = Astro.site ?? new URL(Astro.url.origin);
 const jsonLd = [
@@ -97,7 +97,7 @@ const jsonLd = [
     <SelectedWork />
     <CoreExpertise />
     <TechStack />
-    <Writing posts={latestPosts} />
+    <Writing posts={posts} />
     <AboutStrip />
     <section id="contact" class="sketch-contact sketch-section" aria-labelledby="sketch-contact-title">
       <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
