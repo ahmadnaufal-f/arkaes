@@ -40,3 +40,10 @@ const art = visual && illustratedProjects.has(visual)
 ) : (
   <FallbackThumbnail transitionName={transitionName} asSlot={asSlot} />
 )}
+
+<style>
+  .thumb-sketch {
+    filter: url("#sketch-ink") saturate(.72) hue-rotate(-6deg);
+    mix-blend-mode: normal;
+  }
+</style>
