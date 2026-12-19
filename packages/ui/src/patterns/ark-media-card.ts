@@ -29,6 +29,7 @@ const dateFormatter = new Intl.DateTimeFormat("en", {
  * is fetched, so a click gives immediate feedback instead of a silent wait.
  *
  * @summary Linked media card.
+ * @csspart media - The container around the thumbnail or cover.
  * @slot media - The card thumbnail / cover media (updates dynamically on slotchange).
  * @slot tag - The tag / stack chips.
  */
@@ -357,7 +358,7 @@ export class ArkMediaCard extends LitElement {
           aria-busy=${ifDefined(isLoading ? "true" : undefined)}
           @click=${this.#blockClickWhileLoading}
         >
-          <div class="media" ?hidden=${!this._hasMedia}>
+          <div class="media" part="media" ?hidden=${!this._hasMedia}>
             <slot name="media" @slotchange=${this.#onMediaSlotChange}></slot>
           </div>
           <div class="content">

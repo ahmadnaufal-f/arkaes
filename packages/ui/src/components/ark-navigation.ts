@@ -1,6 +1,7 @@
 import { css, html, LitElement, nothing } from "lit";
 import { when } from "lit/directives/when.js";
 import { defineElement } from "../define-element";
+import { edgeScrimStyles } from "../styles/edge-scrim";
 import { defineArkBrandLogo } from "../primitives/ark-brand-logo";
 import { defineArkSpinner } from "../primitives/ark-spinner";
 import { pencilOutline, pencilOutlineStyles } from "../styles/pencil-outline";
@@ -78,8 +79,7 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
  * brand wordmark and the hamburger stay on exactly the pixel they occupied on
  * the solid bar. Only the fill, outline, shadow and radius arrive.
  *
- * The scrim behind the pills is unfilled by default — see
- * `--ark-nav-immersive-scrim`. The separate scrim behind the open mobile drawer
+ * The top edge fades to transparent when scrolled. The separate scrim behind the open mobile drawer
  * is filled, and a tap on it (or Escape) closes the menu.
  *
  * While the pills are tucked away it publishes `--ark-nav-chrome-away: 1` on
@@ -88,8 +88,7 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
  * its own clearance up by exactly that flag.
  *
  * @summary Fixed site header with condensed and immersive scroll states.
- * @csspart scrim - The layer painted behind the floating pills. Unfilled by
- *   default.
+ * @csspart scrim - The layer behind the scrolled header.
  * @csspart menu-scrim - The layer over the page behind the open mobile drawer.
  *   Clicking it closes the menu.
  * @cssprop [--ark-nav-menu-scrim] - Fill of that layer.
@@ -116,8 +115,12 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
  * @cssprop [--ark-nav-immersive-pill-radius=var(--ark-radius-full)] - Pill radius.
  * @cssprop [--ark-nav-immersive-links-gap=var(--ark-space-6)] - Gap between the
  *   desktop links while they are boxed into their pill.
- * @cssprop [--ark-nav-immersive-scrim=none] - Fill under the pills. Unset for
- *   now; give it a value to paint a scrim there again.
+ * @cssprop [--ark-edge-fade-size=44px] - Distance the fade extends from the screen edge.
+ * @cssprop [--ark-edge-fade-strength=28%] - Tint percentage at the edge.
+ * @cssprop --ark-edge-fade-color - Shared tint color.
+ * @cssprop --ark-edge-fade-bg - Shared background behind the tint.
+ * @cssprop --ark-nav-immersive-scrim - Background behind the scrolled header.
+ *   Defaults to a top-down gradient. Set to none to disable it.
  * @cssprop [--ark-nav-immersive-hidden-shift=-8px] - How far the pills travel
  *   while hidden mid-scroll.
  */
@@ -278,15 +281,9 @@ export class ArkNavigationRoot extends LitElement {
       /* The desktop links ride in a pill of their own, and the resting 48px
          gap reads as three separate things once there is a border around it. */
       --ark-nav-immersive-links-gap: var(--ark-space-10);
-      /* No fill for now — the gradient scrim read badly over real pages. The
-         layer is still here and still sized to the floating row, so setting
-         this property (or styling the scrim part) puts a fill back. */
-      --ark-nav-immersive-scrim: none;
       --ark-nav-immersive-hidden-shift: -8px;
 
-      /* Wash over the page behind the open mobile drawer. Unlike the immersive
-         scrim this one is filled by default — it is the affordance that says
-         the page underneath is out of play and a tap there dismisses. */
+      /* Tapping the dimmed page behind the mobile drawer dismisses it. */
       --ark-nav-menu-scrim: color-mix(
         in srgb,
         var(--ark-color-neutral-900) 32%,
@@ -341,17 +338,11 @@ export class ArkNavigationRoot extends LitElement {
        the drawer needs the solid bar to hang off, and the bar has to catch
        pointer events again. */
 
-    /* Sits behind the pills (negative z-index inside the host's own stacking
-       context) and sized to the host box: pill height + both block margins.
-       Unfilled by default — see --ark-nav-immersive-scrim. */
+    ${edgeScrimStyles}
+
     .scrim {
-      background: var(--ark-nav-immersive-scrim);
-      inset: 0;
-      opacity: 0;
-      pointer-events: none;
-      position: absolute;
-      transition: opacity var(--ark-duration-normal) var(--ark-ease-standard);
-      z-index: -1;
+      --_fade-direction: to bottom;
+      background: var(--ark-nav-immersive-scrim, var(--_edge-gradient));
     }
 
     :host([immersive]:not([menu-open])) {
@@ -362,10 +353,6 @@ export class ArkNavigationRoot extends LitElement {
       /* The bar is see-through now, so it must not swallow taps meant for the
          page underneath. The pills opt back in below. */
       pointer-events: none;
-
-      & .scrim {
-        opacity: 1;
-      }
 
       & ::slotted(ark-navigation-brand),
       & ::slotted(ark-navigation-links),
@@ -862,6 +849,8 @@ export class ArkNavigationLinks extends LitElement {
 /**
  * ArkNavLink is an individual navigation link.
  *
+ * @csspart link - The anchor containing the link content.
+ * @csspart spinner - The loading indicator shown during navigation.
  * @cssprop --ark-nav-link-font - Link typeface, defaulting to the sans font.
  * @cssprop [--ark-nav-link-tracking=0] - Link letter spacing.
  * @cssprop [--ark-nav-link-color=var(--ark-color-text)] - Resting link colour.
@@ -997,10 +986,12 @@ export class ArkNavLink extends LitElement {
     return html`
       <a
         class="nav-link"
+        part="link"
         href=${this.href}
+        aria-busy=${this.navigating ? "true" : nothing}
         aria-current=${this.active ? "page" : nothing}
       >
-        ${when(this.navigating, () => html`<ark-spinner size="sm" decorative></ark-spinner>`)}
+        ${when(this.navigating, () => html`<ark-spinner part="spinner" size="sm" decorative></ark-spinner>`)}
         <slot></slot>
         <span class="underline"></span>
       </a>
@@ -1324,6 +1315,7 @@ export class ArkNavigationMobileToggle extends LitElement {
  * reversed cascade only holds it there longer.
  *
  * @summary Sliding mobile navigation drawer.
+ * @csspart menu - Layout container for the slotted navigation items.
  * @cssprop [--ark-nav-menu-duration=460ms] - Slide/fade duration on open.
  * @cssprop [--ark-nav-menu-exit-duration=240ms] - Slide/fade duration on close.
  * @cssprop [--ark-nav-menu-ease=var(--ark-ease-expo-out)] - Easing for the
@@ -1481,7 +1473,7 @@ export class ArkNavigationMobileMenu extends LitElement {
 
   override render() {
     return html`
-      <nav class="mobile-menu" aria-label=${this.label}>
+      <nav class="mobile-menu" part="menu" aria-label=${this.label}>
         <slot @slotchange=${this._indexItems}></slot>
       </nav>
     `;

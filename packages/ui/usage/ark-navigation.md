@@ -31,9 +31,10 @@ toggle automatically.
 The root also drives an immersive state, at every viewport width: once the page
 has scrolled past the resting height of the bar, the bar itself dissolves and
 its children become separate floating pills — brand, links and CTA on a desktop;
-at 900px and below, the brand and hamburger appear as pills. Behind them sits a
-scrim layer as tall as the pills plus their block margins; it is unfilled by
-default, so give `--ark-nav-immersive-scrim` a value to paint one. While the
+at 900px and below, the brand and hamburger appear as pills. In both scrolled
+states, the page content fades into the header background toward the top edge,
+under a dark gradient that reaches 28% opacity at the top.
+Set `--ark-nav-immersive-scrim` to any CSS background or `none` to disable it. While the
 page is moving the pills tuck away — the scrim stays put, since it is the
 backdrop the content travels under — and they settle back in shortly after
 scrolling stops.
@@ -63,10 +64,21 @@ only to pin a state (a story, a screenshot). Tune the look with:
 | `--ark-nav-immersive-pill-bg`         | translucent nav background |
 | `--ark-nav-immersive-pill-radius`     | `var(--ark-radius-full)`   |
 | `--ark-nav-immersive-links-gap`       | `var(--ark-space-6)`       |
-| `--ark-nav-immersive-scrim`           | `none`                     |
+| `--ark-nav-immersive-scrim`           | Top-down gradient          |
 | `--ark-nav-immersive-hidden-shift`    | `-8px`                     |
 
-The scrim is also exposed as the `scrim` CSS part.
+Set these properties on `:root` to style both the header and bottom actions.
+Each component points its gradient toward the center of the viewport.
+
+| Shared property | Default |
+| --- | --- |
+| `--ark-edge-fade-size` | `44px` |
+| `--ark-edge-fade-strength` | `28%` |
+| `--ark-edge-fade-color` | `var(--ark-color-blush-900)` |
+| `--ark-edge-fade-bg` | `var(--ark-color-bg)` |
+
+The component-specific background overrides the shared gradient. The scrim
+is also exposed as the `scrim` CSS part.
 
 Set the brand’s `label` when the home link’s accessible name needs a different
 spelling or language. The brand can display an optional decorative background image through
