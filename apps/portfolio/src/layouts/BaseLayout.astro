@@ -203,6 +203,20 @@ const schemaGraph = serializeJsonLd([
     </style>
   </head>
   <body>
+    <!-- Remove the white paper before the browser captures a sketch. Keep
+         darker strokes opaque and soften the edge of near-white pixels. -->
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <defs>
+        <filter id="sketch-ink" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="
+            1 0 0 0 0
+            0 1 0 0 0
+            0 0 1 0 0
+            -1.7 -5.72 -0.58 7.9 0"
+          />
+        </filter>
+      </defs>
+    </svg>
     {
       /* Must stay in the body, never the head: this renders a
          `vercel-analytics` custom element, and an unknown element inside the
