@@ -43,7 +43,7 @@ export function cssPropertyFor(path: string): string {
 
 /**
  * Every token of a given DTCG `$type`, in authored order — deliberate, because
- * the ramps read `blush-50` through `blush-600` in the source and alphabetical
+ * the ramps read `blush-50` through `blush-900` in the source and alphabetical
  * sorting would scramble them (`-100` before `-50`).
  *
  * Driven entirely by the generated artifact, so a token added under

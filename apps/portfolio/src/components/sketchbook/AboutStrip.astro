@@ -30,7 +30,7 @@ import SketchActionLink from "../SketchActionLink.astro";
     display: grid;
     gap: 2rem 8%;
     grid-template-columns: minmax(0, 1fr) 31%;
-    margin-bottom: 4.5rem;
+    margin-block-end: calc(4.5rem + var(--sketch-section-gap));
     padding: clamp(2.75rem, 4.2vw, 3.75rem) 6%;
   }
   .about-strip p {
@@ -42,7 +42,12 @@ import SketchActionLink from "../SketchActionLink.astro";
   .about-action { margin-top: .9rem; }
   .about-strip img { margin: auto; max-width: 267px; }
   @media (max-width: 840px) {
-    .about-strip { gap: 1.5rem; grid-template-columns: minmax(0, 1fr) 29%; margin-bottom: 2.5rem; padding: 2.5rem 5%; }
+    .about-strip {
+      gap: 1.5rem;
+      grid-template-columns: minmax(0, 1fr) 29%;
+      margin-block-end: calc(2.5rem + var(--sketch-section-gap));
+      padding: 2.5rem 5%;
+    }
   }
   @media (max-width: 600px) {
     .about-strip { display: flex; flex-direction: column-reverse; align-items: start; padding: 2.25rem 1.4rem; }

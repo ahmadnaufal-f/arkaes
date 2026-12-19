@@ -43,9 +43,11 @@
   font-family: system-ui, sans-serif;
 }
 
-.listing-card > ark-media-card:hover {
-  /* The raised card forms its own paint layer, so it needs its own paper tone. */
-  --ark-color-surface: var(--ark-color-bg);
+.listing-card > ark-media-card:has(> img.thumb-sketch)::part(media) {
+  /* The card transform isolates the sketch's multiply blend until the lift
+     transition finishes. Keep paper behind the sketch throughout the motion. */
+  background: var(--ark-color-bg) var(--sketch-grain) repeat;
+  background-size: 384px 384px;
 }
 
 .listing-card img.thumb-sketch {

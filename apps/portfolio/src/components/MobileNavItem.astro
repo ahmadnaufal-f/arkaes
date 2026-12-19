@@ -1,0 +1,21 @@
+---
+const icons = {
+  studies: "M5 12h13l4 4h20v21H5z M5 18h37 M10 12V8h23v8 M11 24h12 M11 28h8 M32 34l6-6 M36 34l2-2",
+  projects: "M5 16l19-10 19 10-19 10z M5 16v5l19 10 19-10v-5 M10 24l-5 3 19 10 19-10-5-3 M5 27v5l19 10 19-10v-5 M24 26v5 M24 37v5 M13 16l11-6 11 6-11 6z",
+  about: "M8 39c1-8 6-11 12-13 M28 26c6 2 11 5 12 13 M15 16c0-12 18-12 18 0 0 7-4 12-9 12s-9-5-9-12z M15 16q7 0 11-5 2 4 7 5 M8 39h32 M13 36l4-4 M17 36l2-2",
+  blog: "M33 8l7 7-20 20-10 3 3-10z M13 28l7 7 M29 12l7 7 M17 31l15-15 M10 38l4-1-3-3z M7 42h34 M26 36h12",
+};
+interface Props {
+  icon: keyof typeof icons;
+  label: string;
+}
+const { icon, label } = Astro.props;
+---
+
+<span class="mobile-nav-item">
+  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M2 38h44M8 4v40M40 5v38M3 9h42M5 41 42 4" opacity=".32" stroke-width=".8" />
+    <path d={icons[icon]} stroke-width="1.5" />
+  </svg>
+  {label}
+</span>

@@ -2,6 +2,8 @@
 import SketchActionLink from "../components/SketchActionLink.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HomeHeroVisual from "../components/HomeHeroVisual.astro";
+import HomeIntro from "../components/HomeIntro.astro";
+import HomeIntroGrid from "../components/HomeIntroGrid.astro";
 import SelectedWork from "../components/sketchbook/SelectedWork.astro";
 import CoreExpertise from "../components/sketchbook/CoreExpertise.astro";
 import TechStack from "../components/sketchbook/TechStack.astro";
@@ -38,20 +40,20 @@ const jsonLd = [
   title={`${AUTHOR_NAME} — Frontend Engineer & UI Systems Architect`}
   description="Performance-focused frontend engineering portfolio for UI systems, design systems, and cross-platform products."
   jsonLd={jsonLd}
+  homeIntro
 >
-  <link slot="head" rel="preload" as="image" href="/sketchbook/jakarta-arch.webp" />
+  <link slot="head" rel="preload" as="image" href="/sketchbook/interface-study.webp" fetchpriority="high" />
+  <HomeIntro slot="head" />
   <a slot="before-header" class="sketch-skip" href="#case-studies">Skip to case studies</a>
 
   <div class="sketch-sheet home-sketchbook" data-sketchbook>
-    <div class="sketch-grid sketch-ornament" aria-hidden="true" hidden>
-      {Array.from({ length: 12 }, () => <span></span>)}
+    <div class="sketch-grid sketch-ornament" aria-hidden="true">
+      {Array.from({ length: 12 }, (_, index) => <span style={`--column-index: ${index}`}></span>)}
     </div>
-    <div class="sketch-hero">
+    <div class="sketch-hero" data-home-intro-root>
+      <HomeIntroGrid />
       <div class="sketch-hero-labels sketch-ornament" aria-hidden="true">
         <span>Introduction</span><span>Hero drawing</span>
-      </div>
-      <div class="sketch-compass-layer sketch-ornament" aria-hidden="true">
-        <img class="sketch-compass" src="/sketchbook/compass.svg" alt="" />
       </div>
       <ark-hero variant="sketchbook" class="sketch-hero-layout" disable-parallax>
         <h1 slot="title" class="sketch-hero-title">
@@ -75,19 +77,21 @@ const jsonLd = [
       </ark-hero>
     </div>
 
-    <section class="sketchbook-notes sketch-section" id="sketchbook-notes" aria-labelledby="sketchbook-notes-title" hidden>
+    <section class="sketchbook-notes sketch-section" id="sketchbook-notes" aria-labelledby="sketchbook-notes-title" inert>
       <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
-      <div class="sketchbook-notes-head">
-        <h2 id="sketchbook-notes-title">Inside the sketchbook</h2>
-        <ark-button variant="command" data-inspect-close>Close notes</ark-button>
+      <div class="sketchbook-notes-body">
+        <div class="sketchbook-notes-head">
+          <h2 id="sketchbook-notes-title">Inside the sketchbook</h2>
+          <ark-button variant="command" data-inspect-close>Close notes</ark-button>
+        </div>
+        <ul>
+          <li><strong>Grid.</strong> Twelve columns align the introduction, drawing and work. Narrow screens use four.</li>
+          <li><strong>Type.</strong> The serif sets the reading order. Handwritten captions mark the drawings and project questions.</li>
+          <li><strong>Drawing.</strong> The same temperature dial appears on a phone and a TV. The pencil notes show how touch and remote controls change the interaction.</li>
+          <li><strong>Project notes.</strong> Open a note to read one engineering decision. You can compare several at once.</li>
+          <li><strong>Across the site.</strong> Rules, links and selected illustrations carry through to the archives and detail pages.</li>
+        </ul>
       </div>
-      <ul>
-        <li><strong>Grid.</strong> Twelve columns align the introduction, drawing and work. Narrow screens use four.</li>
-        <li><strong>Type.</strong> The serif sets the reading order. Handwritten captions mark the drawings and project questions.</li>
-        <li><strong>Drawing.</strong> Construction lines trace the arch before the pencil strokes reveal the city.</li>
-        <li><strong>Project notes.</strong> Open a note to read one engineering decision. You can compare several at once.</li>
-        <li><strong>Across the site.</strong> Rules, links and selected illustrations carry through to the archives and detail pages.</li>
-      </ul>
     </section>
 
     <SelectedWork />
@@ -119,27 +123,25 @@ const jsonLd = [
     const opener = home?.querySelector<HTMLElement>("[data-inspect]");
     const close = home?.querySelector<HTMLElement>("[data-inspect-close]");
     const notes = home?.querySelector<HTMLElement>("#sketchbook-notes");
-    const grid = home?.querySelector<HTMLElement>(".sketch-grid");
-    if (!home || !opener || !close || !notes || !grid) return;
+    if (!home || !opener || !close || !notes) return;
 
     inspectorListeners = new AbortController();
     const options = { signal: inspectorListeners.signal };
     const setOpen = (open: boolean) => {
       home.toggleAttribute("data-inspecting", open);
       opener.setAttribute("aria-expanded", String(open));
-      notes.hidden = !open;
-      grid.hidden = !open;
+      notes.inert = !open;
       if (!open) opener.focus();
     };
 
     opener.hidden = false;
-    opener.addEventListener("click", () => setOpen(notes.hasAttribute("hidden")), options);
+    opener.addEventListener("click", () => setOpen(notes.inert), options);
     close.addEventListener("click", () => setOpen(false), options);
     document.addEventListener("keydown", (event) => {
       if (
         event.key === "Escape" &&
         !event.defaultPrevented &&
-        !notes.hasAttribute("hidden") &&
+        !notes.inert &&
         !document.querySelector("ark-navigation-root[menu-open], ark-chatbot[open], ark-dialog-root[open], dialog[open]")
       ) {
         setOpen(false);

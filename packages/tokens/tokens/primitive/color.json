@@ -6,7 +6,10 @@
     "blush-300": { "$type": "color", "$value": "#d7a79b", "$description": "Blush ramp step 300." },
     "blush-400": { "$type": "color", "$value": "#bd8276", "$description": "Blush ramp step 400." },
     "blush-500": { "$type": "color", "$value": "#9d6359", "$description": "Blush ramp step 500." },
-    "blush-600": { "$type": "color", "$value": "#784a43", "$description": "Blush ramp step 600 (darkest)." },
+    "blush-600": { "$type": "color", "$value": "#784a43", "$description": "Blush ramp step 600." },
+    "blush-700": { "$type": "color", "$value": "#5d3833", "$description": "Blush ramp step 700." },
+    "blush-800": { "$type": "color", "$value": "#432823", "$description": "Blush ramp step 800." },
+    "blush-900": { "$type": "color", "$value": "#2b1916", "$description": "Blush ramp step 900 (darkest)." },
 
     "sage-50": { "$type": "color", "$value": "#f7f8f3", "$description": "Sage ramp step 50 (lightest)." },
     "sage-100": { "$type": "color", "$value": "#e8eadf", "$description": "Sage ramp step 100." },
@@ -14,7 +17,10 @@
     "sage-300": { "$type": "color", "$value": "#aeb997", "$description": "Sage ramp step 300." },
     "sage-400": { "$type": "color", "$value": "#8e9d75", "$description": "Sage ramp step 400." },
     "sage-500": { "$type": "color", "$value": "#6f7f58", "$description": "Sage ramp step 500." },
-    "sage-600": { "$type": "color", "$value": "#566244", "$description": "Sage ramp step 600 (darkest)." },
+    "sage-600": { "$type": "color", "$value": "#566244", "$description": "Sage ramp step 600." },
+    "sage-700": { "$type": "color", "$value": "#424b34", "$description": "Sage ramp step 700." },
+    "sage-800": { "$type": "color", "$value": "#2f3624", "$description": "Sage ramp step 800." },
+    "sage-900": { "$type": "color", "$value": "#1e2317", "$description": "Sage ramp step 900 (darkest)." },
 
     "neutral-0": { "$type": "color", "$value": "#fafaf9", "$description": "Neutral ramp step 0 (brightest surface white)." },
     "neutral-50": { "$type": "color", "$value": "#faf9f7", "$description": "Neutral ramp step 50." },

@@ -182,7 +182,7 @@ export class ArkHero extends LitElement {
     }
 
     @media (max-width: 600px) {
-      .sketchbook { gap: var(--ark-space-4); }
+      .sketchbook { gap: var(--ark-space-10); }
       .sketchbook-visual { max-width: 410px; }
     }
 

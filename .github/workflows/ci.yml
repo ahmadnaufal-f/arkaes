@@ -29,6 +29,21 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Verify preview build with cached dependencies
+        run: |
+          # Vercel can reuse the install without running workspace postinstall.
+          rm -f packages/tokens/src/styles/tokens.generated.css \
+            packages/tokens/src/generated/tokens.ts \
+            packages/tokens/src/generated/tokens.json \
+            packages/ui/src/styles/markdown.css \
+            apps/portfolio/.vercel/output/config.json
+          pnpm exec turbo run build --filter=@arkaes/portfolio --cache=local:r
+          test -s packages/tokens/src/styles/tokens.generated.css
+          test -s packages/tokens/src/generated/tokens.ts
+          test -s packages/tokens/src/generated/tokens.json
+          test -s packages/ui/src/styles/markdown.css
+          test -s apps/portfolio/.vercel/output/config.json
+
       - name: Verify built MCP component metadata
         run: pnpm --filter @arkaes/ui exec node ./scripts/verify-mcp-metadata.mjs
 

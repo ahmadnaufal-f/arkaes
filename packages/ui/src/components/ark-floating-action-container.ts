@@ -1,5 +1,6 @@
 import { css, html, LitElement } from "lit";
 import { defineElement } from "../define-element";
+import { edgeScrimStyles } from "../styles/edge-scrim";
 import { hasKeyboardFocusWithin } from "../utils/keyboard-focus";
 import { isStoryPreview } from "../utils/story-preview";
 
@@ -16,10 +17,8 @@ const SETTLE_MS = 200;
  *
  * It is the bottom-edge counterpart to ark-navigation's immersive header and
  * follows the same scroll rule: the actions step out of the way while the page
- * is moving and settle back in once it stops. The scrim behind the actions is
- * unfilled by default (see `--ark-floating-action-scrim`); when it is given a
- * fill it appears only once the page has scrolled, so a page sitting at its top
- * is left clean.
+ * is moving and settle back in once it stops. A gradient behind the actions
+ * fades in once the page has scrolled.
  *
  * The container has no opinion about what the actions are — it centres whatever
  * is slotted into it. An action that collapses itself (see ark-scroll-top) can
@@ -36,13 +35,17 @@ const SETTLE_MS = 200;
  *
  * @summary Bottom-docked row of floating actions.
  * @slot - The actions to dock. Rendered in a centred row.
- * @csspart scrim - The layer behind the actions. Unfilled by default.
+ * @csspart scrim - The layer behind the actions.
  * @cssprop [--ark-floating-action-gap=var(--ark-space-3)] - Space between
  *   actions; also what a self-collapsing action subtracts to stay centred.
  * @cssprop [--ark-floating-action-margin-block=var(--ark-space-4)] - Space above
  *   and below the row; the scrim is the row height plus these margins.
- * @cssprop [--ark-floating-action-scrim=none] - Fill under the actions. Unset
- *   for now; give it a value to paint a scrim there again.
+ * @cssprop [--ark-edge-fade-size=44px] - Distance the fade extends from the screen edge.
+ * @cssprop [--ark-edge-fade-strength=28%] - Tint percentage at the edge.
+ * @cssprop --ark-edge-fade-color - Shared tint color.
+ * @cssprop --ark-edge-fade-bg - Shared background behind the tint.
+ * @cssprop --ark-floating-action-scrim - Background behind the actions.
+ *   Defaults to a bottom-up gradient. Set to none to disable it.
  * @cssprop [--ark-floating-action-hidden-shift=8px] - How far the actions travel
  *   while hidden mid-scroll.
  */
@@ -111,10 +114,6 @@ export class ArkFloatingActionContainer extends LitElement {
     :host {
       --ark-floating-action-gap: var(--ark-space-3);
       --ark-floating-action-margin-block: var(--ark-space-4);
-      /* No fill for now — the gradient scrim read badly over real pages. The
-         layer is still here and still sized to the action row, so setting this
-         property (or styling the scrim part) puts a fill back. */
-      --ark-floating-action-scrim: none;
       --ark-floating-action-hidden-shift: 8px;
 
       align-items: center;
@@ -136,21 +135,11 @@ export class ArkFloatingActionContainer extends LitElement {
       z-index: 100;
     }
 
-    /* Sized to the host box — the row height plus both block margins — and sits
-       behind the actions on a negative z-index inside the host's own stacking
-       context. Unfilled by default — see --ark-floating-action-scrim. */
-    .scrim {
-      background: var(--ark-floating-action-scrim);
-      inset: 0;
-      opacity: 0;
-      pointer-events: none;
-      position: absolute;
-      transition: opacity var(--ark-duration-normal) var(--ark-ease-standard);
-      z-index: -1;
-    }
+    ${edgeScrimStyles}
 
-    :host([scrolled]) .scrim {
-      opacity: 1;
+    .scrim {
+      --_fade-direction: to top;
+      background: var(--ark-floating-action-scrim, var(--_edge-gradient));
     }
 
     ::slotted(*) {
