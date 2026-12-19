@@ -1,5 +1,11 @@
 # @arkaes/tokens
 
+## 1.2.0
+
+### Minor Changes
+
+- fb05ee9: Add 700, 800, and 900 shades to the blush and sage color ramps.
+
 ## 1.1.1
 
 ### Patch Changes

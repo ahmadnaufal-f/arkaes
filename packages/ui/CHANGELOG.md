@@ -1,5 +1,25 @@
 # @arkaes/ui
 
+## 1.5.0
+
+### Minor Changes
+
+- fb05ee9: Fade page content behind `ark-floating-action-container` when scrolled. Customize the bottom gradient with the shared `--ark-edge-fade-*` properties or set `--ark-floating-action-scrim` to `none` to disable it.
+- fb05ee9: Expose the `media` CSS part on `ark-media-card` so applications can give blended thumbnails a stable background throughout hover transitions.
+- fb05ee9: Expose the `menu` CSS part on `ark-navigation-mobile-menu` so applications can arrange links in a grid.
+- fb05ee9: Fade page content behind `ark-navigation-root` when scrolled. Customize the top gradient with the shared `--ark-edge-fade-*` properties or set `--ark-nav-immersive-scrim` to `none` to disable it.
+- fb05ee9: Expose the `link` and `spinner` CSS parts on `ark-nav-link` and mark its anchor as busy during navigation.
+- 4bd14e2: Add opt-in sketchbook layouts for the hero and accordion item, including persistent summary slots and optional heading semantics. Add custom properties for navigation and brand styling, and expose the navigation CTA anchor as a CSS part.
+
+  Restyle buttons for the paper-and-pencil design and add `command` and `pencil` variants. Use sans-serif navigation links throughout and show the animated pencil CTA on desktop.
+
+### Patch Changes
+
+- fb05ee9: Increase the gap between the sketchbook hero content and illustration on screens up to 600px wide.
+- 0c07497: Anchor project header visuals at the top center when they scale.
+- Updated dependencies [fb05ee9]
+  - @arkaes/tokens@1.2.0
+
 ## 1.4.0
 
 ### Minor Changes
