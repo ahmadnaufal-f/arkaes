@@ -12,9 +12,12 @@
 .sketch-skip:focus { translate: 0; }
 
 .home-sketchbook {
+  --sketch-section-gap: clamp(1.5rem, 3vw, 3rem);
   --sketch-section-padding: clamp(2.5rem, 5.25vw, 4.75rem);
   padding-top: var(--sketch-header-height);
 }
+
+.home-sketchbook > .sketch-section { margin-block-start: var(--sketch-section-gap); }
 
 .home-sketchbook [hidden] { display: none; }
 
