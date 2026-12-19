@@ -1,11 +1,12 @@
 ---
-import { HOME_INTRO_TIMING } from "../animations/home-intro-policy";
+import { HOME_INTRO_SESSION_KEY, HOME_INTRO_TIMING } from "../animations/home-intro-policy";
 ---
 
 <!-- Parser-time bootstrap: arm recovery before adding pending styling. -->
 <script
   is:inline
   data-home-intro-bootstrap
+  data-session-key={HOME_INTRO_SESSION_KEY}
   data-grid-delay-ms={HOME_INTRO_TIMING.gridDelayMs}
   data-deadline-ms={HOME_INTRO_TIMING.deadlineMs}
   data-max-grid-fade-ms={HOME_INTRO_TIMING.maxGridFadeMs}
@@ -22,7 +23,7 @@ import { HOME_INTRO_TIMING } from "../animations/home-intro-policy";
     const deadline = Number(script.dataset.deadlineMs);
     const maxGridFade = Number(script.dataset.maxGridFadeMs);
     const startedAt = performance.now();
-    const key = "arkaes:home-intro:v1";
+    const key = script.dataset.sessionKey;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const forced = matchMedia("(forced-colors: active)");
     const print = matchMedia("print");
@@ -60,12 +61,12 @@ import { HOME_INTRO_TIMING } from "../animations/home-intro-policy";
       if (registry.bootstrapClosed) return;
       registry.bootstrapExpired = true;
       if (registry.attempt?.mode === "direct") {
-        registry.attempt.release("timeout", true, false);
+        // A slow download can be ready on a later, cached visit in the same tab.
+        registry.attempt.release("timeout", false);
         return;
       }
       const root = document.querySelector("[data-home-intro-root]");
       const frame = root?.querySelector("[data-frame]");
-      if (frame && visible(frame)) consume();
       if (frame) {
         registry.bootstrapClosed = true;
         observer.disconnect();
@@ -86,7 +87,6 @@ import { HOME_INTRO_TIMING } from "../animations/home-intro-policy";
         return false;
       }
       if (registry.bootstrapExpired) {
-        consume();
         registry.bootstrapClosed = true;
         return false;
       }

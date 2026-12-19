@@ -1,11 +1,9 @@
 import type { SketchRevealController } from "./sketch-reveal";
 import {
   decideHomeIntroAt,
+  HOME_INTRO_SESSION_KEY,
   HOME_INTRO_TIMING,
-  homeIntroGridFadeMs,
 } from "./home-intro-policy";
-
-const SESSION_KEY = "arkaes:home-intro:v1";
 
 type AttemptState = "pending" | "started" | "timeout" | "failed" | "skipped" | "bypassed" | "cancelled";
 type AttemptMode = "direct" | "client";
@@ -18,9 +16,6 @@ interface HomeIntroAttempt {
   startAllowed?: boolean;
   targetUrl?: string;
   onAdmission?: () => void;
-  gridTimer: number;
-  deadlineTimer: number;
-  fadeTimer: number;
   listeners: AbortController;
   release(outcome: AttemptState, shouldConsume: boolean, fadeGrid?: boolean): void;
 }
@@ -53,7 +48,7 @@ function wasConsumed(): boolean {
   const registry = getRegistry();
   if (registry.memoryConsumed) return true;
   try {
-    return window.sessionStorage.getItem(SESSION_KEY) === "1";
+    return window.sessionStorage.getItem(HOME_INTRO_SESSION_KEY) === "1";
   } catch {
     return false;
   }
@@ -63,7 +58,7 @@ function consumeOpportunity(): void {
   const registry = getRegistry();
   registry.memoryConsumed = true;
   try {
-    window.sessionStorage.setItem(SESSION_KEY, "1");
+    window.sessionStorage.setItem(HOME_INTRO_SESSION_KEY, "1");
   } catch {
     // Keep the decision for this document when session storage is unavailable.
   }
@@ -84,14 +79,6 @@ function getEligibility(url: URL): "eligible" | "bypass" {
   return "eligible";
 }
 
-function clearGrid(root: HTMLElement): void {
-  const grid = root.querySelector<HTMLElement>("[data-home-intro-grid]");
-  if (!grid) return;
-  grid.removeAttribute("data-visible");
-  grid.removeAttribute("data-fading");
-  grid.style.removeProperty("--home-intro-grid-fade");
-}
-
 function frameIsInViewport(root: HTMLElement, viewportHeight = window.innerHeight): boolean {
   const frame = root.querySelector<HTMLElement>("[data-frame]");
   if (!frame) return false;
@@ -107,34 +94,20 @@ function makeClientAttempt(
   const startedAt = performance.now();
   const attempt: HomeIntroAttempt = {
     root,
-    mode: "client" as const,
+    mode: "client",
     startedAt,
-    state: "pending" as AttemptState,
+    state: "pending",
     startAllowed: false,
     targetUrl: new URL(navigation.to, window.location.href).href,
-    gridTimer: 0,
-    deadlineTimer: 0,
-    fadeTimer: 0,
     listeners: new AbortController(),
-    release(outcome: AttemptState, shouldConsume: boolean, fadeGrid = false) {
+    release(outcome, shouldConsume) {
       if (attempt.state !== "pending") return;
       attempt.state = outcome;
-      window.clearTimeout(attempt.gridTimer);
-      window.clearTimeout(attempt.deadlineTimer);
+      window.clearTimeout(deadlineTimer);
       attempt.listeners.abort();
       root.removeAttribute("data-home-intro-pending");
       root.removeAttribute("data-home-intro-arrival");
       if (shouldConsume) consumeOpportunity();
-
-      const grid = root.querySelector<HTMLElement>("[data-home-intro-grid]");
-      const fadeMs = homeIntroGridFadeMs(performance.now() - startedAt);
-      if (fadeGrid && grid?.hasAttribute("data-visible") && fadeMs > 0) {
-        grid.style.setProperty("--home-intro-grid-fade", `${fadeMs}ms`);
-        grid.setAttribute("data-fading", "");
-        attempt.fadeTimer = window.setTimeout(() => clearGrid(root), fadeMs);
-      } else {
-        clearGrid(root);
-      }
 
       if (registry.attempt === attempt) registry.attempt = undefined;
     },
@@ -142,17 +115,7 @@ function makeClientAttempt(
 
   // Register the fallback before applying the pending attribute. This is the
   // route-arrival counterpart to the head bootstrap's parser-time watchdog.
-  attempt.deadlineTimer = window.setTimeout(() => {
-    const remaining = HOME_INTRO_TIMING.deadlineMs - (performance.now() - startedAt);
-    if (remaining > 0) {
-      attempt.deadlineTimer = window.setTimeout(
-        () => attempt.release("timeout", true, false),
-        remaining,
-      );
-      return;
-    }
-    attempt.release("timeout", true, false);
-  }, HOME_INTRO_TIMING.deadlineMs);
+  const deadlineTimer = window.setTimeout(() => attempt.release("timeout", false), HOME_INTRO_TIMING.deadlineMs);
   registry.attempt = attempt;
 
   const skip = () => attempt.release("skipped", true, false);
@@ -195,14 +158,10 @@ function makeClientAttempt(
       attempt.release("bypassed", false, false);
       return;
     }
+    // Astro executes the incoming page's modules after the swap. The pending
+    // sheet remains in place until readiness or the same deadline as a direct load.
     attempt.startAllowed = true;
     attempt.onAdmission?.();
-    // The first client-rendered paint is the only period in which a pristine
-    // image may be held. If the controller is not ready now, expose it before
-    // the browser paints and don't surprise the visitor later.
-    requestAnimationFrame(() => {
-      if (attempt.state === "pending") attempt.release("skipped", true, false);
-    });
   }, { once: true, signal: attempt.listeners.signal });
 
   return attempt;
@@ -267,7 +226,7 @@ export function mountHomeIntro(
     const decision = decideHomeIntroAt(elapsed, readiness);
     if (decision === "timeout") {
       cleanupRetry();
-      attempt.release("timeout", true, false);
+      attempt.release("timeout", false);
       return;
     }
     if (!attempt.startAllowed && attempt.mode === "client") return;
