@@ -19,6 +19,10 @@ ark-navigation-root.sketch-header {
   width: auto;
 }
 
+body:has(ark-project-header) ark-navigation-root.sketch-header::part(scrim) {
+  display: none;
+}
+
 ark-navigation-root.sketch-header:not([scrolled]) {
   --ark-nav-header-height: var(--sketch-header-height);
   background: var(--ark-color-bg) var(--sketch-grain) repeat;
