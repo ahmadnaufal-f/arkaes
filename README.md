@@ -103,6 +103,10 @@ Primitives:
 - `ark-brand-logo`
 - `ark-button`
 - `ark-checkbox`
+- `ark-chip`
+- `ark-dropdown`
+- `ark-dropdown-option`
+- `ark-empty`
 - `ark-input`
 - `ark-radio`
 - `ark-radio-group`
@@ -111,6 +115,9 @@ Primitives:
 
 Components:
 
+- `ark-accordion`
+- `ark-accordion-item`
+- `ark-breadcrumbs`
 - `ark-card`
 - `ark-card-header`
 - `ark-card-title`
@@ -118,6 +125,8 @@ Components:
 - `ark-card-action`
 - `ark-card-content`
 - `ark-card-footer`
+- `ark-carousel`
+- `ark-cursor`
 - `ark-dialog-root`
 - `ark-dialog-trigger`
 - `ark-dialog-portal`
@@ -126,7 +135,9 @@ Components:
 - `ark-dialog-title`
 - `ark-dialog-description`
 - `ark-dialog-close`
+- `ark-floating-action-container`
 - `ark-hero`
+- `ark-markdown`
 - `ark-navigation-root`
 - `ark-navigation-brand`
 - `ark-navigation-links`
@@ -134,10 +145,16 @@ Components:
 - `ark-navigation-cta`
 - `ark-navigation-mobile-toggle`
 - `ark-navigation-mobile-menu`
+- `ark-scroll-top`
+- `ark-table-of-contents`
+- `ark-toast`
+- `ark-toaster`
 
 Patterns:
 
 - `ark-media-card`
+- `ark-page-header`
+- `ark-project-header`
 
 For smaller imports, consumers can use subpaths such as `@arkaes/ui/primitives/ark-button`
 or `@arkaes/ui/components/ark-card`. Patterns are available through subpaths such as

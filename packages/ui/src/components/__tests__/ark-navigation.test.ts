@@ -179,6 +179,35 @@ describe("ArkNavigationRoot immersive mode", () => {
     expect(root.immersiveHidden).toBe(true);
   });
 
+  it("keeps the pills until both the bar and drawer transitions finish", async () => {
+    const { root } = mountRoot();
+    const drawer = document.createElement("ark-navigation-mobile-menu");
+    root.append(drawer);
+    scrollTo(NAV_HEIGHT + 200);
+    await root.updateComplete;
+
+    class Transition {
+      finish!: () => void;
+      finished = new Promise<void>((resolve) => { this.finish = resolve; });
+    }
+    const bar = new Transition();
+    const panel = new Transition();
+    vi.stubGlobal("CSSTransition", Transition);
+    try {
+      root.getAnimations = () => [bar as unknown as Animation];
+      drawer.getAnimations = () => [panel as unknown as Animation];
+      root.menuOpen = true;
+      await root.updateComplete;
+      bar.finish();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(root.hasAttribute("data-menu-opening")).toBe(true);
+      panel.finish();
+      await vi.waitFor(() => expect(root.hasAttribute("data-menu-opening")).toBe(false));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("does not hide the floating elements when a scroll event carries no movement", () => {
     vi.useFakeTimers();
     const { root } = mountRoot();
@@ -189,6 +218,35 @@ describe("ArkNavigationRoot immersive mode", () => {
 
     window.dispatchEvent(new Event("scroll"));
     expect(root.immersiveHidden).toBe(false);
+  });
+
+  it("returns the pills on a full reveal and keeps them visible on further upward scrolls", () => {
+    vi.useFakeTimers();
+    const { root } = mountRoot();
+    const header = document.createElement("ark-project-header");
+    root.after(header);
+    const notify = () => document.dispatchEvent(new Event("ark-project-header:visibility-change"));
+
+    scrollTo(900);
+    vi.advanceTimersByTime(300);
+    scrollTo(800);
+    expect(root.immersiveHidden).toBe(true);
+    header.setAttribute("data-fully-visible", "");
+    notify();
+    expect(root.immersiveHidden).toBe(false);
+
+    scrollTo(700);
+    vi.advanceTimersByTime(300);
+    scrollTo(600);
+    expect(root.immersiveHidden).toBe(false);
+    scrollTo(650);
+    expect(root.immersiveHidden).toBe(true);
+
+    header.remove();
+    notify();
+    vi.advanceTimersByTime(300);
+    scrollTo(550);
+    expect(root.immersiveHidden).toBe(true);
   });
 
   it("shows the floating elements again when the mobile menu opens mid-scroll", () => {

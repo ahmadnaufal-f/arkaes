@@ -37,15 +37,17 @@ under a dark gradient that reaches 28% opacity at the top.
 Set `--ark-nav-immersive-scrim` to any CSS background or `none` to disable it. While the
 page is moving the pills tuck away — the scrim stays put, since it is the
 backdrop the content travels under — and they settle back in shortly after
-scrolling stops.
+scrolling stops. On pages with an `ark-project-header`, the pills also return
+as soon as the header slides fully into view. Further upward scrolling keeps
+them visible until the user scrolls down again.
+
 Opening the mobile menu suspends immersive mode so the drawer has a solid bar to
 hang off. Keyboard focus inside the header holds the pills open, so a scroll
 triggered by tabbing never hides the control the focus ring is on.
 
 While the pills are tucked away the root publishes `--ark-nav-chrome-away: 1` on
 `:root` (`0` the rest of the time), so other fixed chrome can travel with them
-instead of holding room for pills that have stepped aside. `ark-project-header`
-consumes it to pull its own clearance up while the page is moving.
+instead of holding room for pills that have stepped aside.
 
 The pills sit on `--ark-shadow-md` rather than the `--ark-shadow-float` the
 bottom dock uses: they share the top of the screen with `ark-project-header`,

@@ -1,9 +1,30 @@
 import { css, html, LitElement, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { defineElement } from "../define-element";
 
-const HEADING_SELECTOR = "h2[id], h3[id], h4[id], h5[id], h6[id]";
+const HEADING_TAGS = "h2, h3, h4, h5, h6";
+const HEADING_SELECTOR = `:is(${HEADING_TAGS})[id]`;
 const EXCLUDED_ANCESTOR = "ark-accordion, ark-accordion-item, [hidden], [aria-hidden='true']";
 const COMPACT_VIEWPORT = "(max-width: 900px)";
+
+function containsHeading(node: Node) {
+  return node instanceof Element &&
+    (node.matches(HEADING_SELECTOR) || node.querySelector(HEADING_SELECTOR) !== null);
+}
+
+function affectsOutline(record: MutationRecord) {
+  const { target } = record;
+  if (record.type === "attributes") {
+    // Removing an ID makes the heading stop matching HEADING_SELECTOR.
+    if (record.attributeName === "id") return target instanceof Element && target.matches(HEADING_TAGS);
+    return containsHeading(target);
+  }
+
+  // Text edits and inline markup changes can rename an existing heading.
+  const element = target instanceof Element ? target : target.parentElement;
+  if (element?.closest(HEADING_SELECTOR)) return true;
+  return Array.from(record.addedNodes).some(containsHeading)
+    || Array.from(record.removedNodes).some(containsHeading);
+}
 
 interface OutlineEntry {
   heading: HTMLElement;
@@ -199,7 +220,11 @@ export class ArkTableOfContents extends LitElement {
     this._resize?.disconnect();
     this._content = this.ownerDocument.getElementById(this.contentId);
     if (this._content) {
-      this._mutations ??= new MutationObserver(this._collectHeadings);
+      this._mutations ??= new MutationObserver((records) => {
+        if (records.some(affectsOutline)) this._collectHeadings();
+        // Other edits can shift headings without changing the article height.
+        else this._scheduleActive();
+      });
       this._mutations.observe(this._content, {
         attributeFilter: ["id", "hidden", "aria-hidden"],
         characterData: true,

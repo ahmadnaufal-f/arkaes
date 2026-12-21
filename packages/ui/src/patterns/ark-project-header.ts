@@ -27,20 +27,6 @@ let scrollAnchoringRoot: HTMLElement | null = null;
 let previousOverflowAnchor = "";
 let previousOverflowAnchorPriority = "";
 
-/** An element's current translateY in px, 0 when it is not transformed. */
-function translateYOf(el: HTMLElement): number {
-  const transform = getComputedStyle(el).transform;
-  if (!transform || transform === "none") return 0;
-  // Absent in a DOM shim; a test environment has no layout to correct for.
-  if (typeof DOMMatrixReadOnly === "undefined") return 0;
-  try {
-    return new DOMMatrixReadOnly(transform).f;
-  } catch {
-    // An unparseable transform is not worth failing a scroll frame over.
-    return 0;
-  }
-}
-
 /**
  * ArkProjectHeader is the hero header shown at the top of a case study or
  * project detail page. A meta column (eyebrow, tags, title) sits beside a large
@@ -64,16 +50,10 @@ function translateYOf(el: HTMLElement): number {
  *
  * While pinned it publishes its bottom edge on `:root` as
  * `--ark-project-header-pinned-bottom` (`0px` when not pinned) so page CSS can
- * keep in-page scrolling clear of it. That edge is the one the header rests at,
- * transform excluded — see `_chromeTravel`.
+ * keep in-page scrolling clear of it even when scrolling up reveals it.
  *
- * The pinned hero travels with the site chrome instead of sitting under a gap
- * where it used to be: while `ark-navigation` has its immersive pills tucked
- * away mid-scroll it publishes `--ark-nav-chrome-away: 1`, and the hero rides up
- * by the clearance it holds for those pills, less its own end padding so the
- * travelled header stays evenly padded. The reader gets that band back until
- * scrolling stops. Pages without an immersive header never see the flag and
- * never move.
+ * The pinned hero slides offscreen on downward scroll and returns on upward
+ * scroll. The host exposes data-offscreen once the hero leaves the viewport.
  *
  * @summary Sticky project / case-study header.
  * @slot breadcrumbs - Optional breadcrumb navigation above the eyebrow.
@@ -102,8 +82,12 @@ export class ArkProjectHeader extends LitElement {
   private _hero: HTMLElement | null = null;
   private _visualEl: HTMLElement | null = null;
   private _stuck = false;
+  private _lastScrollY = 0;
+  private _visibilityObserver: IntersectionObserver | null = null;
   private _ticking = false;
   private _heroResize: ResizeObserver | null = null;
+  private _heroHeight = 0;
+  private _stickTop = 0;
   private _publishedPinnedBottom = -1;
 
   static override styles = css`
@@ -120,24 +104,6 @@ export class ArkProjectHeader extends LitElement {
          The scrim under that row fades out at its own bottom edge, so the title
          only has to clear the row itself, not the gradient. */
       --_chrome-clearance: var(--ark-project-header-chrome-clearance, 76px);
-      /* 1 while ark-navigation has tucked its immersive pills away mid-scroll,
-         0 otherwise; 0 on a page whose header never goes immersive, or has no
-         ark-navigation at all. Multiplied into the travel below rather than
-         branched on, since a custom property cannot be tested in a selector. */
-      --_chrome-away: var(--ark-nav-chrome-away, 0);
-      /* The pinned hero's end padding. Named because the travel below is
-         measured against it. */
-      --_stuck-padding-end: var(--ark-space-5);
-      /* How far the pinned hero rides up while the pills are away. The
-         clearance is room held for chrome that is no longer there, so it is
-         what there is to reclaim — but not all of it: stopping short by the
-         hero's own end padding leaves the title in a band matching the one
-         under it, so the travelled header reads as evenly padded rather than
-         as a title shoved against the top edge. */
-      --_chrome-travel: calc(
-        var(--_chrome-away) *
-          (var(--_chrome-clearance) - var(--_stuck-padding-end))
-      );
       /* Applied only while pinned: past this many lines the header eats the
          reading area it is supposed to be labelling. */
       --_title-lines: var(--ark-project-header-title-lines, 2);
@@ -172,24 +138,22 @@ export class ArkProjectHeader extends LitElement {
       top: var(--_stick-top);
       z-index: 10;
       transition:
-        padding var(--ark-duration-slow) var(--ark-ease-standard),
-        min-height var(--ark-duration-slow) var(--ark-ease-standard),
-        /* Not the slow duration the collapse uses: this one has to leave and
-           arrive with the nav pills, so it borrows their timing exactly. */
-        transform var(--ark-duration-normal) var(--ark-ease-standard);
+        padding var(--ark-duration-normal) var(--ark-ease-standard),
+        min-height var(--ark-duration-normal) var(--ark-ease-standard),
+        /* On a jump to the top, bring the hero back before it finishes expanding. */
+        transform var(--ark-duration-fast) var(--ark-ease-standard);
     }
 
-    /* Stuck: collapse the vertical padding (and the min-height so the shrink is
-       actually visible) for a compact, pinned header.
-
-       Only the pinned hero travels. Unpinned it is the top of the page rather
-       than chrome sitting over the article, so there is no clearance to reclaim
-       and nothing above it to move with. */
     .hero.is-stuck {
       min-height: 0;
-      padding-block: var(--_chrome-clearance) var(--_stuck-padding-end);
+      padding-block: var(--_chrome-clearance) var(--ark-space-5);
       box-shadow: var(--ark-shadow-md);
-      transform: translateY(calc(-1 * var(--_chrome-travel)));
+      transition-duration: var(--ark-duration-normal);
+    }
+
+    .hero.is-stuck.is-hidden {
+      transform: translateY(calc(-100% - var(--_stick-top)));
+      box-shadow: none;
     }
 
     /* Visual illustration: a faint, background-less watermark beside the meta. */
@@ -199,7 +163,7 @@ export class ArkProjectHeader extends LitElement {
       flex: 1;
       pointer-events: none;
       height: var(--_visual-collapsed-h, auto);
-      transition: height var(--ark-duration-slow) var(--ark-ease-standard);
+      transition: height var(--ark-duration-normal) var(--ark-ease-standard);
     }
 
     /* The faded opacity must live on the thumbnail itself — the element that
@@ -212,7 +176,7 @@ export class ArkProjectHeader extends LitElement {
       opacity: 0.5;
       transform: scale(var(--_visual-scale, 1));
       transform-origin: top center;
-      transition: transform var(--ark-duration-slow) var(--ark-ease-standard);
+      transition: transform var(--ark-duration-normal) var(--ark-ease-standard);
     }
 
     .meta {
@@ -230,8 +194,8 @@ export class ArkProjectHeader extends LitElement {
       display: grid;
       grid-template-rows: 1fr;
       transition:
-        grid-template-rows var(--ark-duration-slow) var(--ark-ease-standard),
-        opacity var(--ark-duration-slow) var(--ark-ease-standard);
+        grid-template-rows var(--ark-duration-normal) var(--ark-ease-standard),
+        opacity var(--ark-duration-normal) var(--ark-ease-standard);
     }
 
     .meta-collapse-inner {
@@ -372,10 +336,16 @@ export class ArkProjectHeader extends LitElement {
     this._restoreScrollAnchoring();
     this._heroResize?.disconnect();
     this._heroResize = null;
+    this._visibilityObserver?.disconnect();
+    this._visibilityObserver = null;
+    this.removeAttribute("data-offscreen");
+    this._setFullyVisible(false);
     if (pinnedBottomOwner === this._ownerToken) {
       document.documentElement.style.removeProperty(PINNED_BOTTOM_PROP);
       pinnedBottomOwner = null;
     }
+    this._heroHeight = 0;
+    this._stickTop = 0;
     this._publishedPinnedBottom = -1;
     this._sentinel = null;
     this._hero = null;
@@ -392,14 +362,45 @@ export class ArkProjectHeader extends LitElement {
     window.removeEventListener("scroll", this._onScroll);
     window.addEventListener("scroll", this._onScroll, { passive: true });
 
-    // Scrolling alone doesn't tell us the hero's height: it collapses over a
-    // transition once stuck, and reflows on resize or when the title rewraps.
-    // Observing it keeps the published edge honest between scroll frames.
+    // Border boxes include the animated padding but exclude the slide transform.
+    // The sentinel's height tracks the configured sticky inset, even on resize.
     this._heroResize?.disconnect();
-    this._heroResize = new ResizeObserver(this._publishPinnedBottom);
-    this._heroResize.observe(this._hero);
+    this._heroResize = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const size = entry.borderBoxSize[0]?.blockSize;
+        if (size === undefined) continue;
+        if (entry.target === this._hero) this._heroHeight = size;
+        if (entry.target === this._sentinel) this._stickTop = size;
+      }
+      this._publishPinnedBottom();
+    });
+    this._heroResize.observe(this._hero, { box: "border-box" });
+    this._heroResize.observe(this._sentinel, { box: "border-box" });
 
+    // Track actual visibility through reversals and reduced-motion transitions.
+    // An edge touching the viewport can still count as intersecting.
+    this._visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries.at(-1);
+        if (!entry || entry.target !== this._hero) return;
+        this.toggleAttribute("data-offscreen", entry.intersectionRatio === 0);
+        this._setFullyVisible(entry.intersectionRatio === 1);
+      },
+      { threshold: [Number.EPSILON, 1] },
+    );
+    this._visibilityObserver.observe(this._hero);
+
+    this._lastScrollY = window.scrollY;
+    this._hero.classList.remove("is-hidden");
     this._update();
+  }
+
+  // Notify the navigation on the final frame of a reveal, even if the user
+  // keeps scrolling. The document also receives the change on disconnection.
+  private _setFullyVisible(visible: boolean) {
+    if (this.hasAttribute("data-fully-visible") === visible) return;
+    this.toggleAttribute("data-fully-visible", visible);
+    this.ownerDocument.dispatchEvent(new Event("ark-project-header:visibility-change"));
   }
 
   /**
@@ -410,9 +411,9 @@ export class ArkProjectHeader extends LitElement {
    * watermark, ~52px once the visual is dropped below 860px, and more again when
    * the title wraps. `0px` while unpinned leaves consumers on their own floor.
    */
-  private _publishPinnedBottom = () => {
+  private _publishPinnedBottom() {
     if (!this._hero) return;
-    const bottom = this._stuck ? this._restingBottom(this._hero) : 0;
+    const bottom = this._stuck ? Math.round(this._stickTop + this._heroHeight) : 0;
     if (
       bottom === this._publishedPinnedBottom &&
       pinnedBottomOwner === this._ownerToken
@@ -426,23 +427,6 @@ export class ArkProjectHeader extends LitElement {
       PINNED_BOTTOM_PROP,
       `${bottom}px`,
     );
-  };
-
-  /**
-   * The hero's bottom edge with the mid-scroll chrome travel taken back out, so
-   * the published edge is where the header comes to rest rather than where it
-   * happens to be while the page is moving. That travel ends on the nav's settle
-   * timer, with no scroll event behind it to publish again, so an edge sampled
-   * mid-travel would stand uncorrected and a consumer offsetting against it
-   * would park content under the header once it settled back.
-   *
-   * The offset is read off the computed transform rather than recomputed from
-   * the clearance: that is exact whatever unit the clearance is authored in, and
-   * mid-transition it carries the same offset the rect already has, so the two
-   * cancel wherever in the travel it is sampled.
-   */
-  private _restingBottom(hero: HTMLElement): number {
-    return Math.round(hero.getBoundingClientRect().bottom - translateYOf(hero));
   }
 
   // Collapsing the pinned hero shrinks its in-flow box above the viewport. With
@@ -509,7 +493,9 @@ export class ArkProjectHeader extends LitElement {
     // position: it goes negative by exactly the distance scrolled past it.
     const bottom = this._sentinel.getBoundingClientRect().bottom;
     const engageAt = -ArkProjectHeader._COLLAPSE_AFTER;
-    if (!this._stuck && bottom <= engageAt) {
+    const wasStuck = this._stuck;
+    const collapsing = !wasStuck && bottom <= engageAt;
+    if (collapsing) {
       this._stuck = true;
 
       const thumbnail = this.querySelector('[slot="visual"]');
@@ -531,9 +517,18 @@ export class ArkProjectHeader extends LitElement {
       this._hero.classList.remove("is-stuck");
     }
 
-    // Pinning is a position change, not a size change, so the ResizeObserver
-    // does not see it — publish from the scroll frame too.
-    this._publishPinnedBottom();
+    // Accumulate fractional movement so smooth-scroll jitter cannot flip direction.
+    const y = Math.max(0, window.scrollY);
+    const delta = y - this._lastScrollY;
+    if (!this._stuck || collapsing || Math.abs(delta) >= 2) {
+      this._hero.classList.toggle("is-hidden", this._stuck && delta > 0);
+      this._lastScrollY = y;
+    }
+
+    // Pinning can change without a resize. Reuse the last measured sizes.
+    if (wasStuck !== this._stuck || this._publishedPinnedBottom === -1) {
+      this._publishPinnedBottom();
+    }
   };
 
   override render() {

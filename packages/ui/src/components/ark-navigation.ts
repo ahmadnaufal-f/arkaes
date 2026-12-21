@@ -42,8 +42,7 @@ const MOBILE_BREAKPOINT_PX = 900;
  * Custom property published on `:root` carrying `1` while the immersive pills
  * are tucked away mid-scroll and `0` the rest of the time. It is what lets other
  * fixed chrome move with the header instead of holding room for pills that have
- * stepped aside — see `ark-project-header`, which pulls its own clearance up by
- * exactly this flag. A page with no immersive header never writes it, and the
+ * stepped aside. A page with no immersive header never writes it, and the
  * `0` fallback leaves consumers where they were.
  */
 const CHROME_AWAY_PROP = "--ark-nav-chrome-away";
@@ -68,7 +67,8 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
  * It also drives *immersive mode* (the One UI trick): once the page has
  * scrolled past the resting height of the bar, the bar itself dissolves and its
  * children float free as separate pills. While the page is moving the pills step
- * out of the way, and they settle back in once scrolling stops. This runs at
+ * out of the way and return when scrolling stops or the project header finishes
+ * sliding back into view. Further upward scrolling leaves them visible. This runs at
  * every viewport width — on a desktop the links ride in a pill of their own
  * between the brand and the CTA; below the links' own 900px breakpoint they are
  * already gone and the hamburger pill takes their place.
@@ -84,8 +84,7 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
  *
  * While the pills are tucked away it publishes `--ark-nav-chrome-away: 1` on
  * `:root` (`0` otherwise), so other fixed chrome can travel with them rather
- * than hold room for pills that have stepped aside — `ark-project-header` pulls
- * its own clearance up by exactly that flag.
+ * than hold room for pills that have stepped aside.
  *
  * @summary Fixed site header with condensed and immersive scroll states.
  * @csspart scrim - The layer behind the scrolled header.
@@ -150,6 +149,7 @@ export class ArkNavigationRoot extends LitElement {
    */
   private _navHeight = DEFAULT_NAV_HEIGHT_PX;
   private _lastScrollY = 0;
+  private _projectHeaderVisible = false;
   private _settleTimer: number | null = null;
 
   /** This instance's stand-in for `this` in {@link chromeAwayOwner}. */
@@ -182,6 +182,7 @@ export class ArkNavigationRoot extends LitElement {
       // the finger that just opened the menu.
       if (val) this.immersiveHidden = false;
       this._syncChildren();
+      void this._syncOpeningPills();
       this._handleScrollLock(val);
       this._handleMenuFocus(val);
     }
@@ -353,7 +354,11 @@ export class ArkNavigationRoot extends LitElement {
       /* The bar is see-through now, so it must not swallow taps meant for the
          page underneath. The pills opt back in below. */
       pointer-events: none;
+    }
 
+    /* Let the bar fill in behind the pills before removing their chrome. */
+    :host([immersive]:not([menu-open])),
+    :host([immersive][data-menu-opening]) {
       & ::slotted(ark-navigation-brand),
       & ::slotted(ark-navigation-links),
       & ::slotted(ark-navigation-mobile-toggle),
@@ -502,6 +507,8 @@ export class ArkNavigationRoot extends LitElement {
     this.addEventListener("focusin", this._handleFocusIn);
     window.addEventListener("resize", this._handleResize, { passive: true });
     document.addEventListener("keydown", this._handleKeyDown);
+    document.addEventListener("ark-project-header:visibility-change", this._syncProjectHeader);
+    this._syncProjectHeader();
     // Seed the baseline so a page restored mid-document doesn't read as a scroll.
     this._lastScrollY = window.scrollY;
     this._handleScroll();
@@ -513,6 +520,7 @@ export class ArkNavigationRoot extends LitElement {
     this.removeEventListener("focusin", this._handleFocusIn);
     window.removeEventListener("resize", this._handleResize);
     document.removeEventListener("keydown", this._handleKeyDown);
+    document.removeEventListener("ark-project-header:visibility-change", this._syncProjectHeader);
     this._clearSettleTimer();
     this._handleScrollLock(false);
     if (chromeAwayOwner === this._ownerToken) {
@@ -583,20 +591,30 @@ export class ArkNavigationRoot extends LitElement {
     if (height > 0) this._navHeight = height;
   }
 
+  // Query only on visibility changes, including header swaps during navigation.
+  private _syncProjectHeader = () => {
+    this._projectHeaderVisible = !!document.querySelector("ark-project-header[data-fully-visible]");
+    if (this._projectHeaderVisible) {
+      this._clearSettleTimer();
+      this.immersiveHidden = false;
+    }
+  };
+
   private _syncImmersive(y: number) {
+    const scrollingUp = y < this._lastScrollY;
     const moved = y !== this._lastScrollY;
     this._lastScrollY = y;
 
     this.immersive = y > this._navHeight;
 
-    if (!this.immersive || this.menuOpen) {
+    if (!this.immersive || this.menuOpen || (scrollingUp && this._projectHeaderVisible)) {
       this._clearSettleTimer();
       this.immersiveHidden = false;
       return;
     }
 
-    // The floating elements are only in the way while the page is actually
-    // moving, so any scroll tucks them and the settle timer brings them back.
+    // A downward scroll starts hiding the pills with the hero, before the
+    // intersection callback reports that the hero has left its resting position.
     // Tabbing through the header scrolls the page too, and hiding the control
     // the focus ring is on would leave the keyboard user with nothing to look at.
     if (!moved || this._hasKeyboardFocus()) return;
@@ -716,6 +734,28 @@ export class ArkNavigationRoot extends LitElement {
       this._previouslyFocused.focus();
     }
     this._previouslyFocused = null;
+  }
+
+  private _menuChange = 0;
+
+  private async _syncOpeningPills() {
+    const change = ++this._menuChange;
+    const opening = this.menuOpen && this.immersive;
+    this.toggleAttribute("data-menu-opening", opening);
+    if (!opening) return;
+
+    // Read the actual transitions after Lit reflects both menu-open attributes.
+    // The portfolio replaces the drawer slide with a clip-path reveal.
+    const drawer = this.querySelector("ark-navigation-mobile-menu");
+    await Promise.all([this.updateComplete, drawer?.updateComplete]);
+    if (change !== this._menuChange) return;
+    const transitions = [
+      ...this.getAnimations(),
+      ...(drawer?.getAnimations() ?? []),
+    ].filter((animation) => animation instanceof CSSTransition);
+    await Promise.allSettled(transitions.map((animation) => animation.finished));
+    // A cancelled opening must not remove a later opening's pills.
+    if (change === this._menuChange) this.removeAttribute("data-menu-opening");
   }
 
   private _syncChildren() {
