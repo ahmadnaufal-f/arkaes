@@ -27,20 +27,6 @@ let scrollAnchoringRoot: HTMLElement | null = null;
 let previousOverflowAnchor = "";
 let previousOverflowAnchorPriority = "";
 
-/** An element's current translateY in px, 0 when it is not transformed. */
-function translateYOf(el: HTMLElement): number {
-  const transform = getComputedStyle(el).transform;
-  if (!transform || transform === "none") return 0;
-  // Absent in a DOM shim; a test environment has no layout to correct for.
-  if (typeof DOMMatrixReadOnly === "undefined") return 0;
-  try {
-    return new DOMMatrixReadOnly(transform).f;
-  } catch {
-    // An unparseable transform is not worth failing a scroll frame over.
-    return 0;
-  }
-}
-
 /**
  * ArkProjectHeader is the hero header shown at the top of a case study or
  * project detail page. A meta column (eyebrow, tags, title) sits beside a large
@@ -100,6 +86,8 @@ export class ArkProjectHeader extends LitElement {
   private _visibilityObserver: IntersectionObserver | null = null;
   private _ticking = false;
   private _heroResize: ResizeObserver | null = null;
+  private _heroHeight = 0;
+  private _stickTop = 0;
   private _publishedPinnedBottom = -1;
 
   static override styles = css`
@@ -355,6 +343,8 @@ export class ArkProjectHeader extends LitElement {
       document.documentElement.style.removeProperty(PINNED_BOTTOM_PROP);
       pinnedBottomOwner = null;
     }
+    this._heroHeight = 0;
+    this._stickTop = 0;
     this._publishedPinnedBottom = -1;
     this._sentinel = null;
     this._hero = null;
@@ -371,12 +361,20 @@ export class ArkProjectHeader extends LitElement {
     window.removeEventListener("scroll", this._onScroll);
     window.addEventListener("scroll", this._onScroll, { passive: true });
 
-    // Scrolling alone doesn't tell us the hero's height: it collapses over a
-    // transition once stuck, and reflows on resize or when the title rewraps.
-    // Observing it keeps the published edge honest between scroll frames.
+    // Border boxes include the animated padding but exclude the slide transform.
+    // The sentinel's height tracks the configured sticky inset, even on resize.
     this._heroResize?.disconnect();
-    this._heroResize = new ResizeObserver(this._publishPinnedBottom);
-    this._heroResize.observe(this._hero);
+    this._heroResize = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const size = entry.borderBoxSize[0]?.blockSize;
+        if (size === undefined) continue;
+        if (entry.target === this._hero) this._heroHeight = size;
+        if (entry.target === this._sentinel) this._stickTop = size;
+      }
+      this._publishPinnedBottom();
+    });
+    this._heroResize.observe(this._hero, { box: "border-box" });
+    this._heroResize.observe(this._sentinel, { box: "border-box" });
 
     // Track actual visibility through reversals and reduced-motion transitions.
     // An edge touching the viewport can still count as intersecting.
@@ -402,9 +400,9 @@ export class ArkProjectHeader extends LitElement {
    * watermark, ~52px once the visual is dropped below 860px, and more again when
    * the title wraps. `0px` while unpinned leaves consumers on their own floor.
    */
-  private _publishPinnedBottom = () => {
+  private _publishPinnedBottom() {
     if (!this._hero) return;
-    const bottom = this._stuck ? this._restingBottom(this._hero) : 0;
+    const bottom = this._stuck ? Math.round(this._stickTop + this._heroHeight) : 0;
     if (
       bottom === this._publishedPinnedBottom &&
       pinnedBottomOwner === this._ownerToken
@@ -418,11 +416,6 @@ export class ArkProjectHeader extends LitElement {
       PINNED_BOTTOM_PROP,
       `${bottom}px`,
     );
-  };
-
-  // Keep anchor offsets stable even if the scroll itself reveals the header.
-  private _restingBottom(hero: HTMLElement): number {
-    return Math.round(hero.getBoundingClientRect().bottom - translateYOf(hero));
   }
 
   // Collapsing the pinned hero shrinks its in-flow box above the viewport. With
@@ -489,7 +482,8 @@ export class ArkProjectHeader extends LitElement {
     // position: it goes negative by exactly the distance scrolled past it.
     const bottom = this._sentinel.getBoundingClientRect().bottom;
     const engageAt = -ArkProjectHeader._COLLAPSE_AFTER;
-    const collapsing = !this._stuck && bottom <= engageAt;
+    const wasStuck = this._stuck;
+    const collapsing = !wasStuck && bottom <= engageAt;
     if (collapsing) {
       this._stuck = true;
 
@@ -520,9 +514,10 @@ export class ArkProjectHeader extends LitElement {
       this._lastScrollY = y;
     }
 
-    // Pinning is a position change, not a size change, so the ResizeObserver
-    // does not see it — publish from the scroll frame too.
-    this._publishPinnedBottom();
+    // Pinning can change without a resize. Reuse the last measured sizes.
+    if (wasStuck !== this._stuck || this._publishedPinnedBottom === -1) {
+      this._publishPinnedBottom();
+    }
   };
 
   override render() {
