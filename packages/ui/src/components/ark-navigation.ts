@@ -180,6 +180,7 @@ export class ArkNavigationRoot extends LitElement {
       // the finger that just opened the menu.
       if (val) this.immersiveHidden = false;
       this._syncChildren();
+      void this._syncOpeningPills();
       this._handleScrollLock(val);
       this._handleMenuFocus(val);
     }
@@ -351,7 +352,11 @@ export class ArkNavigationRoot extends LitElement {
       /* The bar is see-through now, so it must not swallow taps meant for the
          page underneath. The pills opt back in below. */
       pointer-events: none;
+    }
 
+    /* Let the bar fill in behind the pills before removing their chrome. */
+    :host([immersive]:not([menu-open])),
+    :host([immersive][data-menu-opening]) {
       & ::slotted(ark-navigation-brand),
       & ::slotted(ark-navigation-links),
       & ::slotted(ark-navigation-mobile-toggle),
@@ -714,6 +719,28 @@ export class ArkNavigationRoot extends LitElement {
       this._previouslyFocused.focus();
     }
     this._previouslyFocused = null;
+  }
+
+  private _menuChange = 0;
+
+  private async _syncOpeningPills() {
+    const change = ++this._menuChange;
+    const opening = this.menuOpen && this.immersive;
+    this.toggleAttribute("data-menu-opening", opening);
+    if (!opening) return;
+
+    // Read the actual transitions after Lit reflects both menu-open attributes.
+    // The portfolio replaces the drawer slide with a clip-path reveal.
+    const drawer = this.querySelector("ark-navigation-mobile-menu");
+    await Promise.all([this.updateComplete, drawer?.updateComplete]);
+    if (change !== this._menuChange) return;
+    const transitions = [
+      ...this.getAnimations(),
+      ...(drawer?.getAnimations() ?? []),
+    ].filter((animation) => animation instanceof CSSTransition);
+    await Promise.allSettled(transitions.map((animation) => animation.finished));
+    // A cancelled opening must not remove a later opening's pills.
+    if (change === this._menuChange) this.removeAttribute("data-menu-opening");
   }
 
   private _syncChildren() {
