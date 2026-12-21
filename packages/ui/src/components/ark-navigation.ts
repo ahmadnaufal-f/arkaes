@@ -67,7 +67,8 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
  * It also drives *immersive mode* (the One UI trick): once the page has
  * scrolled past the resting height of the bar, the bar itself dissolves and its
  * children float free as separate pills. While the page is moving the pills step
- * out of the way, and they settle back in once scrolling stops. This runs at
+ * out of the way and return when scrolling stops or the project header finishes
+ * sliding back into view. Further upward scrolling leaves them visible. This runs at
  * every viewport width — on a desktop the links ride in a pill of their own
  * between the brand and the CTA; below the links' own 900px breakpoint they are
  * already gone and the hamburger pill takes their place.
@@ -148,6 +149,7 @@ export class ArkNavigationRoot extends LitElement {
    */
   private _navHeight = DEFAULT_NAV_HEIGHT_PX;
   private _lastScrollY = 0;
+  private _projectHeaderVisible = false;
   private _settleTimer: number | null = null;
 
   /** This instance's stand-in for `this` in {@link chromeAwayOwner}. */
@@ -505,6 +507,8 @@ export class ArkNavigationRoot extends LitElement {
     this.addEventListener("focusin", this._handleFocusIn);
     window.addEventListener("resize", this._handleResize, { passive: true });
     document.addEventListener("keydown", this._handleKeyDown);
+    document.addEventListener("ark-project-header:visibility-change", this._syncProjectHeader);
+    this._syncProjectHeader();
     // Seed the baseline so a page restored mid-document doesn't read as a scroll.
     this._lastScrollY = window.scrollY;
     this._handleScroll();
@@ -516,6 +520,7 @@ export class ArkNavigationRoot extends LitElement {
     this.removeEventListener("focusin", this._handleFocusIn);
     window.removeEventListener("resize", this._handleResize);
     document.removeEventListener("keydown", this._handleKeyDown);
+    document.removeEventListener("ark-project-header:visibility-change", this._syncProjectHeader);
     this._clearSettleTimer();
     this._handleScrollLock(false);
     if (chromeAwayOwner === this._ownerToken) {
@@ -586,20 +591,30 @@ export class ArkNavigationRoot extends LitElement {
     if (height > 0) this._navHeight = height;
   }
 
+  // Query only on visibility changes, including header swaps during navigation.
+  private _syncProjectHeader = () => {
+    this._projectHeaderVisible = !!document.querySelector("ark-project-header[data-fully-visible]");
+    if (this._projectHeaderVisible) {
+      this._clearSettleTimer();
+      this.immersiveHidden = false;
+    }
+  };
+
   private _syncImmersive(y: number) {
+    const scrollingUp = y < this._lastScrollY;
     const moved = y !== this._lastScrollY;
     this._lastScrollY = y;
 
     this.immersive = y > this._navHeight;
 
-    if (!this.immersive || this.menuOpen) {
+    if (!this.immersive || this.menuOpen || (scrollingUp && this._projectHeaderVisible)) {
       this._clearSettleTimer();
       this.immersiveHidden = false;
       return;
     }
 
-    // The floating elements are only in the way while the page is actually
-    // moving, so any scroll tucks them and the settle timer brings them back.
+    // A downward scroll starts hiding the pills with the hero, before the
+    // intersection callback reports that the hero has left its resting position.
     // Tabbing through the header scrolls the page too, and hiding the control
     // the focus ring is on would leave the keyboard user with nothing to look at.
     if (!moved || this._hasKeyboardFocus()) return;

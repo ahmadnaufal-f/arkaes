@@ -339,6 +339,7 @@ export class ArkProjectHeader extends LitElement {
     this._visibilityObserver?.disconnect();
     this._visibilityObserver = null;
     this.removeAttribute("data-offscreen");
+    this._setFullyVisible(false);
     if (pinnedBottomOwner === this._ownerToken) {
       document.documentElement.style.removeProperty(PINNED_BOTTOM_PROP);
       pinnedBottomOwner = null;
@@ -381,15 +382,25 @@ export class ArkProjectHeader extends LitElement {
     this._visibilityObserver = new IntersectionObserver(
       (entries) => {
         const entry = entries.at(-1);
-        if (entry) this.toggleAttribute("data-offscreen", entry.intersectionRatio === 0);
+        if (!entry || entry.target !== this._hero) return;
+        this.toggleAttribute("data-offscreen", entry.intersectionRatio === 0);
+        this._setFullyVisible(entry.intersectionRatio === 1);
       },
-      { threshold: Number.EPSILON },
+      { threshold: [Number.EPSILON, 1] },
     );
     this._visibilityObserver.observe(this._hero);
 
     this._lastScrollY = window.scrollY;
     this._hero.classList.remove("is-hidden");
     this._update();
+  }
+
+  // Notify the navigation on the final frame of a reveal, even if the user
+  // keeps scrolling. The document also receives the change on disconnection.
+  private _setFullyVisible(visible: boolean) {
+    if (this.hasAttribute("data-fully-visible") === visible) return;
+    this.toggleAttribute("data-fully-visible", visible);
+    this.ownerDocument.dispatchEvent(new Event("ark-project-header:visibility-change"));
   }
 
   /**
