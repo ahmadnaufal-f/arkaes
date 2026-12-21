@@ -44,8 +44,7 @@ triggered by tabbing never hides the control the focus ring is on.
 
 While the pills are tucked away the root publishes `--ark-nav-chrome-away: 1` on
 `:root` (`0` the rest of the time), so other fixed chrome can travel with them
-instead of holding room for pills that have stepped aside. `ark-project-header`
-consumes it to pull its own clearance up while the page is moving.
+instead of holding room for pills that have stepped aside.
 
 The pills sit on `--ark-shadow-md` rather than the `--ark-shadow-float` the
 bottom dock uses: they share the top of the screen with `ark-project-header`,

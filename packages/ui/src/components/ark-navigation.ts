@@ -42,8 +42,7 @@ const MOBILE_BREAKPOINT_PX = 900;
  * Custom property published on `:root` carrying `1` while the immersive pills
  * are tucked away mid-scroll and `0` the rest of the time. It is what lets other
  * fixed chrome move with the header instead of holding room for pills that have
- * stepped aside — see `ark-project-header`, which pulls its own clearance up by
- * exactly this flag. A page with no immersive header never writes it, and the
+ * stepped aside. A page with no immersive header never writes it, and the
  * `0` fallback leaves consumers where they were.
  */
 const CHROME_AWAY_PROP = "--ark-nav-chrome-away";
@@ -84,8 +83,7 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
  *
  * While the pills are tucked away it publishes `--ark-nav-chrome-away: 1` on
  * `:root` (`0` otherwise), so other fixed chrome can travel with them rather
- * than hold room for pills that have stepped aside — `ark-project-header` pulls
- * its own clearance up by exactly that flag.
+ * than hold room for pills that have stepped aside.
  *
  * @summary Fixed site header with condensed and immersive scroll states.
  * @csspart scrim - The layer behind the scrolled header.

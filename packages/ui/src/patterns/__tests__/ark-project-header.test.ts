@@ -62,3 +62,40 @@ describe("ArkProjectHeader scroll anchoring", () => {
     expect(root.style.getPropertyPriority("overflow-anchor")).toBe("important");
   });
 });
+
+describe("ArkProjectHeader scroll direction", () => {
+  it("stays hidden at rest, returns on upward scroll and expands at the top", async () => {
+    const header = document.createElement("ark-project-header");
+    document.body.append(header);
+    try {
+      await header.updateComplete;
+      const hero = header.shadowRoot!.querySelector(".hero")!;
+      const sentinel = header.shadowRoot!.querySelector(".sentinel")!;
+      const scroll = async (y: number) => {
+        window.scrollTo(0, y);
+        sentinel.getBoundingClientRect = () => new DOMRect(0, -y, 0, 0);
+        window.dispatchEvent(new Event("scroll"));
+        await new Promise(requestAnimationFrame);
+      };
+
+      await scroll(59);
+      expect(hero.classList.contains("is-hidden")).toBe(false);
+      await scroll(60);
+      expect(hero.classList.contains("is-hidden")).toBe(true);
+      await scroll(300);
+      await scroll(300);
+      expect(hero.classList.contains("is-hidden")).toBe(true);
+      await scroll(250);
+      expect(hero.classList.contains("is-hidden")).toBe(false);
+      expect(hero.classList.contains("is-stuck")).toBe(true);
+      await scroll(400);
+      expect(hero.classList.contains("is-hidden")).toBe(true);
+      await scroll(0);
+      expect(hero.classList.contains("is-hidden")).toBe(false);
+      expect(hero.classList.contains("is-stuck")).toBe(false);
+    } finally {
+      header.remove();
+      window.scrollTo(0, 0);
+    }
+  });
+});
