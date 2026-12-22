@@ -179,35 +179,6 @@ describe("ArkNavigationRoot immersive mode", () => {
     expect(root.immersiveHidden).toBe(true);
   });
 
-  it("keeps the pills until both the bar and drawer transitions finish", async () => {
-    const { root } = mountRoot();
-    const drawer = document.createElement("ark-navigation-mobile-menu");
-    root.append(drawer);
-    scrollTo(NAV_HEIGHT + 200);
-    await root.updateComplete;
-
-    class Transition {
-      finish!: () => void;
-      finished = new Promise<void>((resolve) => { this.finish = resolve; });
-    }
-    const bar = new Transition();
-    const panel = new Transition();
-    vi.stubGlobal("CSSTransition", Transition);
-    try {
-      root.getAnimations = () => [bar as unknown as Animation];
-      drawer.getAnimations = () => [panel as unknown as Animation];
-      root.menuOpen = true;
-      await root.updateComplete;
-      bar.finish();
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      expect(root.hasAttribute("data-menu-opening")).toBe(true);
-      panel.finish();
-      await vi.waitFor(() => expect(root.hasAttribute("data-menu-opening")).toBe(false));
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
   it("does not hide the floating elements when a scroll event carries no movement", () => {
     vi.useFakeTimers();
     const { root } = mountRoot();
@@ -375,7 +346,7 @@ describe("ArkNavigationRoot chrome-away flag", () => {
     expect(flag()).toBe("0");
   });
 
-  it("publishes 0 while the mobile menu is open, which suspends the treatment", async () => {
+  it("publishes 0 while the mobile menu is open, which keeps the pills visible", async () => {
     vi.useFakeTimers();
     const root = await mountRoot();
 

@@ -58,3 +58,38 @@ for (const { layout, width, height } of [
     await capture(page, `navigation-immersive-${layout}`);
   });
 }
+
+test("mobile drawer opens above the scrim and behind stationary pills", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await story(page, "components-ark-navigation--immersive");
+  await page.addStyleTag({ content: "html { min-height: 200vh !important; }" });
+  await page.evaluate(() => window.scrollTo({ top: 160, behavior: "instant" }));
+  const root = page.locator("ark-navigation-root");
+  await expect(root).toHaveAttribute("immersive", "");
+  await expect(root).not.toHaveAttribute("immersive-hidden", "");
+  await page.evaluate(() => document.fonts.ready);
+
+  const pills = page.locator("ark-navigation-brand, ark-navigation-mobile-toggle");
+  const readPills = () => pills.evaluateAll((elements) => elements.map((el) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    return {
+      x, y, width, height,
+      fill: style.backgroundColor,
+      border: style.borderTop,
+      onTop: document.elementFromPoint(x + width / 2, y + height / 2) === el,
+    };
+  }));
+  const before = await readPills();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("navigation", { name: "Mobile navigation" });
+  await expect(menu).toBeVisible();
+  expect(await readPills()).toEqual(before);
+  expect(before.every((pill) => pill.onTop)).toBe(true);
+  expect(await page.evaluate(() => document.elementFromPoint(195, 30)?.localName))
+    .toBe("ark-navigation-mobile-menu");
+  await page.getByRole("link", { name: "Writing" }).click({ trial: true });
+  await page.mouse.click(195, 800);
+  await expect(menu).toBeHidden();
+});

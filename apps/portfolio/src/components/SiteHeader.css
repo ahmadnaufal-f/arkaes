@@ -42,8 +42,7 @@ ark-navigation-root.sketch-header:not([scrolled]) {
 
 .sketch-header[scrolled] .header-datum { display: none; }
 
-.sketch-header[scrolled]:not([immersive]),
-.sketch-header[menu-open] {
+.sketch-header[scrolled]:not([immersive]) {
   background: var(--ark-color-bg) var(--sketch-grain) repeat;
   background-size: 384px 384px;
   backdrop-filter: none;
@@ -140,7 +139,10 @@ ark-navigation-root.sketch-header:not([scrolled]) {
     border-top: 0;
     border-bottom: 1px solid var(--sketch-rule);
     box-sizing: border-box;
-    max-height: calc(100dvh - var(--ark-nav-header-height, var(--sketch-header-height)));
+  }
+
+  .sketch-header-fallback-mobile nav {
+    max-height: calc(100dvh - var(--sketch-header-height));
     overflow-y: auto;
     overscroll-behavior: contain;
   }
