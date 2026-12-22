@@ -22,7 +22,7 @@
 
 Freely permitted on:
 - Eyebrow lines and the rule before them
-- Italic title emphasis (`em` inside Fraunces headlines)
+- Italic title emphasis (`em` inside Newsreader headlines)
 - Hover border accents on cards and list items
 - Button underline animations on hover
 - Scroll line animation

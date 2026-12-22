@@ -2,11 +2,11 @@ import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 
 // Replace only the preview's Google Fonts stylesheet. Keep the token family names
-// and variable axes, including optical sizing for Fraunces.
+// and variable axes, including optical sizing for Newsreader.
 const faces = [
   ["Fira Code", "300 700", "normal", "wght"],
-  ["Fraunces", "100 900", "normal", "standard"],
-  ["Fraunces", "100 900", "italic", "standard"],
+  ["Newsreader", "200 800", "normal", "standard"],
+  ["Newsreader", "200 800", "italic", "standard"],
   ["Plus Jakarta Sans", "300 800", "normal", "wght"],
   ["Plus Jakarta Sans", "300 800", "italic", "wght"],
 ] as const;

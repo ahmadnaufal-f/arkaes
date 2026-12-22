@@ -8,7 +8,7 @@
   <rect x="40" y="58" width="700" height="166" rx="6" fill="#edf1e4" stroke="#c5ceb5" stroke-width="1"/>
   <rect x="40" y="58" width="700" height="36" rx="6" fill="#dde5cc" stroke="none"/>
   <rect x="40" y="78" width="700" height="16" fill="#dde5cc" stroke="none"/>
-  <text x="60" y="82" font-family="'Fraunces', Georgia, serif" font-size="14" font-style="italic" fill="#3a5020">Shared Foundation</text>
+  <text x="60" y="82" font-family="'Newsreader', Georgia, serif" font-size="14" font-style="italic" fill="#3a5020">Shared Foundation</text>
   <text x="726" y="82" text-anchor="end" font-family="'Fira Code', 'Courier New', monospace" font-size="8" fill="#5f6f48" letter-spacing="0.1em">±87% of codebase</text>
 
   <!-- Shared tiles row 1 -->
@@ -49,7 +49,7 @@
   <rect x="40" y="288" width="308" height="18" fill="#f1eee9" stroke="none"/>
   <text x="60" y="292" font-family="'Fira Code', 'Courier New', monospace" font-size="8" fill="#76695f" letter-spacing="0.14em">VARIANT A</text>
   <text x="334" y="292" text-anchor="end" font-family="'Fira Code', 'Courier New', monospace" font-size="8" fill="#aeb997">~13% unique</text>
-  <text x="60" y="318" font-family="'Fraunces', Georgia, serif" font-size="15" font-style="italic" fill="#17130f">Mobile</text>
+  <text x="60" y="318" font-family="'Newsreader', Georgia, serif" font-size="15" font-style="italic" fill="#17130f">Mobile</text>
   <text x="60" y="338" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="9" font-weight="300" fill="#76695f">Phone UI · touch-first · compact layout</text>
   <text x="60" y="354" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="9" font-weight="300" fill="#9d9185">Product routing · push notifications</text>
 
@@ -59,7 +59,7 @@
   <rect x="432" y="288" width="308" height="18" fill="#f1eee9" stroke="none"/>
   <text x="452" y="292" font-family="'Fira Code', 'Courier New', monospace" font-size="8" fill="#76695f" letter-spacing="0.14em">VARIANT B</text>
   <text x="726" y="292" text-anchor="end" font-family="'Fira Code', 'Courier New', monospace" font-size="8" fill="#aeb997">~13% unique</text>
-  <text x="452" y="318" font-family="'Fraunces', Georgia, serif" font-size="15" font-style="italic" fill="#17130f">Family Hub Refrigerator</text>
+  <text x="452" y="318" font-family="'Newsreader', Georgia, serif" font-size="15" font-style="italic" fill="#17130f">Family Hub Refrigerator</text>
   <text x="452" y="338" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="9" font-weight="300" fill="#76695f">Refrigerator screen · embedded UI</text>
   <text x="452" y="354" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="9" font-weight="300" fill="#9d9185">Appliance integration · layout adapter</text>
 

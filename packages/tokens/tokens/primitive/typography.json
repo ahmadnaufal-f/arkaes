@@ -7,7 +7,7 @@
     },
     "display": {
       "$type": "fontFamily",
-      "$value": "\"Fraunces\", \"Cormorant Garamond\", Georgia, serif",
+      "$value": "\"Newsreader\", Georgia, serif",
       "$description": "Display serif stack for large headings."
     },
     "serif": {

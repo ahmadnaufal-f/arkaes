@@ -4,7 +4,7 @@ import { defineElement } from "../define-element";
 
 /**
  * ArkEmpty is a calm, on-brand empty state. It centres a subtly oversized
- * brand mark (the Æ ligature by default) above a mono eyebrow, a Fraunces
+ * brand mark (the Æ ligature by default) above a mono eyebrow, a Newsreader
  * headline with an optional emphasised word, a muted description, and an
  * optional default slot for an action (e.g. an ark-button to reset filters).
  */

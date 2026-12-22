@@ -23,7 +23,7 @@
   <text x="508" y="108" font-family="'Fira Code','Courier New',monospace" font-size="8" fill="#5f6f48">~0.5×</text>
 
   <!-- Headline -->
-  <text x="670" y="86" text-anchor="middle" font-family="'Fraunces', Georgia, serif" font-size="42" font-weight="300" fill="#5f6f48">~50%</text>
+  <text x="670" y="86" text-anchor="middle" font-family="'Newsreader', Georgia, serif" font-size="42" font-weight="300" fill="#5f6f48">~50%</text>
   <text x="670" y="104" text-anchor="middle" font-size="9" font-weight="300" fill="#9d9185">faster first load</text>
 
   <!-- ════════ Row 2: Second load (~80% faster) ════════ -->
@@ -43,7 +43,7 @@
   <text x="508" y="226" font-family="'Fira Code','Courier New',monospace" font-size="8" fill="#5a4d7a">~0.2×</text>
 
   <!-- Headline -->
-  <text x="670" y="204" text-anchor="middle" font-family="'Fraunces', Georgia, serif" font-size="42" font-weight="300" fill="#5a4d7a">~80%</text>
+  <text x="670" y="204" text-anchor="middle" font-family="'Newsreader', Georgia, serif" font-size="42" font-weight="300" fill="#5a4d7a">~80%</text>
   <text x="670" y="222" text-anchor="middle" font-size="9" font-weight="300" fill="#9d9185">faster second load</text>
 
 </svg>

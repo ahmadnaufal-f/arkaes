@@ -2,9 +2,9 @@
 
 ## The Three Fonts
 
-### 1. Fraunces — Display Only
-- **Variable font** — optical size 9–144, weight 100–900
-- **Arkaes uses:** weight 200 (thin) exclusively. 300 for slightly larger sub-elements.
+### 1. Newsreader — Display Only
+- **Variable font** — optical size 6–72, weight 200–800
+- **Arkaes uses:** 500 for display headings and 300 for the wordmark and lighter card titles.
 - **Use for:** Hero title, section titles (H2), project names (H3), wordmark, pull quotes
 - **Never use for:** Body paragraphs, labels, descriptions, anything smaller than ~20px
 - **Italic:** Reserved for `em` emphasis and the Æ in the wordmark
@@ -34,11 +34,11 @@
 ## Type Scale
 
 ```
-80px  / Fraunces 200          → Hero display (clamp to viewport)
-52px  / Fraunces 200          → H1 / section hero
-36px  / Fraunces 200          → H2 / section title
-24px  / Fraunces 300          → H3 / project name
-20px  / Fraunces 300          → H4 / card title
+80px  / Newsreader 500          → Hero display (clamp to viewport)
+52px  / Newsreader 500          → H1 / section hero
+36px  / Newsreader 500          → H2 / section title
+24px  / Newsreader 300          → H3 / project name
+20px  / Newsreader 300          → H4 / card title
 18px  / Plus Jakarta Sans 300 → Body large / section lead
 16px  / Plus Jakarta Sans 300 → Body regular
 12px  / Fira Code 400           → Label large
@@ -58,13 +58,13 @@ font-size: clamp(4rem, 8vw, 7rem);     /* cover logotype */
 ## Google Fonts Import
 
 ```
-https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Fira+Code:wght@300;400&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap
+https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Fira+Code:wght@300;400&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap
 ```
 
 ## CSS Token
 
 ```css
---font-display: 'Fraunces', serif;
+--font-display: 'Newsreader', serif;
 --font-body:    'Plus Jakarta Sans', sans-serif;
 --font-mono:    'Fira Code', monospace;
 ```
@@ -72,10 +72,10 @@ https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&
 ## Hierarchy Enforcement
 
 Never mix roles. If a label needs to be larger — make it larger in Fira Code,
-not switch it to Fraunces. If a heading needs to be smaller — scale Fraunces
+not switch it to Newsreader. If a heading needs to be smaller — scale Newsreader
 down, not switch to Plus Jakarta Sans.
 
-Pull quotes use Fraunces italic at display sizes — not Plus Jakarta Sans.
+Pull quotes use Newsreader italic at display sizes — not Plus Jakarta Sans.
 Plus Jakarta Sans does not carry enough display personality for pull quotes.
 
 ## Readability Tokens (from v1.1+)
@@ -94,4 +94,4 @@ Plus Jakarta Sans does not carry enough display personality for pull quotes.
 
 Use `--ark-measure-md` for case study and long-form content containers.
 Note: `--ark-leading-normal` updated to 1.75 (from 1.62) to suit
-Plus Jakarta Sans's tighter default metrics compared to Cormorant Garamond.
+the metrics of Plus Jakarta Sans.

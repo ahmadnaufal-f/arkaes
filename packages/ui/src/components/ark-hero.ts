@@ -250,12 +250,7 @@ export class ArkHero extends LitElement {
       /* This is the single-column scale; the two-column rule further down
          takes over from 901px, where the measure becomes the left column
          rather than the viewport. Each line is nowrap, so the scale is bounded
-         by the measure: the longest line renders at roughly 8.2x the font size
-         in Fraunces (a ratio that holds steady across the range, measured, not
-         derived). Held to ~79% of the measure rather than the ~88% it can
-         technically reach — at 88% the headline runs so close to the gutter
-         that the whole block reads as wider than the screen, which on a phone
-         is the difference between confident and broken. */
+         by the available width and leaves room at the gutter. */
       font-size: clamp(1.7rem, 9.6vw - 4.4px, 3.5rem);
       font-weight: var(--ark-weight-medium);
       letter-spacing: -0.018em;

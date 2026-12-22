@@ -18,7 +18,7 @@
 
   <!-- ── Prepare focused context (highlight) ── -->
   <rect x="256" y="78" width="170" height="50" rx="8" fill="#eae7f0" stroke="#c9c0dd" stroke-width="1.25"/>
-  <text x="341" y="101" text-anchor="middle" font-family="'Fraunces',Georgia,serif" font-size="13" font-style="italic" fill="#4a3d6a">Prepare context</text>
+  <text x="341" y="101" text-anchor="middle" font-family="'Newsreader',Georgia,serif" font-size="13" font-style="italic" fill="#4a3d6a">Prepare context</text>
   <text x="341" y="117" text-anchor="middle" font-family="'Plus Jakarta Sans',system-ui,sans-serif" font-size="8.5" font-weight="300" fill="#6f6388">relevant logs only · focused input</text>
 
   <!-- arrow to OpenAI -->

@@ -40,7 +40,7 @@ const sketchbook = (fileName: string) =>
 const GOOGLE_FONTS_CSS =
   "https://fonts.googleapis.com/css2" +
   "?family=Caveat:wght@500" +
-  "&family=Cormorant+Garamond:ital,wght@0,600;1,600" +
+  "&family=Newsreader:ital,wght@0,600;1,600" +
   "&family=Plus+Jakarta+Sans:wght@400;500";
 
 // Google Fonts serves a different @font-face set per User-Agent; a modern
@@ -133,7 +133,7 @@ const buildHtml = (fontFaces: string): string => {
 
       header {
         border-bottom: 1px solid ${colors["neutral-200"]};
-        font: 600 33px/1 "Cormorant Garamond", Georgia, serif;
+        font: 600 33px/1 "Newsreader", Georgia, serif;
         gap: 11px;
         letter-spacing: .035em;
       }
@@ -148,7 +148,7 @@ const buildHtml = (fontFaces: string): string => {
       }
 
       .name {
-        font: 600 126px/.79 "Cormorant Garamond", Georgia, serif;
+        font: 600 126px/.79 "Newsreader", Georgia, serif;
         letter-spacing: -.047em;
       }
 

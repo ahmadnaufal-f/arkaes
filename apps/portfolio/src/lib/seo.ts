@@ -24,7 +24,7 @@ export const AUTHOR_PROFILES: readonly string[] = [
 ];
 
 /** Fallback social share image with a revision for social platform caches. */
-export const DEFAULT_OG_IMAGE = "/og-default.png?v=paper-pencil";
+export const DEFAULT_OG_IMAGE = "/og-default.png?v=newsreader";
 export const DEFAULT_OG_IMAGE_ALT =
   `${AUTHOR_NAME}, ${AUTHOR_JOB_TITLE}. Colored-pencil drawing of a terracotta arch framing the Jakarta skyline.`;
 export const DEFAULT_OG_IMAGE_WIDTH = 1200;
