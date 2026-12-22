@@ -3,6 +3,8 @@ import { repeat } from "lit/directives/repeat.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { defineElement } from "../define-element";
 import { markdownStyles, renderMarkdown } from "@arkaes/ui/markdown";
+import { sketchArrow, sketchMark, sketchSend } from "./sketch-icons";
+import { sketchbookStyles } from "./sketchbook-styles";
 import { splitReply } from "./sources";
 import type { ChatMessage, SourceCitation } from "../shared/types";
 
@@ -157,6 +159,7 @@ const sparkMark = () => html`
  */
 export class ArkChatbot extends LitElement {
   static override properties = {
+    variant: { type: String, reflect: true, useDefault: true },
     endpoint: { type: String },
     heading: { type: String },
     tagline: { type: String },
@@ -173,6 +176,9 @@ export class ArkChatbot extends LitElement {
     _error: { state: true },
     _hasOpened: { state: true },
   };
+
+  /** Opt into the illustrated paper treatment. */
+  variant: "default" | "sketchbook" = "default";
 
   /** URL the transcript is POSTed to. */
   endpoint = "/api/chat";
@@ -995,7 +1001,7 @@ export class ArkChatbot extends LitElement {
         outline-offset: 2px;
       }
     }
-  `];
+  `, sketchbookStyles];
 
   override connectedCallback() {
     super.connectedCallback();
@@ -1213,7 +1219,17 @@ export class ArkChatbot extends LitElement {
       this.updateComplete.then(() => {
         this.renderRoot.querySelector<HTMLTextAreaElement>("textarea")?.focus();
       });
+    } else {
+      this.updateComplete.then(() => {
+        this.renderRoot.querySelector<HTMLButtonElement>(".launcher")?.focus();
+      });
     }
+  }
+
+  private _onPanelKeydown(event: KeyboardEvent) {
+    if (event.key !== "Escape" || event.isComposing || !this.open) return;
+    event.stopPropagation();
+    this._toggle(false);
   }
 
   private _onInput(event: Event) {
@@ -1254,6 +1270,7 @@ export class ArkChatbot extends LitElement {
   private _ask(question: string) {
     if (this._pending) return;
     this._draft = question;
+    this.renderRoot.querySelector<HTMLTextAreaElement>("textarea")?.focus();
     void this._send();
   }
 
@@ -1315,16 +1332,26 @@ export class ArkChatbot extends LitElement {
 
   override updated() {
     const log = this.renderRoot.querySelector<HTMLElement>(".log");
-    if (log) log.scrollTop = log.scrollHeight;
+    if (log && this._messages.length) log.scrollTop = log.scrollHeight;
     this._persistConversation();
+  }
+
+  private get _sketchbook() {
+    return this.variant === "sketchbook";
+  }
+
+  private _renderGreeting() {
+    const breakAt = this.greeting.indexOf("\n");
+    if (!this._sketchbook || breakAt < 1) return this.greeting;
+    return html`<span class="salutation">${this.greeting.slice(0, breakAt)}</span>${this.greeting.slice(breakAt + 1)}`;
   }
 
   private _renderLog() {
     if (this._messages.length === 0) {
       return html`
         <div class="row row--assistant intro" style="--intro-step: 0">
-          <span class="avatar avatar--log" aria-hidden="true">Æ</span>
-          <div class="bubble bubble--assistant">${this.greeting}</div>
+          <span class="avatar avatar--log" aria-hidden="true">${this._sketchbook ? sketchMark() : "Æ"}</span>
+          <div class="bubble bubble--assistant">${this._renderGreeting()}</div>
         </div>
         ${this.suggestions.length > 0
           ? html`
@@ -1337,7 +1364,7 @@ export class ArkChatbot extends LitElement {
                       style="--intro-step: ${index + 1}"
                       @click=${() => this._ask(suggestion)}
                     >
-                      ${suggestion}
+                      ${this._sketchbook ? sketchArrow() : nothing}${suggestion}
                     </button>
                   `,
                 )}
@@ -1383,7 +1410,7 @@ export class ArkChatbot extends LitElement {
                   <span
                     class="avatar avatar--log ${firstOfRun ? "" : "avatar--ghost"}"
                     aria-hidden="true"
-                    >Æ</span
+                    >${this._sketchbook ? sketchMark() : "Æ"}</span
                   >
                 `
               : nothing}
@@ -1437,10 +1464,12 @@ export class ArkChatbot extends LitElement {
         class="launcher ${this._hasOpened ? "" : "launcher--unseen"}"
         type="button"
         aria-label=${this.launcherLabel}
+        aria-haspopup="dialog"
+        aria-expanded=${String(this.open)}
         data-cursor-label="Open"
         @click=${() => this._toggle(true)}
       >
-        <span class="avatar" aria-hidden="true">${sparkMark()}</span>
+        <span class="avatar" aria-hidden="true">${this._sketchbook ? sketchMark() : sparkMark()}</span>
         <span class="launcher__label">${this.launcherLabel}</span>
       </button>
 
@@ -1449,9 +1478,10 @@ export class ArkChatbot extends LitElement {
         role="dialog"
         aria-label=${this.heading}
         aria-modal="false"
+        @keydown=${this._onPanelKeydown}
       >
         <header class="header">
-          <span class="avatar avatar--header" aria-hidden="true">Æ</span>
+          <span class="avatar avatar--header" aria-hidden="true">${this._sketchbook ? sketchMark() : "Æ"}</span>
           <div class="header__meta">
             <span class="header__title">${this.heading}</span>
             <span class="header__tagline">${this.tagline}</span>
@@ -1496,7 +1526,7 @@ export class ArkChatbot extends LitElement {
             aria-label="Send message"
             ?disabled=${this._pending || this._draft.trim() === ""}
           >
-            ${sendIcon}
+            ${this._sketchbook ? sketchSend() : sendIcon}
           </button>
         </form>
       </section>
