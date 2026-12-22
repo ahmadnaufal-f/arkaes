@@ -1,6 +1,6 @@
 {
   "name": "@arkaes/ui",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Framework-agnostic Lit custom elements for the Arkaes design system.",
   "license": "MIT",
   "author": "Ahmad Naufal",
