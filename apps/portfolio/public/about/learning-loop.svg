@@ -7,7 +7,7 @@
   <!-- Step 01 -->
   <rect x="40" y="62" width="157" height="64" rx="4" fill="#faf9f7" stroke="#ddd7cf" stroke-width="1"/>
   <text x="54" y="82" font-family="'Fira Code', 'Courier New', monospace" font-size="8" fill="#8f554d" letter-spacing="0.14em">01</text>
-  <text x="54" y="102" font-family="'Fraunces', Georgia, serif" font-size="13" font-style="italic" fill="#17130f">Identify</text>
+  <text x="54" y="102" font-family="'Newsreader', Georgia, serif" font-size="13" font-style="italic" fill="#17130f">Identify</text>
   <text x="54" y="118" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8.5" font-weight="300" fill="#76695f">a real problem</text>
 
   <line x1="201" y1="94" x2="217" y2="94" stroke="#c8c2ba" stroke-width="0.75"/>
@@ -16,7 +16,7 @@
   <!-- Step 02 -->
   <rect x="221" y="62" width="157" height="64" rx="4" fill="#faf9f7" stroke="#ddd7cf" stroke-width="1"/>
   <text x="235" y="82" font-family="'Fira Code', 'Courier New', monospace" font-size="8" fill="#8f554d" letter-spacing="0.14em">02</text>
-  <text x="235" y="102" font-family="'Fraunces', Georgia, serif" font-size="13" font-style="italic" fill="#17130f">Design</text>
+  <text x="235" y="102" font-family="'Newsreader', Georgia, serif" font-size="13" font-style="italic" fill="#17130f">Design</text>
   <text x="235" y="118" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8.5" font-weight="300" fill="#76695f">the flow and interface</text>
 
   <line x1="382" y1="94" x2="398" y2="94" stroke="#c8c2ba" stroke-width="0.75"/>
@@ -25,7 +25,7 @@
   <!-- Step 03 -->
   <rect x="402" y="62" width="157" height="64" rx="4" fill="#faf9f7" stroke="#ddd7cf" stroke-width="1"/>
   <text x="416" y="82" font-family="'Fira Code', 'Courier New', monospace" font-size="8" fill="#8f554d" letter-spacing="0.14em">03</text>
-  <text x="416" y="102" font-family="'Fraunces', Georgia, serif" font-size="13" font-style="italic" fill="#17130f">Build</text>
+  <text x="416" y="102" font-family="'Newsreader', Georgia, serif" font-size="13" font-style="italic" fill="#17130f">Build</text>
   <text x="416" y="118" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8.5" font-weight="300" fill="#76695f">the system</text>
 
   <line x1="563" y1="94" x2="579" y2="94" stroke="#c8c2ba" stroke-width="0.75"/>
@@ -34,7 +34,7 @@
   <!-- Step 04 -->
   <rect x="583" y="62" width="157" height="64" rx="4" fill="#faf9f7" stroke="#ddd7cf" stroke-width="1"/>
   <text x="597" y="82" font-family="'Fira Code', 'Courier New', monospace" font-size="8" fill="#8f554d" letter-spacing="0.14em">04</text>
-  <text x="597" y="102" font-family="'Fraunces', Georgia, serif" font-size="13" font-style="italic" fill="#17130f">Ship</text>
+  <text x="597" y="102" font-family="'Newsreader', Georgia, serif" font-size="13" font-style="italic" fill="#17130f">Ship</text>
   <text x="597" y="118" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8.5" font-weight="300" fill="#76695f">to real users</text>
 
   <!-- Return loop: ship feeds the next idea -->

@@ -2,8 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    // The renderer is a pure string→string function, so the default Node
-    // environment is enough — no DOM needed.
+    // Widget tests opt into happy-dom. Other tests run in Node.
     include: ["src/**/*.test.ts"],
   },
 });

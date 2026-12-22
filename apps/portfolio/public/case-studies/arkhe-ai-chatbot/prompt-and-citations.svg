@@ -7,13 +7,13 @@
   <!-- system layer -->
   <rect x="20" y="52" width="250" height="56" rx="6" fill="#e2e7d6" stroke="#cdd3bc" stroke-width="1"/>
   <text x="34" y="72" font-family="'Fira Code','Courier New',monospace" font-size="7.5" fill="#566244" letter-spacing="0.12em">SYSTEM</text>
-  <text x="34" y="90" font-family="'Fraunces',Georgia,serif" font-size="13" font-style="italic" fill="#2f3a22">Arkhe persona</text>
+  <text x="34" y="90" font-family="'Newsreader',Georgia,serif" font-size="13" font-style="italic" fill="#2f3a22">Arkhe persona</text>
   <text x="256" y="90" text-anchor="end" font-family="'Fira Code','Courier New',monospace" font-size="7.5" fill="#8e9d75" letter-spacing="0.06em">stable · cached</text>
 
   <!-- developer layer -->
   <rect x="20" y="118" width="250" height="146" rx="6" fill="#faf9f7" stroke="#d4cec8" stroke-width="1"/>
   <text x="34" y="138" font-family="'Fira Code','Courier New',monospace" font-size="7.5" fill="#76695f" letter-spacing="0.12em">DEVELOPER</text>
-  <text x="34" y="156" font-family="'Fraunces',Georgia,serif" font-size="13" font-style="italic" fill="#17130f">behaviour + knowledge</text>
+  <text x="34" y="156" font-family="'Newsreader',Georgia,serif" font-size="13" font-style="italic" fill="#17130f">behaviour + knowledge</text>
 
   <!-- retrieved excerpt chips (numbered) -->
   <rect x="34" y="168" width="66" height="30" rx="5" fill="#f2ddd7" stroke="#e9c8be" stroke-width="1"/>

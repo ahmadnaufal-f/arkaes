@@ -14,7 +14,7 @@ global page defaults:
 | `@arkaes/tokens/theme.css` | Reduced-motion adjustments. The shipped theme is light only. |
 | `@arkaes/tokens/reset.css` | Global box sizing and base page, form, link, and focus styles. |
 | `@arkaes/tokens/typography.css` | `.ark-heading-*`, `.ark-text-*`, `.ark-label`, and `.ark-readable` utilities. Requires the token CSS. |
-| `@arkaes/tokens/fonts.css` | Optional Google Fonts import for Plus Jakarta Sans, Fraunces, and Fira Code. |
+| `@arkaes/tokens/fonts.css` | Optional Google Fonts import for Plus Jakarta Sans, Newsreader, and Fira Code. |
 
 The `@arkaes/tokens/styles/*.css` subpaths are aliases for the same individual
 stylesheets. `@arkaes/tokens/css` does not load remote fonts; import `fonts.css`

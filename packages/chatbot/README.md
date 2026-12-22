@@ -36,7 +36,18 @@ accessible label), and the boolean `open`. The `suggestions` property (a
 `string[]`, settable as a JSON attribute) drives the empty-state starter
 prompts; set it to `[]` to hide them.
 
-The launcher's breathing halo is a first-visit attention cue: once the panel
+Use `variant="sketchbook"` for a monogram launcher, paper panel and ruled
+composer. The first line of a multiline greeting becomes a handwritten
+salutation. Optional `--sketch-grain` and `--sketch-rule` properties supply
+the paper texture and divider color.
+
+When the focused composer loses at least 100 CSS pixels of viewport height,
+the panel fits the visible area with half-rem margins and tighter padding.
+It tracks viewport panning and restores its normal layout when the keyboard
+closes. Floating keyboards that leave both viewport sizes unchanged cannot
+be detected this way.
+
+In the default variant, the launcher's breathing halo is a first-visit attention cue: once the panel
 has been opened, the widget stores `ark-chatbot:opened` in `localStorage` and
 the halo stays off on later visits. Clear that key to bring it back.
 

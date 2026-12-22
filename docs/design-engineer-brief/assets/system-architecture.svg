@@ -39,7 +39,7 @@
   <rect x="40" y="136" width="530" height="156" rx="6" fill="#fff8f6" stroke="#e9c8be" stroke-width="1"/>
   <rect x="40" y="136" width="530" height="34" rx="6" fill="#f7e8e3" stroke="none"/>
   <rect x="40" y="154" width="530" height="16" fill="#f7e8e3" stroke="none"/>
-  <text x="60" y="159" font-family="'Fraunces',Georgia,serif" font-size="14" font-style="italic" fill="#653a35">Component library</text>
+  <text x="60" y="159" font-family="'Newsreader',Georgia,serif" font-size="14" font-style="italic" fill="#653a35">Component library</text>
   <text x="550" y="159" text-anchor="end" font-family="'Fira Code','Courier New',monospace" font-size="8" fill="#8f554d" letter-spacing="0.1em">@ARKAES/UI</text>
 
   <rect x="60" y="186" width="156" height="54" rx="4" fill="rgba(255,255,255,0.6)" stroke="#e9c8be" stroke-width="0.75"/>

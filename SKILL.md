@@ -93,7 +93,7 @@ Copy these into every component's `:root` or import from the token file ([tokens
   --sage-tint:    #edf2ee;   /* Sage background tint */
 
   /* --- Typography --- */
-  --font-display: 'Fraunces', serif;          /* Headlines, wordmark only */
+  --font-display: 'Newsreader', serif;          /* Headlines, wordmark only */
   --font-body:    'Plus Jakarta Sans', sans-serif; /* Body text */
   --font-mono:    'Fira Code', monospace;        /* Labels, nav, tags, code */
 
@@ -133,7 +133,7 @@ Copy these into every component's `:root` or import from the token file ([tokens
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Fira+Code:wght@300;400&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Fira+Code:wght@300;400&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap" rel="stylesheet">
 ```
 
 ---
@@ -142,13 +142,13 @@ Copy these into every component's `:root` or import from the token file ([tokens
 
 ### Font Characteristics & Constraints
 
-1. **Fraunces (Display Only)**
-   - **Variable Font**: Optical size 9–144, weight 100–900.
-   - **Arkaes Weight**: Weight 200 (thin) exclusively. Weight 300 for slightly larger sub-elements.
+1. **Newsreader (Display Only)**
+   - **Variable Font**: Optical size 6–72, weight 200–800.
+   - **Arkaes Weight**: Use 500 for display headings and 300 for the wordmark and lighter card titles.
    - **Usage**: Hero titles, section titles (H2), project names (H3), wordmarks, and display pull quotes.
    - **Italic**: Reserved for `em` emphasis (e.g., italicized words inside a display title) and the Æ character in the wordmark.
    - **Letter Spacing**: `-.02em` on large display, `-.01em` on section titles.
-   - **Never Use For**: Body paragraphs, labels, descriptions, or any copy smaller than ~20px. Never bold Fraunces.
+   - **Never Use For**: Body paragraphs, labels, descriptions, or any copy smaller than ~20px. Never bold Newsreader.
 
 2. **Plus Jakarta Sans (Body & UI Prose)**
    - **Variable Font**: Weight 300–800.
@@ -170,10 +170,10 @@ Copy these into every component's `:root` or import from the token file ([tokens
 
 | Role | Font Family | Weight | Size | Letter Spacing & Line Height |
 |---|---|---|---|---|
-| Hero Display | Fraunces | 200 | 48–80px | `letter-spacing: -.02em` |
-| Section Title (H2) | Fraunces | 200 | 32–40px | `letter-spacing: -.01em` |
-| Project Name (H3) | Fraunces | 300 | 20–28px | snuggest line height |
-| Card Title (H4) | Fraunces | 300 | 20px | default |
+| Hero Display | Newsreader | 500 | 48–80px | `letter-spacing: -.02em` |
+| Section Title (H2) | Newsreader | 500 | 32–40px | `letter-spacing: -.01em` |
+| Project Name (H3) | Newsreader | 300 | 20–28px | snuggest line height |
+| Card Title (H4) | Newsreader | 300 | 20px | default |
 | Body Large / Lead | Plus Jakarta Sans | 300 | 18px | `line-height: 1.4–1.6` |
 | Body Regular | Plus Jakarta Sans | 300 | 16px | `line-height: 1.75` |
 | Label Large | Fira Code | 400 | 12px | `letter-spacing: .15em`, UPPERCASE |
@@ -189,9 +189,9 @@ For hero and section titles, use fluid type via `clamp()` to scale gracefully:
 ```
 
 ### Hierarchy Enforcement
-- Never mix roles. If a label needs to be larger, increase the font-size of Fira Code, do not change the font to Fraunces.
-- If a heading needs to be smaller, scale Fraunces down, do not switch it to Plus Jakarta Sans.
-- Pull quotes must use Fraunces italic at display sizes — Plus Jakarta Sans lacks the display personality required for quotes.
+- Never mix roles. If a label needs to be larger, increase the font-size of Fira Code, do not change the font to Newsreader.
+- If a heading needs to be smaller, scale Newsreader down, do not switch it to Plus Jakarta Sans.
+- Pull quotes must use Newsreader italic at display sizes — Plus Jakarta Sans lacks the display personality required for quotes.
 - Never use more than these 3 typefaces in one component layout.
 
 ---
@@ -219,7 +219,7 @@ For hero and section titles, use fluid type via `clamp()` to scale gracefully:
 ### Blush — Where to Use It
 Use freely for:
 - Eyebrow lines and the rule prepended to them.
-- Italicized title emphasis (`em` inside Fraunces headlines).
+- Italicized title emphasis (`em` inside Newsreader headlines).
 - Hover border accents on cards, tags, and list items.
 - Button underline hover animations (`scaleX` effect).
 - Scroll line indicators and scrollbars.
@@ -617,8 +617,8 @@ export class ArkSpinner extends LitElement {
 
 1. **Never use `#ffffff`** — always `--warm-white` (`#faf7f5`).
 2. **Never use pure black (`#000000`)** — always `--ink` (`#1c1917`).
-3. **Never bold Fraunces** — weight 200–300 only.
-4. **Never use Fraunces for body text** — use Plus Jakarta Sans.
+3. **Use the display weight for each role** — 500 for headings and 300 for the wordmark.
+4. **Never use Newsreader for body text** — use Plus Jakarta Sans.
 5. **Never use more than 3 typefaces** in any component or layout.
 6. **Sage maximum of 5 placements** per page/component set.
 7. **Never exceed `--radius-sm` (4px)** on surfaces larger than a chip.
@@ -645,7 +645,7 @@ Always render the wordmark as HTML with the italicized Æ glyph. Do not write "A
 ```css
 .wordmark {
   font-family: var(--font-display);
-  font-weight: 200;
+  font-weight: 300;
   letter-spacing: .08em;
 }
 .wordmark .ae {
@@ -663,7 +663,7 @@ Every public profile and platform must reflect the same quiet, considered creati
 
 ### 1. Primary Portfolio (arkaes.dev)
 - **Visual Theme**: "Full Warm Luxe" — blush + sage palette, all token values applied.
-- **Fonts**: Fraunces (display), Plus Jakarta Sans (body), Fira Code (labels).
+- **Fonts**: Newsreader (display), Plus Jakarta Sans (body), Fira Code (labels).
 - **Light Mode Only**: The portfolio has no dark mode toggle.
 - **Grain overlay**: 2.2% fixed opacity, always present.
 - **Motion Patterns**:
@@ -674,7 +674,7 @@ Every public profile and platform must reflect the same quiet, considered creati
   - Custom cursor: Blush dot (`8px`) scaling to a sage ring on hover (`54px`).
 - **Hero Grid Structure**:
   1. Status badge (Sage pulse dot + "Open to senior frontend roles")
-  2. Full name (H1 headline, Fraunces 200)
+  2. Full name (H1 headline, Newsreader 500)
   3. Role title (Fira Code uppercase, blush-deep)
   4. Current company/history line (Plus Jakarta Sans italic, ink-ghost)
   5. Blush horizontal divider rule (40px × 1px)
@@ -686,7 +686,7 @@ Every public profile and platform must reflect the same quiet, considered creati
   - Experiments / personal projects: Litled "Modern Experiments" in a 3-column grid of cards.
 - **About Copy Integration**:
   - *"This site is built on Arkaes — my personal design system and visual language for frontend projects."*
-  - Portrait placeholder uses the `AN` monogram in Fraunces italic.
+  - Portrait placeholder uses the `AN` monogram in Newsreader italic.
   - Sage 3px bottom accent rule under the portrait image (counts toward the 5-use limit).
 
 ### 2. GitHub

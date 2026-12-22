@@ -22,7 +22,7 @@ The prose is lifted from existing writing in this repo, not composed for the PDF
 - `apps/portfolio/src/content/projects/*.md` — stacks and project one-liners
 
 The visual language follows `apps/brand-guideline`: the eyebrow-with-rule, the
-Fraunces-thin section title with an italic accent `em`, hairline dividers, the ink
+Newsreader-thin section title with an italic accent `em`, hairline dividers, the ink
 panel with its accent edge, 2px radius, and no shadows at rest. Token values in
 `document.html` are copied from `packages/tokens/tokens/*.json`, which is the
 source of truth — note that `SKILL.md` still carries the superseded v1.0 palette.

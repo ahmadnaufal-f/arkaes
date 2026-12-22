@@ -264,9 +264,13 @@ const schemaGraph = serializeJsonLd([
          container; its panel stays fixed to the viewport. -->
     <ark-floating-action-container transition:persist="floating-actions">
       <ark-chatbot
+        variant="sketchbook"
         docked
         heading="Arkhe"
         tagline="Ask about Ahmad's work"
+        greeting={"Hey, I'm Arkhe.\nI know my way around Ahmad’s sketchbook. What would you like to explore?"}
+        placeholder="Write a question…"
+        suggestions='["Which project should I see first?","What’s his role at Samsung?","How did he build OneUX Lab?"]'
         launcher-label="Chat with Arkhe"
       ></ark-chatbot>
       <ark-scroll-top label="Back to top"></ark-scroll-top>

@@ -4,7 +4,7 @@
 
 **Visual system:** Full Warm Luxe — blush + sage palette, all tokens applied.
 
-**Fonts:** Fraunces display, Plus Jakarta Sans body, Fira Code labels.
+**Fonts:** Newsreader display, Plus Jakarta Sans body, Fira Code labels.
 
 **Motion:**
 - Staggered scroll reveals (IntersectionObserver, threshold 0.08)
@@ -19,7 +19,7 @@
 
 **Hero structure:**
 1. Status badge (sage pulse dot + "Open to senior frontend roles")
-2. Name — full name as H1, Fraunces 200
+2. Name — full name as H1, Newsreader 500
 3. Role — Fira Code uppercase, blush-deep
 4. Company line — Plus Jakarta Sans italic, ink-ghost
 5. Blush divider rule (40px × 1px)
@@ -34,7 +34,7 @@
 **About section:**
 - Arkaes mentioned naturally: *"This site is built on Arkaes — my personal
   design system and visual language for frontend projects."*
-- Portrait placeholder uses AN monogram in Fraunces italic
+- Portrait placeholder uses AN monogram in Newsreader italic
 - Sage rule at portrait bottom (counts toward sage limit)
 
 ## GitHub

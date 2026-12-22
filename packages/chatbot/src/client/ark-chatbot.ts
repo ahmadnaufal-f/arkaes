@@ -3,6 +3,7 @@ import { repeat } from "lit/directives/repeat.js";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { defineElement } from "../define-element";
 import { markdownStyles, renderMarkdown } from "@arkaes/ui/markdown";
+import { sketchbookStyles } from "./sketchbook-styles";
 import { splitReply } from "./sources";
 import type { ChatMessage, SourceCitation } from "../shared/types";
 
@@ -157,6 +158,7 @@ const sparkMark = () => html`
  */
 export class ArkChatbot extends LitElement {
   static override properties = {
+    variant: { type: String, reflect: true, useDefault: true },
     endpoint: { type: String },
     heading: { type: String },
     tagline: { type: String },
@@ -173,6 +175,9 @@ export class ArkChatbot extends LitElement {
     _error: { state: true },
     _hasOpened: { state: true },
   };
+
+  /** Opt into the illustrated paper treatment. */
+  variant: "default" | "sketchbook" = "default";
 
   /** URL the transcript is POSTed to. */
   endpoint = "/api/chat";
@@ -216,6 +221,7 @@ export class ArkChatbot extends LitElement {
   private _hasOpened = false;
   /** Animations owned by the morph currently in flight, if any. */
   private _morphAnimations: Animation[] = [];
+  private _stopViewportWatch?: () => void;
 
   // markdownStyles first: a shadow root cannot see the app's global
   // stylesheet, so the shared prose rules are adopted here and the bubble's
@@ -995,18 +1001,49 @@ export class ArkChatbot extends LitElement {
         outline-offset: 2px;
       }
     }
+  `, sketchbookStyles, css`
+    /* In standalone mode the host anchors the panel. In the dock the panel
+       itself is fixed. Keep both edges inside the visible part of the page. */
+    :host([keyboard-open]:not([docked])),
+    :host([keyboard-open][docked]) .panel {
+      top: calc(var(--chat-visible-top) + .5rem);
+      bottom: auto;
+    }
+    :host([keyboard-open]) {
+      .panel {
+        height: calc(var(--chat-visible-height) - 1rem);
+      }
+      .header, .composer {
+        padding-block: .375rem;
+        flex-shrink: 0;
+      }
+      .log {
+        min-height: 0;
+        padding-block: .625rem;
+        gap: .75rem;
+        overscroll-behavior: contain;
+      }
+      .field {
+        padding-block: .25rem;
+      }
+    }
+    @media (any-pointer: coarse) {
+      textarea { font-size: max(16px, 1rem); }
+    }
   `];
 
   override connectedCallback() {
     super.connectedCallback();
     this._hasOpened = readHasOpened();
     this._restoreConversation();
+    if (this.open && this.hasUpdated) this._watchViewport();
   }
 
   override disconnectedCallback() {
     // A morph left running would hold the elements at a mid-flight clip if the
     // widget is re-attached (a client-side navigation moving it, say).
     this._cancelMorph();
+    this._stopViewportWatch?.();
     super.disconnectedCallback();
   }
 
@@ -1213,7 +1250,17 @@ export class ArkChatbot extends LitElement {
       this.updateComplete.then(() => {
         this.renderRoot.querySelector<HTMLTextAreaElement>("textarea")?.focus();
       });
+    } else {
+      this.updateComplete.then(() => {
+        this.renderRoot.querySelector<HTMLButtonElement>(".launcher")?.focus();
+      });
     }
+  }
+
+  private _onPanelKeydown(event: KeyboardEvent) {
+    if (event.key !== "Escape" || event.isComposing || !this.open) return;
+    event.stopPropagation();
+    this._toggle(false);
   }
 
   private _onInput(event: Event) {
@@ -1237,7 +1284,10 @@ export class ArkChatbot extends LitElement {
     let lineHeight = parseFloat(style.lineHeight);
     if (!lineHeight || lineHeight < fontSize) lineHeight = fontSize * 1.62;
 
-    const maxHeight = lineHeight * 3;
+    // Reserve room for the header, controls and a readable slice of the log.
+    const visible = parseFloat(this.style.getPropertyValue("--chat-visible-height"));
+    const lines = visible ? Math.max(1, Math.min(3, Math.floor((visible - 160) / lineHeight))) : 3;
+    const maxHeight = lineHeight * lines;
     el.style.height = "auto";
     const full = el.scrollHeight;
     el.style.height = `${Math.min(full, maxHeight)}px`;
@@ -1254,6 +1304,7 @@ export class ArkChatbot extends LitElement {
   private _ask(question: string) {
     if (this._pending) return;
     this._draft = question;
+    this.renderRoot.querySelector<HTMLTextAreaElement>("textarea")?.focus();
     void this._send();
   }
 
@@ -1313,10 +1364,91 @@ export class ArkChatbot extends LitElement {
     }
   }
 
+  private _watchViewport() {
+    if (this._stopViewportWatch || !this.isConnected) return;
+    const viewport = window.visualViewport;
+    let width = window.innerWidth;
+    let fullHeight = window.innerHeight;
+
+    const resizeDraft = () => {
+      const input = this.renderRoot.querySelector("textarea");
+      if (input?.value) this._resizeInput(input);
+    };
+
+    const reset = () => {
+      if (!this.hasAttribute("keyboard-open")) return;
+      this.removeAttribute("keyboard-open");
+      this.style.removeProperty("--chat-visible-top");
+      this.style.removeProperty("--chat-visible-height");
+      if (this.isConnected) resizeDraft();
+    };
+
+    const sync = () => {
+      // Some browsers resize both viewports. Remember the pre-keyboard
+      // height for those browsers, but discard it on rotation.
+      if (width !== window.innerWidth) {
+        width = window.innerWidth;
+        fullHeight = window.innerHeight;
+      }
+      fullHeight = navigator.maxTouchPoints > 0
+        ? Math.max(fullHeight, window.innerHeight)
+        : window.innerHeight;
+      const height = viewport?.height ?? window.innerHeight;
+      const compact = this.hasAttribute("keyboard-open");
+      const editing = this.shadowRoot?.activeElement?.matches("textarea");
+      // Ignore pinch zoom and small changes from the browser toolbar.
+      const useCompact = (viewport?.scale ?? 1) === 1 &&
+        fullHeight - height >= 100 && (compact || editing);
+      if (!compact && !useCompact) return;
+
+      // Dismissing the keyboard can shrink the log when the panel returns
+      // to its normal height. Preserve the bottom edge in both directions,
+      // even while the first reply token is still pending.
+      const log = this.renderRoot.querySelector<HTMLElement>(".log");
+      const atEnd = log && log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
+      if (useCompact) {
+        if (!compact) this._cancelMorph();
+        this.style.setProperty("--chat-visible-top", `${viewport?.offsetTop ?? 0}px`);
+        this.style.setProperty("--chat-visible-height", `${height}px`);
+        this.setAttribute("keyboard-open", "");
+        resizeDraft();
+      } else {
+        reset();
+      }
+      if (atEnd && this._messages.length) log.scrollTop = log.scrollHeight;
+    };
+
+    viewport?.addEventListener("resize", sync);
+    viewport?.addEventListener("scroll", sync);
+    window.addEventListener("resize", sync);
+    this.addEventListener("focusin", sync);
+    this._stopViewportWatch = () => {
+      viewport?.removeEventListener("resize", sync);
+      viewport?.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+      this.removeEventListener("focusin", sync);
+      this._stopViewportWatch = undefined;
+      reset();
+    };
+    sync();
+  }
+
   override updated() {
+    if (this.open) this._watchViewport();
+    else this._stopViewportWatch?.();
     const log = this.renderRoot.querySelector<HTMLElement>(".log");
-    if (log) log.scrollTop = log.scrollHeight;
+    if (log && this._messages.length) log.scrollTop = log.scrollHeight;
     this._persistConversation();
+  }
+
+  private get _sketchbook() {
+    return this.variant === "sketchbook";
+  }
+
+  private _renderGreeting() {
+    const breakAt = this.greeting.indexOf("\n");
+    if (!this._sketchbook || breakAt < 1) return this.greeting;
+    return html`<span class="salutation">${this.greeting.slice(0, breakAt)}</span>${this.greeting.slice(breakAt + 1)}`;
   }
 
   private _renderLog() {
@@ -1324,7 +1456,7 @@ export class ArkChatbot extends LitElement {
       return html`
         <div class="row row--assistant intro" style="--intro-step: 0">
           <span class="avatar avatar--log" aria-hidden="true">Æ</span>
-          <div class="bubble bubble--assistant">${this.greeting}</div>
+          <div class="bubble bubble--assistant">${this._renderGreeting()}</div>
         </div>
         ${this.suggestions.length > 0
           ? html`
@@ -1337,7 +1469,10 @@ export class ArkChatbot extends LitElement {
                       style="--intro-step: ${index + 1}"
                       @click=${() => this._ask(suggestion)}
                     >
-                      ${suggestion}
+                      ${this._sketchbook
+                        ? html`<span class="question-number" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>`
+                        : nothing}
+                      <span class="question-text">${suggestion}</span>
                     </button>
                   `,
                 )}
@@ -1437,10 +1572,12 @@ export class ArkChatbot extends LitElement {
         class="launcher ${this._hasOpened ? "" : "launcher--unseen"}"
         type="button"
         aria-label=${this.launcherLabel}
+        aria-haspopup="dialog"
+        aria-expanded=${String(this.open)}
         data-cursor-label="Open"
         @click=${() => this._toggle(true)}
       >
-        <span class="avatar" aria-hidden="true">${sparkMark()}</span>
+        <span class="avatar" aria-hidden="true">${this._sketchbook ? "Æ" : sparkMark()}</span>
         <span class="launcher__label">${this.launcherLabel}</span>
       </button>
 
@@ -1449,6 +1586,7 @@ export class ArkChatbot extends LitElement {
         role="dialog"
         aria-label=${this.heading}
         aria-modal="false"
+        @keydown=${this._onPanelKeydown}
       >
         <header class="header">
           <span class="avatar avatar--header" aria-hidden="true">Æ</span>
@@ -1496,7 +1634,7 @@ export class ArkChatbot extends LitElement {
             aria-label="Send message"
             ?disabled=${this._pending || this._draft.trim() === ""}
           >
-            ${sendIcon}
+            ${this._sketchbook ? "Send" : sendIcon}
           </button>
         </form>
       </section>

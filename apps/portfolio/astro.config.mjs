@@ -79,7 +79,7 @@ export default defineConfig({
     },
     {
       provider: fontProviders.google(),
-      name: "Cormorant Garamond",
+      name: "Newsreader",
       cssVariable: "--font-display",
       weights: [400, 500, 600, 700],
       styles: ["normal", "italic"],

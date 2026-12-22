@@ -369,7 +369,7 @@ importers:
       '@fontsource-variable/fira-code':
         specifier: 5.3.1
         version: 5.3.1
-      '@fontsource-variable/fraunces':
+      '@fontsource-variable/newsreader':
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource-variable/plus-jakarta-sans':
@@ -415,6 +415,9 @@ importers:
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
+      happy-dom:
+        specifier: ^21.0.4
+        version: 21.0.4
       tsdown:
         specifier: ^0.22.3
         version: 0.22.3(oxc-resolver@11.21.2)(tsx@4.22.4)(typescript@6.0.3)
@@ -1065,8 +1068,8 @@ packages:
   '@fontsource-variable/fira-code@5.3.1':
     resolution: {integrity: sha512-oAo260uOuppbU9jM3fHISk7EFMiV2Rl9s1Lfd5NGVS9yJIUAjdtraTTz1iCL/glrum7T8oWOuiqj2MnoSdBIrg==}
 
-  '@fontsource-variable/fraunces@5.3.1':
-    resolution: {integrity: sha512-/OitBdfr1lVvUPNyR/AYqc0qhzcA0woIXa+aaVj07oXBr9eTvKa7L9S9tpLTgW/9s6Ye6sZ9f+wSlmLGhGZO3g==}
+  '@fontsource-variable/newsreader@5.3.1':
+    resolution: {integrity: sha512-4Q0C5ZKVhL2s6H89ZGsbqdSkA7mc4mcbjw1281TLggSU5ukNrCmF4Ut+4FQmirV/uXzqJ8bw68oe6xRs+tDf3A==}
 
   '@fontsource-variable/plus-jakarta-sans@5.3.1':
     resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
@@ -6279,7 +6282,7 @@ snapshots:
 
   '@fontsource-variable/fira-code@5.3.1': {}
 
-  '@fontsource-variable/fraunces@5.3.1': {}
+  '@fontsource-variable/newsreader@5.3.1': {}
 
   '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
 
