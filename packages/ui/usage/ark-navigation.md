@@ -41,8 +41,9 @@ scrolling stops. On pages with an `ark-project-header`, the pills also return
 as soon as the header slides fully into view. Further upward scrolling keeps
 them visible until the user scrolls down again.
 
-Opening the mobile menu suspends immersive mode so the drawer has a solid bar to
-hang off. Keyboard focus inside the header holds the pills open, so a scroll
+In immersive mode the mobile drawer opens over the scrim and behind the
+brand and toggle pills. Both keep their positions, backgrounds and borders.
+The menu links scroll below the pills. Keyboard focus inside the header holds the pills open, so a scroll
 triggered by tabbing never hides the control the focus ring is on.
 
 While the pills are tucked away the root publishes `--ark-nav-chrome-away: 1` on

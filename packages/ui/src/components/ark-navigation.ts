@@ -177,12 +177,9 @@ export class ArkNavigationRoot extends LitElement {
     if (oldVal !== val) {
       this._menuOpen = val;
       this.requestUpdate("menuOpen", oldVal);
-      // The drawer hangs off a solid bar, so opening it suspends immersive mode.
-      // Clearing the hidden flag keeps the close button from fading out under
-      // the finger that just opened the menu.
+      // Keep the close button visible even when opening mid-scroll.
       if (val) this.immersiveHidden = false;
       this._syncChildren();
-      void this._syncOpeningPills();
       this._handleScrollLock(val);
       this._handleMenuFocus(val);
     }
@@ -335,9 +332,7 @@ export class ArkNavigationRoot extends LitElement {
        (see _syncImmersive), at every viewport width. Which pills exist is left
        to the children's own breakpoints: below 900px the links are display:none
        and the hamburger appears, so the rules below cover both sets and the
-       irrelevant half is simply inert. Suspended while the mobile menu is open —
-       the drawer needs the solid bar to hang off, and the bar has to catch
-       pointer events again. */
+       irrelevant half is simply inert. */
 
     ${edgeScrimStyles}
 
@@ -346,18 +341,23 @@ export class ArkNavigationRoot extends LitElement {
       background: var(--ark-nav-immersive-scrim, var(--_edge-gradient));
     }
 
-    :host([immersive]:not([menu-open])) {
+    :host([immersive]) {
       backdrop-filter: none;
       background: none;
       box-shadow: none;
       padding-block: var(--ark-nav-immersive-margin-block);
-      /* The bar is see-through now, so it must not swallow taps meant for the
-         page underneath. The pills opt back in below. */
+      /* Only the pills, open drawer and dismissal scrim should catch taps. */
       pointer-events: none;
-    }
 
-    /* Keep the pill geometry stable while the mobile drawer opens. */
-    :host([immersive]) {
+      & ::slotted(ark-navigation-mobile-menu) {
+        /* Extend the panel behind the pills, keeping its links below them. */
+        --_drawer-top: 0px;
+        --_drawer-inset: calc(
+          2 * var(--ark-nav-immersive-margin-block) +
+          max(var(--ark-nav-immersive-pill-size), var(--ark-nav-toggle-min-size, 0px))
+        );
+      }
+
       & ::slotted(ark-navigation-brand),
       & ::slotted(ark-navigation-links),
       & ::slotted(ark-navigation-mobile-toggle),
@@ -372,6 +372,7 @@ export class ArkNavigationRoot extends LitElement {
         box-shadow: var(--ark-shadow-md);
         min-height: var(--ark-nav-immersive-pill-size);
         pointer-events: auto;
+        z-index: 2;
         transition:
           opacity var(--ark-duration-normal) var(--ark-ease-standard),
           transform var(--ark-duration-normal) var(--ark-ease-standard);
@@ -438,35 +439,13 @@ export class ArkNavigationRoot extends LitElement {
       }
     }
 
-    /* Fade only the surfaces once the drawer covers the page. Declaring the
-       transition here restores them immediately when the drawer closes. */
-    :host([immersive][menu-open]:not([data-menu-opening])) {
-      & ::slotted(ark-navigation-brand),
-      & ::slotted(ark-navigation-mobile-toggle) {
-        background: transparent;
-        border-color: transparent;
-        box-shadow: none;
-        backdrop-filter: none;
-
-        @media (prefers-reduced-motion: no-preference) {
-          transition:
-            background-color var(--ark-duration-normal) var(--ark-ease-standard),
-            border-color var(--ark-duration-normal) var(--ark-ease-standard),
-            box-shadow var(--ark-duration-normal) var(--ark-ease-standard),
-            backdrop-filter var(--ark-duration-normal) var(--ark-ease-standard);
-        }
-      }
+    /* Both scrims stay behind the drawer (1) and the floating pills (2).
+       The dismissal scrim lives outside the transformed drawer so it can
+       cover the viewport. A solid bar keeps its own top area clear. */
+    :host([immersive]) .menu-scrim {
+      top: 0;
     }
 
-    /* ── Mobile menu scrim ─────────────────────────────────────────────
-       Rendered here rather than inside ark-navigation-mobile-menu because the
-       menu carries a transform, which would make it the containing block for
-       anything fixed inside it and clip the scrim to the drawer's own box.
-
-       It starts at the drawer's own top edge, so it never washes over the bar,
-       and sits on a negative z-index — above the host's background but below
-       every child, which is what keeps the brand and the close button clickable
-       through it while the drawer (z-index 99) stays above. */
     .menu-scrim {
       background: var(--ark-nav-menu-scrim);
       bottom: 0;
@@ -753,28 +732,6 @@ export class ArkNavigationRoot extends LitElement {
       this._previouslyFocused.focus();
     }
     this._previouslyFocused = null;
-  }
-
-  private _menuChange = 0;
-
-  private async _syncOpeningPills() {
-    const change = ++this._menuChange;
-    const opening = this.menuOpen && this.immersive;
-    this.toggleAttribute("data-menu-opening", opening);
-    if (!opening) return;
-
-    // Read the actual transitions after Lit reflects both menu-open attributes.
-    // The portfolio replaces the drawer slide with a clip-path reveal.
-    const drawer = this.querySelector("ark-navigation-mobile-menu");
-    await Promise.all([this.updateComplete, drawer?.updateComplete]);
-    if (change !== this._menuChange) return;
-    const transitions = [
-      ...this.getAnimations(),
-      ...(drawer?.getAnimations() ?? []),
-    ].filter((animation) => animation instanceof CSSTransition);
-    await Promise.allSettled(transitions.map((animation) => animation.finished));
-    // A cancelled opening must not remove a later opening's pills.
-    if (change === this._menuChange) this.removeAttribute("data-menu-opening");
   }
 
   private _syncChildren() {
@@ -1412,8 +1369,9 @@ export class ArkNavigationMobileMenu extends LitElement {
       inset-inline: 0;
       overflow: hidden;
       position: fixed;
-      top: var(--ark-nav-header-height, 60px);
-      z-index: 99;
+      top: var(--_drawer-top, var(--ark-nav-header-height, 60px));
+      padding-block-start: var(--_drawer-inset, 0px);
+      z-index: 1;
 
       /* Drawer motion knobs — see the class doc comment. Spelled out in ms
          rather than taken from --ark-duration-*: the panel is a large surface
@@ -1441,6 +1399,7 @@ export class ArkNavigationMobileMenu extends LitElement {
     }
 
     :host([menu-open]) {
+      pointer-events: auto;
       opacity: 1;
       transform: translateY(0);
       transition:
@@ -1457,6 +1416,10 @@ export class ArkNavigationMobileMenu extends LitElement {
     }
 
     .mobile-menu {
+      box-sizing: border-box;
+      max-height: calc(100dvh - var(--_drawer-inset, var(--ark-nav-header-height, 60px)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
       gap: 0;
