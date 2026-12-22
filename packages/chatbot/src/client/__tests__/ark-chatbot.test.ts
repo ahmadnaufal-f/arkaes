@@ -148,6 +148,52 @@ describe("chat keyboard layout", () => {
     expect(chatbot.style.getPropertyValue("--chat-visible-height")).toBe("");
   });
 
+  it("keeps the sent message visible through keyboard dismissal before the first token", async () => {
+    const { chatbot, viewport } = await openChat();
+    const root = chatbot.shadowRoot!;
+    const log = root.querySelector<HTMLElement>(".log")!;
+    const input = root.querySelector("textarea")!;
+    let respond!: (response: Response) => void;
+    const response = new Promise<Response>((resolve) => { respond = resolve; });
+    vi.stubGlobal("fetch", () => response);
+
+    // Model the last keyboard animation frame, when the compact panel
+    // is taller than the restored dialog. Clamp scrollTop like a browser.
+    let top = 0;
+    Object.defineProperties(log, {
+      scrollHeight: { value: 1000 },
+      clientHeight: { get: () => chatbot.hasAttribute("keyboard-open") ? 600 : 400 },
+      scrollTop: {
+        get: () => top,
+        set: (value: number) => { top = Math.min(value, log.scrollHeight - log.clientHeight); },
+      },
+    });
+    viewport.height -= 150;
+    viewport.dispatchEvent(new Event("resize"));
+    input.value = "Tell me about Samsung";
+    input.dispatchEvent(new Event("input"));
+    await chatbot.updateComplete;
+    root.querySelector<HTMLButtonElement>(".send")!.click();
+    await chatbot.updateComplete;
+    expect(log.querySelector(".row--user")?.textContent).toContain("Tell me about Samsung");
+    expect(log.scrollTop).toBe(400);
+
+    viewport.height += 150;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(log.querySelector(".typing")).not.toBeNull();
+    expect(log.scrollTop).toBe(600);
+
+    // A reader who scrolled up during the wait should stay in place.
+    viewport.height -= 150;
+    viewport.dispatchEvent(new Event("resize"));
+    log.scrollTop = 120;
+    viewport.height += 150;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(log.scrollTop).toBe(120);
+    respond(new Response("Here is the reply."));
+    await vi.waitFor(() => expect(log.querySelector(".typing")).toBeNull());
+  });
+
   it("ignores browser chrome, pinch zoom and an unfocused composer", async () => {
     const { chatbot, viewport } = await openChat();
     viewport.height -= 60;

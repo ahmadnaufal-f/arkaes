@@ -1397,22 +1397,24 @@ export class ArkChatbot extends LitElement {
       const compact = this.hasAttribute("keyboard-open");
       const editing = this.shadowRoot?.activeElement?.matches("textarea");
       // Ignore pinch zoom and small changes from the browser toolbar.
-      if (
-        (viewport?.scale ?? 1) !== 1 ||
-        fullHeight - height < 100 ||
-        (!compact && !editing)
-      ) {
-        if (compact) reset();
-        return;
-      }
+      const useCompact = (viewport?.scale ?? 1) === 1 &&
+        fullHeight - height >= 100 && (compact || editing);
+      if (!compact && !useCompact) return;
 
+      // Dismissing the keyboard can shrink the log when the panel returns
+      // to its normal height. Preserve the bottom edge in both directions,
+      // even while the first reply token is still pending.
       const log = this.renderRoot.querySelector<HTMLElement>(".log");
       const atEnd = log && log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
-      if (!compact) this._cancelMorph();
-      this.style.setProperty("--chat-visible-top", `${viewport?.offsetTop ?? 0}px`);
-      this.style.setProperty("--chat-visible-height", `${height}px`);
-      this.setAttribute("keyboard-open", "");
-      resizeDraft();
+      if (useCompact) {
+        if (!compact) this._cancelMorph();
+        this.style.setProperty("--chat-visible-top", `${viewport?.offsetTop ?? 0}px`);
+        this.style.setProperty("--chat-visible-height", `${height}px`);
+        this.setAttribute("keyboard-open", "");
+        resizeDraft();
+      } else {
+        reset();
+      }
       if (atEnd && this._messages.length) log.scrollTop = log.scrollHeight;
     };
 
