@@ -264,14 +264,13 @@ export class ArkProjectHeader extends LitElement {
        support. The text stays whole in the DOM, so the accessible name and the
        page's h1 are unaffected by what the box hides.
 
-       The end padding is for descenders: the clamp clips at the padding box, and
-       a g/y/j/q/p on the last line hangs below its line box, which a 1.12
-       line-height leaves no room for. In em so it tracks the responsive size. */
+       Keep the clearance outside the clipping box. End padding exposes
+       the tops of letters from the line after the ellipsis. */
     .hero.is-stuck .title,
     .hero.is-stuck ::slotted([slot="title"]) {
       display: -webkit-box;
+      margin-block-end: 0.16em;
       overflow: hidden;
-      padding-block-end: 0.16em;
       text-overflow: ellipsis;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: var(--_title-lines);
