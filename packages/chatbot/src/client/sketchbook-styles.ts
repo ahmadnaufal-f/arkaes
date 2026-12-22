@@ -39,6 +39,8 @@ export const sketchbookStyles = css`
       color: var(--ark-color-accent-contrast);
       font-style: normal;
       font-weight: 600;
+      /* Center Newsreader’s visible Æ inside the fixed-size circle. */
+      padding-block-start: .23em;
     }
     .avatar--header, .launcher .avatar {
       font-size: 1.375rem;
@@ -53,17 +55,18 @@ export const sketchbookStyles = css`
       border-color: var(--rule);
       padding-inline: 1.125rem;
     }
+    .header__meta {
+      /* Align the visible text with the top and bottom of the avatar. */
+      translate: 0 .1875rem;
+    }
     .header__title {
-      /* Align Newsreader’s italic ascenders with the top of the 2.5rem avatar. */
-      translate: 0 .25rem;
-      font-size: 1.8rem;
+      font-size: 1.6875rem;
       font-style: italic;
       letter-spacing: -.03em;
       line-height: 1.05;
     }
     .header__tagline {
-      translate: 0 .125rem;
-      font: .7rem/1.6 var(--ark-font-mono, monospace);
+      font: .75rem/1.6 var(--ark-font-mono, monospace);
     }
     .icon-button {
       height: 2.5rem;
@@ -174,10 +177,10 @@ export const sketchbookStyles = css`
 
   :host([variant="sketchbook"][docked]) {
     --chatbot-height: min(540px, calc(100dvh - var(--ark-chatbot-docked-panel-bottom, var(--ark-space-24)) - 1rem));
-    @media (max-width: 21rem) {
+    @media (max-width: 22rem) {
       .header {
         gap: .5rem;
-        padding-inline: .75rem;
+        padding-inline: .5rem;
       }
     }
     @media (max-height: 540px) {
