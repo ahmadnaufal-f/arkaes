@@ -356,9 +356,8 @@ export class ArkNavigationRoot extends LitElement {
       pointer-events: none;
     }
 
-    /* Let the bar fill in behind the pills before removing their chrome. */
-    :host([immersive]:not([menu-open])),
-    :host([immersive][data-menu-opening]) {
+    /* Keep the pill geometry stable while the mobile drawer opens. */
+    :host([immersive]) {
       & ::slotted(ark-navigation-brand),
       & ::slotted(ark-navigation-links),
       & ::slotted(ark-navigation-mobile-toggle),
@@ -436,6 +435,26 @@ export class ArkNavigationRoot extends LitElement {
         --_cta-hover-background: var(--ark-color-accent-soft);
         --_cta-hover-transform: translateY(-1px);
         --pencil-outline-display: none;
+      }
+    }
+
+    /* Fade only the surfaces once the drawer covers the page. Declaring the
+       transition here restores them immediately when the drawer closes. */
+    :host([immersive][menu-open]:not([data-menu-opening])) {
+      & ::slotted(ark-navigation-brand),
+      & ::slotted(ark-navigation-mobile-toggle) {
+        background: transparent;
+        border-color: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+
+        @media (prefers-reduced-motion: no-preference) {
+          transition:
+            background-color var(--ark-duration-normal) var(--ark-ease-standard),
+            border-color var(--ark-duration-normal) var(--ark-ease-standard),
+            box-shadow var(--ark-duration-normal) var(--ark-ease-standard),
+            backdrop-filter var(--ark-duration-normal) var(--ark-ease-standard);
+        }
       }
     }
 
