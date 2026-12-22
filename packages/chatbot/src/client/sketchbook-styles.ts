@@ -54,12 +54,15 @@ export const sketchbookStyles = css`
       padding-inline: 1.125rem;
     }
     .header__title {
+      /* Align Newsreader’s italic ascenders with the top of the 2.5rem avatar. */
+      translate: 0 .25rem;
       font-size: 1.8rem;
       font-style: italic;
       letter-spacing: -.03em;
       line-height: 1.05;
     }
     .header__tagline {
+      translate: 0 .125rem;
       font: .7rem/1.6 var(--ark-font-mono, monospace);
     }
     .icon-button {
@@ -171,6 +174,12 @@ export const sketchbookStyles = css`
 
   :host([variant="sketchbook"][docked]) {
     --chatbot-height: min(540px, calc(100dvh - var(--ark-chatbot-docked-panel-bottom, var(--ark-space-24)) - 1rem));
+    @media (max-width: 21rem) {
+      .header {
+        gap: .5rem;
+        padding-inline: .75rem;
+      }
+    }
     @media (max-height: 540px) {
       /* The dock hides its other actions while the dialog is open. */
       --ark-chatbot-docked-panel-bottom: 1rem;
