@@ -90,8 +90,8 @@
 
 .sketch-hero .sketch-hero-title {
   color: var(--ark-color-text);
-  font: 500 clamp(5.7rem, 9.9vw, 9rem)/.81 var(--ark-font-display);
-  letter-spacing: -.047em;
+  font: 400 clamp(5.7rem, 9.9vw, 9rem)/.81 var(--ark-font-display);
+  letter-spacing: -.038em;
   margin: 0 0 0 -.03em;
   overflow-wrap: anywhere;
 }
@@ -253,13 +253,6 @@
   justify-content: space-between;
 }
 
-.sketchbook-notes h2,
-.sketch-contact h2 {
-  font: 500 clamp(2.75rem, 4.3vw, 4rem)/1 var(--ark-font-display);
-  letter-spacing: -.044em;
-  margin: 0;
-}
-
 .sketchbook-notes ul {
   display: grid;
   gap: 1rem 2rem;
@@ -279,7 +272,7 @@
 
 .sketch-contact-email {
   display: inline-block;
-  font: 500 clamp(1.75rem, 4vw, 3rem)/1.15 var(--ark-font-display);
+  font: 400 clamp(1.75rem, 4vw, 3rem)/1.15 var(--ark-font-display);
   margin-block: .8rem .25rem;
   overflow-wrap: anywhere;
 }

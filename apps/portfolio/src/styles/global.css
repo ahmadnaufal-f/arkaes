@@ -456,8 +456,8 @@ ark-floating-action-container {
 }
 
 .sketch-heading {
-  font: 500 clamp(2.75rem, 4.3vw, 4rem)/1 var(--ark-font-display);
-  letter-spacing: -.044em;
+  font: 400 clamp(2.75rem, 4.3vw, 4rem)/1.05 var(--ark-font-display);
+  letter-spacing: -.032em;
   margin: 0;
 }
 
