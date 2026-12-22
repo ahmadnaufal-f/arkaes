@@ -9,6 +9,7 @@ import { defineElement } from "../define-element";
  *
  * @cssprop --ark-brand-nav-size - Navigation wordmark font size.
  * @cssprop --ark-brand-nav-weight - Navigation wordmark font weight.
+ * @cssprop --ark-brand-nav-offset - Optical vertical adjustment for the navigation lettering.
  * @cssprop --ark-brand-nav-tracking - Navigation wordmark tracking, including hover.
  *
  * Usage:
@@ -39,7 +40,10 @@ export class ArkBrandLogo extends LitElement {
       font-weight: var(--ark-brand-nav-weight, var(--ark-weight-thin));
       letter-spacing: var(--ark-brand-nav-tracking, 0.14em);
       overflow: hidden;
-      padding-bottom: 3px;
+      /* Keep the hover underline and the pill fixed as the lettering moves. */
+      box-sizing: border-box;
+      height: calc(1lh + 3px);
+      padding-block-start: var(--ark-brand-nav-offset, 0px);
       position: relative;
       text-decoration: none;
       text-transform: uppercase;
@@ -97,9 +101,9 @@ export class ArkBrandLogo extends LitElement {
       transition: transform var(--ark-duration-normal) var(--ark-ease-spring);
     }
 
-    /* Nav hover: Æ tilts slightly */
+    /* Nav hover: enlarge the Æ without tilting it */
     :host(:not([size="display"])) .wordmark:hover .ae {
-      transform: rotate(-6deg) scale(1.08);
+      transform: scale(1.08);
     }
   `;
 

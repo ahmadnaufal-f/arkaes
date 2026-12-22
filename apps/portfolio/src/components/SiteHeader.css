@@ -9,6 +9,8 @@
   --sketch-brand-mark: url("/sketchbook/arch-mark.svg");
   --sketch-cta-mark: url("/sketchbook/contact-oval.svg");
   --ark-brand-nav-size: var(--sketch-brand-size);
+  /* Center Newsreader capitals and compensate for the 3px underline space. */
+  --ark-brand-nav-offset: calc(.14em + 1.5px);
   --ark-brand-nav-weight: 600;
   --ark-brand-nav-tracking: .035em;
   --ark-nav-toggle-min-size: 44px;
