@@ -36,7 +36,7 @@ accessible label), and the boolean `open`. The `suggestions` property (a
 `string[]`, settable as a JSON attribute) drives the empty-state starter
 prompts; set it to `[]` to hide them.
 
-Use `variant="sketchbook"` for an illustrated launcher, paper panel and ruled
+Use `variant="sketchbook"` for a monogram launcher, paper panel and ruled
 composer. The first line of a multiline greeting becomes a handwritten
 salutation. Optional `--sketch-grain` and `--sketch-rule` properties supply
 the paper texture and divider color.

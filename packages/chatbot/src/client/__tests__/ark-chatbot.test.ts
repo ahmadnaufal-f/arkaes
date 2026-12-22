@@ -66,15 +66,16 @@ describe("ArkChatbot sketchbook variant", () => {
     expect(greeting.querySelector(".salutation")?.textContent).toBe(
       "Hello there!",
     );
-    expect(suggestions.map((button) => button.textContent?.trim())).toEqual([
+    expect(suggestions.map((button) => button.querySelector(".question-text")?.textContent)).toEqual([
       "Show me projects",
       "How can I get in touch?",
     ]);
-    expect(
-      suggestions.every(
-        (button) => button.querySelector("svg")?.getAttribute("aria-hidden") === "true",
-      ),
-    ).toBe(true);
+    expect(suggestions.map((button) =>
+      button.querySelector('.question-number[aria-hidden="true"]')?.textContent,
+    )).toEqual(["01", "02"]);
+    expect(root.querySelector(".launcher .avatar")?.textContent).toBe("Æ");
+    expect(root.querySelector(".send")?.textContent?.trim()).toBe("Send");
+    expect(root.querySelector(".suggestion svg, .avatar svg, .send svg")).toBeNull();
 
     chatbot.removeAttribute("variant");
     await chatbot.updateComplete;

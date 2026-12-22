@@ -34,9 +34,14 @@ export const sketchbookStyles = css`
       transform: scaleX(1);
     }
     .avatar, .launcher:hover .avatar {
-      background: transparent;
+      background: var(--ark-color-accent-strong);
       border: 0;
-      color: var(--ark-color-accent-strong);
+      color: var(--ark-color-accent-contrast);
+      font-style: normal;
+      font-weight: 600;
+    }
+    .avatar--header, .launcher .avatar {
+      font-size: 1.375rem;
     }
     .panel {
       border-radius: 4px;
@@ -92,32 +97,31 @@ export const sketchbookStyles = css`
     }
     .suggestions {
       align-items: stretch;
-      gap: 0;
+      gap: .625rem;
       padding: 0;
     }
     .suggestion {
       align-items: center;
-      background: transparent;
-      border: 0;
-      border-bottom: 1px solid var(--rule);
-      border-radius: 0;
+      background: color-mix(in srgb, var(--ark-color-surface) 55%, transparent);
+      border: 1px solid var(--rule);
+      border-radius: 4px;
       color: var(--ark-color-text);
       display: flex;
       font-size: var(--ark-text-sm);
-      gap: .625rem;
+      gap: .875rem;
       letter-spacing: normal;
       line-height: 1.5;
-      min-height: 3.125rem;
-      padding: .625rem 0;
+      min-height: 3.25rem;
+      padding: .75rem .875rem;
     }
-    .suggestion svg {
+    .question-number {
       color: var(--ark-color-accent-strong);
-      flex: none;
-      height: 1.375rem;
-      width: 1.375rem;
+      font: 500 .75rem/1 var(--ark-font-mono, monospace);
     }
-    .suggestion:hover {
-      color: var(--ark-color-accent-strong);
+    .suggestion:is(:hover, :focus-visible) {
+      background: var(--ark-color-accent-soft);
+      border-color: var(--ark-color-accent-strong);
+      transform: none;
     }
     .composer {
       border-top: 0;
@@ -141,7 +145,14 @@ export const sketchbookStyles = css`
       background: transparent;
       box-shadow: none;
       color: var(--ark-color-accent-strong);
-      padding: .375rem;
+      font: 600 .9375rem/1 var(--ark-font-sans);
+      padding: 0 .5rem;
+      width: auto;
+      transform: none;
+    }
+    .send:hover:not(:disabled) {
+      text-decoration: underline;
+      text-underline-offset: .25em;
     }
     @media (prefers-reduced-motion: no-preference) {
       .launcher__label::after {
@@ -154,9 +165,6 @@ export const sketchbookStyles = css`
       }
       *, *::after {
         transition: none;
-      }
-      .suggestion:hover {
-        transform: none;
       }
     }
   }
