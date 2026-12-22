@@ -221,6 +221,7 @@ export class ArkChatbot extends LitElement {
   private _hasOpened = false;
   /** Animations owned by the morph currently in flight, if any. */
   private _morphAnimations: Animation[] = [];
+  private _stopViewportWatch?: () => void;
 
   // markdownStyles first: a shadow root cannot see the app's global
   // stylesheet, so the shared prose rules are adopted here and the bubble's
@@ -1000,18 +1001,49 @@ export class ArkChatbot extends LitElement {
         outline-offset: 2px;
       }
     }
-  `, sketchbookStyles];
+  `, sketchbookStyles, css`
+    /* In standalone mode the host anchors the panel. In the dock the panel
+       itself is fixed. Keep both edges inside the visible part of the page. */
+    :host([keyboard-open]:not([docked])),
+    :host([keyboard-open][docked]) .panel {
+      top: calc(var(--chat-visible-top) + .5rem);
+      bottom: auto;
+    }
+    :host([keyboard-open]) {
+      .panel {
+        height: calc(var(--chat-visible-height) - 1rem);
+      }
+      .header, .composer {
+        padding-block: .375rem;
+        flex-shrink: 0;
+      }
+      .log {
+        min-height: 0;
+        padding-block: .625rem;
+        gap: .75rem;
+        overscroll-behavior: contain;
+      }
+      .field {
+        padding-block: .25rem;
+      }
+    }
+    @media (any-pointer: coarse) {
+      textarea { font-size: max(16px, 1rem); }
+    }
+  `];
 
   override connectedCallback() {
     super.connectedCallback();
     this._hasOpened = readHasOpened();
     this._restoreConversation();
+    if (this.open && this.hasUpdated) this._watchViewport();
   }
 
   override disconnectedCallback() {
     // A morph left running would hold the elements at a mid-flight clip if the
     // widget is re-attached (a client-side navigation moving it, say).
     this._cancelMorph();
+    this._stopViewportWatch?.();
     super.disconnectedCallback();
   }
 
@@ -1252,7 +1284,10 @@ export class ArkChatbot extends LitElement {
     let lineHeight = parseFloat(style.lineHeight);
     if (!lineHeight || lineHeight < fontSize) lineHeight = fontSize * 1.62;
 
-    const maxHeight = lineHeight * 3;
+    // Reserve room for the header, controls and a readable slice of the log.
+    const visible = parseFloat(this.style.getPropertyValue("--chat-visible-height"));
+    const lines = visible ? Math.max(1, Math.min(3, Math.floor((visible - 160) / lineHeight))) : 3;
+    const maxHeight = lineHeight * lines;
     el.style.height = "auto";
     const full = el.scrollHeight;
     el.style.height = `${Math.min(full, maxHeight)}px`;
@@ -1329,7 +1364,76 @@ export class ArkChatbot extends LitElement {
     }
   }
 
+  private _watchViewport() {
+    if (this._stopViewportWatch || !this.isConnected) return;
+    const viewport = window.visualViewport;
+    let width = window.innerWidth;
+    let fullHeight = window.innerHeight;
+
+    const resizeDraft = () => {
+      const input = this.renderRoot.querySelector("textarea");
+      if (input?.value) this._resizeInput(input);
+    };
+
+    const reset = () => {
+      if (!this.hasAttribute("keyboard-open")) return;
+      this.removeAttribute("keyboard-open");
+      this.style.removeProperty("--chat-visible-top");
+      this.style.removeProperty("--chat-visible-height");
+      if (this.isConnected) resizeDraft();
+    };
+
+    const sync = () => {
+      // Some browsers resize both viewports. Remember the pre-keyboard
+      // height for those browsers, but discard it on rotation.
+      if (width !== window.innerWidth) {
+        width = window.innerWidth;
+        fullHeight = window.innerHeight;
+      }
+      fullHeight = navigator.maxTouchPoints > 0
+        ? Math.max(fullHeight, window.innerHeight)
+        : window.innerHeight;
+      const height = viewport?.height ?? window.innerHeight;
+      const compact = this.hasAttribute("keyboard-open");
+      const editing = this.shadowRoot?.activeElement?.matches("textarea");
+      // Ignore pinch zoom and small changes from the browser toolbar.
+      if (
+        (viewport?.scale ?? 1) !== 1 ||
+        fullHeight - height < 100 ||
+        (!compact && !editing)
+      ) {
+        if (compact) reset();
+        return;
+      }
+
+      const log = this.renderRoot.querySelector<HTMLElement>(".log");
+      const atEnd = log && log.scrollHeight - log.clientHeight - log.scrollTop <= 2;
+      if (!compact) this._cancelMorph();
+      this.style.setProperty("--chat-visible-top", `${viewport?.offsetTop ?? 0}px`);
+      this.style.setProperty("--chat-visible-height", `${height}px`);
+      this.setAttribute("keyboard-open", "");
+      resizeDraft();
+      if (atEnd && this._messages.length) log.scrollTop = log.scrollHeight;
+    };
+
+    viewport?.addEventListener("resize", sync);
+    viewport?.addEventListener("scroll", sync);
+    window.addEventListener("resize", sync);
+    this.addEventListener("focusin", sync);
+    this._stopViewportWatch = () => {
+      viewport?.removeEventListener("resize", sync);
+      viewport?.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+      this.removeEventListener("focusin", sync);
+      this._stopViewportWatch = undefined;
+      reset();
+    };
+    sync();
+  }
+
   override updated() {
+    if (this.open) this._watchViewport();
+    else this._stopViewportWatch?.();
     const log = this.renderRoot.querySelector<HTMLElement>(".log");
     if (log && this._messages.length) log.scrollTop = log.scrollHeight;
     this._persistConversation();

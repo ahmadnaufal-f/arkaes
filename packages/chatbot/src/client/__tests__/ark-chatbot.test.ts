@@ -119,3 +119,62 @@ describe("ArkChatbot sketchbook variant", () => {
     );
   });
 });
+
+describe("chat keyboard layout", () => {
+  async function openChat() {
+    const viewport = Object.assign(new EventTarget(), {
+      height: window.innerHeight, offsetTop: 0, scale: 1,
+    });
+    vi.stubGlobal("visualViewport", viewport);
+    const chatbot = mount();
+    chatbot.open = true;
+    await chatbot.updateComplete;
+    chatbot.shadowRoot!.querySelector("textarea")!.focus();
+    return { chatbot, viewport };
+  }
+
+  it("follows the visible viewport as the keyboard opens, pans and closes", async () => {
+    const { chatbot, viewport } = await openChat();
+    viewport.height -= 320;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(chatbot.hasAttribute("keyboard-open")).toBe(true);
+    expect(chatbot.style.getPropertyValue("--chat-visible-height")).toBe(`${viewport.height}px`);
+    viewport.offsetTop = 45;
+    viewport.dispatchEvent(new Event("scroll"));
+    expect(chatbot.style.getPropertyValue("--chat-visible-top")).toBe("45px");
+    viewport.height = window.innerHeight;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(chatbot.hasAttribute("keyboard-open")).toBe(false);
+    expect(chatbot.style.getPropertyValue("--chat-visible-height")).toBe("");
+  });
+
+  it("ignores browser chrome, pinch zoom and an unfocused composer", async () => {
+    const { chatbot, viewport } = await openChat();
+    viewport.height -= 60;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(chatbot.hasAttribute("keyboard-open")).toBe(false);
+    viewport.height -= 240;
+    viewport.scale = 2;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(chatbot.hasAttribute("keyboard-open")).toBe(false);
+    chatbot.shadowRoot!.querySelector("textarea")!.blur();
+    viewport.scale = 1;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(chatbot.hasAttribute("keyboard-open")).toBe(false);
+  });
+
+  it("cleans up viewport listeners on close and disconnect", async () => {
+    const { chatbot, viewport } = await openChat();
+    const remove = vi.spyOn(viewport, "removeEventListener");
+    viewport.height -= 300;
+    viewport.dispatchEvent(new Event("resize"));
+    chatbot.open = false;
+    await chatbot.updateComplete;
+    expect(chatbot.hasAttribute("keyboard-open")).toBe(false);
+    expect(remove).toHaveBeenCalledTimes(2);
+    chatbot.open = true;
+    await chatbot.updateComplete;
+    chatbot.remove();
+    expect(remove).toHaveBeenCalledTimes(4);
+  });
+});
