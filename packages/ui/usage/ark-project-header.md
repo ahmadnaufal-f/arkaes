@@ -24,9 +24,9 @@ itself with `--ark-project-header-stick-top` (default `0px`).
 
 After 60px the header collapses and slides out of view on downward scroll.
 It stays hidden at rest. Scrolling up brings back the compact header, which
-remains pinned even at the top. A separate upward scroll or downward finger
-drag there slides the breadcrumbs, eyebrow and chips into view by the distance
-pulled. The host has `data-offscreen` while the hero is out of view so the site
+remains pinned even at the top. Once a separate upward scroll or downward
+finger drag reaches 25px, the header slides fully open. Shorter gestures
+leave it compact. The host has `data-offscreen` while the hero is out of view so the site
 navigation can show its scrim.
 
 While pinned, the title is clamped to `--ark-project-header-title-lines`

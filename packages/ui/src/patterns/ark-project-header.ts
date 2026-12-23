@@ -83,9 +83,8 @@ export class ArkProjectHeader extends LitElement {
   private _visualEl: HTMLElement | null = null;
   private _stuck = false;
   private _lastScrollY = 0;
-  private _reveal = 0;
   private _lastWheel = -Infinity;
-  private _wheelAtTop = false;
+  private _wheelPull: number | null = null;
   private _touch: Touch | null = null;
   private _visibilityObserver: IntersectionObserver | null = null;
   private _ticking = false;
@@ -198,7 +197,6 @@ export class ArkProjectHeader extends LitElement {
       display: grid;
       grid-template-rows: minmax(0, 1fr);
       overflow: hidden;
-      /* A single large wheel tick or PageUp can span the entire stack. */
       transition: grid-template-rows var(--ark-duration-normal) var(--ark-ease-standard);
     }
 
@@ -217,26 +215,12 @@ export class ArkProjectHeader extends LitElement {
       display: flow-root;
     }
 
-    /* Keep the full stack above the title and expose it from the bottom.
-       Input supplies the animation, so a CSS transition would lag behind. */
-    .hero.is-pulling .meta-collapse {
-      grid-template-rows: var(--_reveal);
-      opacity: 1;
-      transition: none;
-    }
-
-    /* When the visual is taller, flex centering would absorb half the pull.
-       Grow its margin in step so the stack moves one pixel per input pixel. */
-    .hero.is-pulling .visual {
-      margin-block-end: var(--_reveal);
-    }
-
     ::slotted([slot="breadcrumbs"]) {
       display: block;
       margin-block-end: var(--ark-space-6);
     }
 
-    .hero.is-stuck:not(.is-pulling) slot[name="breadcrumbs"] {
+    .hero.is-stuck slot[name="breadcrumbs"] {
       visibility: hidden;
     }
 
@@ -337,6 +321,7 @@ export class ArkProjectHeader extends LitElement {
   // distance is what separates "at the top of the article" from "reading it",
   // and it is the collapse, not the pinning, that it gates.
   private static readonly _COLLAPSE_AFTER = 60;
+  private static readonly _EXPAND_AFTER = 25;
 
   override connectedCallback() {
     super.connectedCallback();
@@ -507,12 +492,9 @@ export class ArkProjectHeader extends LitElement {
     this._anchoredRoot = null;
   }
 
-  private _resetReveal() {
-    this._wheelAtTop = false;
+  private _resetPull() {
+    this._wheelPull = null;
     this._endTouch();
-    this._reveal = 0;
-    this._hero?.classList.remove("is-pulling");
-    this._hero?.style.removeProperty("--_reveal");
   }
 
   // Leave scrollable panels and dialogs in control of their own gestures.
@@ -534,12 +516,14 @@ export class ArkProjectHeader extends LitElement {
     // Browsers expose no wheel gesture boundary. Group momentum events until
     // there is a pause, including events arriving after scrollY reached zero.
     if (event.timeStamp - this._lastWheel > 150) {
-      this._wheelAtTop = this._canPull(event);
+      this._wheelPull = this._canPull(event) ? 0 : null;
     }
     this._lastWheel = event.timeStamp;
-    if (!this._wheelAtTop || event.deltaY > 0) return;
+    if (event.deltaY > 0) this._wheelPull = null;
+    if (this._wheelPull === null) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
-    this._pull(-event.deltaY * unit);
+    this._wheelPull -= event.deltaY * unit;
+    if (this._wheelPull >= ArkProjectHeader._EXPAND_AFTER) this._expandAtTop();
   };
 
   private _onTouchStart = (event: TouchEvent) => {
@@ -562,33 +546,23 @@ export class ArkProjectHeader extends LitElement {
       this._endTouch();
       return;
     }
-    this._touch = touch;
     if (event.cancelable) event.preventDefault();
-    this._pull(distance);
+    if (distance >= ArkProjectHeader._EXPAND_AFTER) this._expandAtTop();
   };
 
   private _onKeyDown = (event: KeyboardEvent) => {
     if (event.repeat || event.defaultPrevented || event.target !== document.body) return;
-    if (event.key === "ArrowUp") this._pull(40);
-    if (event.key === "Home" || event.key === "PageUp") this._pull(window.innerHeight);
+    if (["ArrowUp", "Home", "PageUp"].includes(event.key)) this._expandAtTop();
   };
 
-  private _pull(distance: number) {
+  private _expandAtTop() {
     if (!this._stuck || !this._hero || window.scrollY > 0) return;
-    const stack = this._hero.querySelector<HTMLElement>(".meta-collapse-inner")!;
-    this._reveal += distance;
-    if (this._reveal < stack.scrollHeight) {
-      this._hero.style.setProperty("--_reveal", `${this._reveal}px`);
-      this._hero.classList.add("is-pulling");
-      return;
-    }
-
     this._expand();
     this._publishPinnedBottom();
   }
 
   private _expand() {
-    this._resetReveal();
+    this._resetPull();
     this._stuck = false;
     this._visualEl?.style.removeProperty("--_visual-scale");
     this._visualEl?.style.removeProperty("--_visual-collapsed-h");
@@ -628,8 +602,8 @@ export class ArkProjectHeader extends LitElement {
 
     // Accumulate fractional movement so smooth-scroll jitter cannot flip direction.
     const y = Math.max(0, window.scrollY);
-    if (y > 0 && (this._reveal || this._wheelAtTop || this._touch !== null)) {
-      this._resetReveal();
+    if (y > 0 && (this._wheelPull !== null || this._touch !== null)) {
+      this._resetPull();
     }
     const delta = y - this._lastScrollY;
     if (!this._stuck || collapsing || y === 0 || Math.abs(delta) >= 2) {

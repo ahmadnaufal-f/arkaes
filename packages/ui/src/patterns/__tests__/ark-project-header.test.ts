@@ -70,8 +70,6 @@ describe("ArkProjectHeader scroll direction", () => {
     await header.updateComplete;
     const hero = header.shadowRoot!.querySelector<HTMLElement>(".hero")!;
     const sentinel = header.shadowRoot!.querySelector(".sentinel")!;
-    const stack = hero.querySelector(".meta-collapse-inner")!;
-    Object.defineProperty(stack, "scrollHeight", { value: 120 });
     const scroll = async (y: number) => {
       window.scrollTo(0, y);
       sentinel.getBoundingClientRect = () => new DOMRect(0, -y, 0, 0);
@@ -81,7 +79,7 @@ describe("ArkProjectHeader scroll direction", () => {
     return { header, hero, scroll };
   };
 
-  it("only tracks a new touch at the top and discards a partial pull on scroll", async () => {
+  it("requires 25px in a single touch gesture starting at the top", async () => {
     const { header, hero, scroll } = await setup();
     try {
       const touch = (type: string, clientY: number) => {
@@ -98,19 +96,22 @@ describe("ArkProjectHeader scroll direction", () => {
       expect(hero.classList.contains("is-stuck")).toBe(true);
       touch("touchend", 260);
       touch("touchstart", 100);
-      expect(touch("touchmove", 135)).toBe(true);
-      expect(hero.style.getPropertyValue("--_reveal")).toBe("35px");
-      touch("touchend", 135);
-      await scroll(10);
-      expect(hero.style.getPropertyValue("--_reveal")).toBe("");
+      expect(touch("touchmove", 124)).toBe(true);
       expect(hero.classList.contains("is-stuck")).toBe(true);
+      touch("touchend", 124);
+      touch("touchstart", 200);
+      touch("touchmove", 210);
+      touch("touchmove", 224);
+      expect(hero.classList.contains("is-stuck")).toBe(true);
+      touch("touchmove", 225);
+      expect(hero.classList.contains("is-stuck")).toBe(false);
     } finally {
       header.remove();
       window.scrollTo(0, 0);
     }
   });
 
-  it("keeps the compact header through the return gesture and follows the next pull", async () => {
+  it("ignores return momentum and expands at 25px within a fresh wheel gesture", async () => {
     const { header, hero, scroll } = await setup();
     try {
       const wheel = (timeStamp: number, deltaY: number) => {
@@ -118,7 +119,6 @@ describe("ArkProjectHeader scroll direction", () => {
         Object.defineProperty(event, "timeStamp", { value: timeStamp });
         window.dispatchEvent(event);
       };
-      const reveal = () => hero.style.getPropertyValue("--_reveal");
       expect(hero.classList.contains("is-stuck")).toBe(false);
       await scroll(59);
       expect(hero.classList.contains("is-hidden")).toBe(false);
@@ -137,14 +137,12 @@ describe("ArkProjectHeader scroll direction", () => {
       wheel(120, -20);
       expect(hero.classList.contains("is-hidden")).toBe(false);
       expect(hero.classList.contains("is-stuck")).toBe(true);
-      expect(reveal()).toBe("");
-      wheel(400, -15);
-      expect(reveal()).toBe("15px");
-      wheel(420, -25);
-      expect(reveal()).toBe("40px");
+      wheel(400, -24);
       expect(hero.classList.contains("is-stuck")).toBe(true);
-      wheel(440, -80);
-      expect(reveal()).toBe("");
+      wheel(700, -15);
+      wheel(720, -9);
+      expect(hero.classList.contains("is-stuck")).toBe(true);
+      wheel(740, -1);
       expect(hero.classList.contains("is-stuck")).toBe(false);
     } finally {
       header.remove();
