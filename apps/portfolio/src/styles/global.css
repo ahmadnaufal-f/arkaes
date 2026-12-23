@@ -181,9 +181,10 @@ html {
 
 /* Leave room for the full navigation when the compact title returns to the top. */
 ark-project-header {
+  --project-header-gap: var(--ark-space-5);
   --ark-project-header-chrome-clearance: max(
     86px,
-    calc(var(--sketch-header-height) + var(--ark-space-3))
+    calc(var(--sketch-header-height) + var(--project-header-gap))
   );
 }
 
@@ -208,6 +209,7 @@ body {
 
 @media (max-width: 900px) {
   :root { --sketch-header-height: 4.55rem; }
+  ark-project-header { --project-header-gap: var(--ark-space-3); }
 }
 
 @media (max-width: 840px) {
