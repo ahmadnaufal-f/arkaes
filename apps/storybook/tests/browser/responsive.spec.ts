@@ -52,5 +52,9 @@ test("pinned project title clips exactly two lines on mobile", async ({ page }) 
   });
   await expect.poll(lines).toBeCloseTo(2, 1);
   await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(title).toBeInViewport();
+  expect(await lines()).toBeCloseTo(2, 1);
+  await page.mouse.wheel(0, -300);
   await expect.poll(lines).toBeGreaterThan(2);
 });

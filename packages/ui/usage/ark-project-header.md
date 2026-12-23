@@ -18,7 +18,7 @@ the eyebrow. The trail folds away with the eyebrow and tags as the header pins.
 
 The hero pins flush with the top of the viewport and lets the fixed site nav
 float over it, so the room for that chrome is held as start padding inside the
-hero — `--ark-project-header-chrome-clearance` (default `76px`, enough for the
+hero — `--ark-project-header-chrome-clearance` (default `86px`, enough for the
 condensed nav bar and for ark-navigation's immersive floating row). Move the pin
 itself with `--ark-project-header-stick-top` (default `0px`).
 

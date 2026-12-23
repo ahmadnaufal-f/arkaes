@@ -57,6 +57,13 @@ const overviewSection = allSections.find((s) => s.heading === "Overview");
 const accordionSections = allSections.filter((s) => s.heading !== "Overview");
 
 const site = Astro.site ?? new URL(Astro.url.origin);
+const studyBreadcrumbs = [
+  { name: "Case Studies", path: "/case-studies" },
+  { name: title, path: `/case-studies/${study.id}` },
+];
+const breadcrumbItems = [{ name: "Home", path: "/" }, ...studyBreadcrumbs].map(
+  ({ name, path }) => ({ label: name, href: path }),
+);
 const jsonLd = [
   creativeWorkSchema(site, {
     name: title,
@@ -64,10 +71,7 @@ const jsonLd = [
     path: `/case-studies/${study.id}`,
     keywords: tags,
   }),
-  breadcrumbSchema(site, [
-    { name: "Case Studies", path: "/case-studies" },
-    { name: title, path: `/case-studies/${study.id}` },
-  ]),
+  breadcrumbSchema(site, studyBreadcrumbs),
 ];
 ---
 
@@ -78,6 +82,7 @@ const jsonLd = [
 >
   <article class="cs-page">
     <ark-project-header>
+      <ark-breadcrumbs slot="breadcrumbs" items={JSON.stringify(breadcrumbItems)}></ark-breadcrumbs>
       {/* Light-DOM h1 so the title is in the served HTML, not only in the
           shadow root after upgrade. See FilterableListing.astro. */}
       <h1 slot="title">{title}</h1>

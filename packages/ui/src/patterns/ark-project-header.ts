@@ -61,7 +61,7 @@ let previousOverflowAnchorPriority = "";
  * @slot title - Overrides the `heading` attribute with custom markup.
  * @slot tag - The tag / stack chips.
  * @cssprop [--ark-project-header-stick-top=0px] - Offset from the top when pinned.
- * @cssprop [--ark-project-header-chrome-clearance=76px] - Room held at the top
+ * @cssprop [--ark-project-header-chrome-clearance=86px] - Room held at the top
  *   of the hero for the fixed nav that floats over it.
  * @cssprop [--ark-project-header-title-lines=2] - Lines the title may run to
  *   while pinned before it is ellipsised. Unpinned it is never clamped.
@@ -107,7 +107,7 @@ export class ArkProjectHeader extends LitElement {
          ark-navigation's immersive floating row (68px) — plus breathing room.
          The scrim under that row fades out at its own bottom edge, so the title
          only has to clear the row itself, not the gradient. */
-      --_chrome-clearance: var(--ark-project-header-chrome-clearance, 76px);
+      --_chrome-clearance: var(--ark-project-header-chrome-clearance, 86px);
       /* Applied only while pinned: past this many lines the header eats the
          reading area it is supposed to be labelling. */
       --_title-lines: var(--ark-project-header-title-lines, 2);
