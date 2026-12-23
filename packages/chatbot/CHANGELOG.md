@@ -1,5 +1,18 @@
 # @arkaes/chatbot
 
+## 0.5.0
+
+### Minor Changes
+
+- d2d47dd: Add a sketchbook variant with an Æ monogram, numbered questions, a ruled composer, and a responsive paper panel. Support Escape to close chat and return focus to the launcher. Fit the open panel above the on-screen keyboard.
+
+### Patch Changes
+
+- Updated dependencies [d2d47dd]
+- Updated dependencies [d2d47dd]
+  - @arkaes/tokens@1.3.0
+  - @arkaes/ui@1.5.2
+
 ## 0.4.0
 
 ### Minor Changes

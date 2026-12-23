@@ -1,5 +1,13 @@
 # @arkaes/ui
 
+## 1.5.2
+
+### Patch Changes
+
+- d2d47dd: Increase the scroll-to-top icon stroke width from 1.5 to 2.
+- Updated dependencies [d2d47dd]
+  - @arkaes/tokens@1.3.0
+
 ## 1.5.1
 
 ### Patch Changes
