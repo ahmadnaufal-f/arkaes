@@ -179,6 +179,11 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Reserve upward overscroll for the header while it is on the page. */
+html:has(ark-project-header) {
+  overscroll-behavior-y: contain;
+}
+
 body {
   background: var(--ark-color-bg) var(--sketch-grain) repeat;
   background-size: 384px 384px;
