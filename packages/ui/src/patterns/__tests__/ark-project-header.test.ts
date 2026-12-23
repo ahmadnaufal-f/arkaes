@@ -70,6 +70,8 @@ describe("ArkProjectHeader scroll direction", () => {
     await header.updateComplete;
     const hero = header.shadowRoot!.querySelector<HTMLElement>(".hero")!;
     const sentinel = header.shadowRoot!.querySelector(".sentinel")!;
+    const stack = hero.querySelector(".meta-collapse-inner")!;
+    Object.defineProperty(stack, "scrollHeight", { value: 120 });
     const scroll = async (y: number) => {
       window.scrollTo(0, y);
       sentinel.getBoundingClientRect = () => new DOMRect(0, -y, 0, 0);
@@ -98,9 +100,13 @@ describe("ArkProjectHeader scroll direction", () => {
       touch("touchstart", 100);
       expect(touch("touchmove", 124)).toBe(true);
       expect(hero.classList.contains("is-stuck")).toBe(true);
+      expect(hero.style.getPropertyValue("--_pull-track")).toBe("0.2fr");
       touch("touchend", 124);
+      expect(hero.classList.contains("is-pulling")).toBe(false);
+      expect(hero.classList.contains("is-stuck")).toBe(true);
       touch("touchstart", 200);
       touch("touchmove", 210);
+      expect(hero.style.getPropertyValue("--_pull-distance")).toBe("10px");
       touch("touchmove", 224);
       expect(hero.classList.contains("is-stuck")).toBe(true);
       touch("touchmove", 225);
@@ -137,12 +143,16 @@ describe("ArkProjectHeader scroll direction", () => {
       wheel(120, -20);
       expect(hero.classList.contains("is-hidden")).toBe(false);
       expect(hero.classList.contains("is-stuck")).toBe(true);
+      expect(hero.classList.contains("is-pulling")).toBe(false);
       wheel(400, -24);
       expect(hero.classList.contains("is-stuck")).toBe(true);
       wheel(700, -15);
+      expect(hero.style.getPropertyValue("--_pull-distance")).toBe("15px");
       wheel(720, -9);
+      expect(hero.style.getPropertyValue("--_pull-distance")).toBe("24px");
       expect(hero.classList.contains("is-stuck")).toBe(true);
       wheel(740, -1);
+      expect(hero.classList.contains("is-pulling")).toBe(false);
       expect(hero.classList.contains("is-stuck")).toBe(false);
     } finally {
       header.remove();

@@ -40,7 +40,7 @@ Sticky case-study / project header. It pins flush with the top of the viewport a
 
 Scrolling 60px past the header collapses it: the eyebrow and tags fold away and the visual shrinks.
 
-The pinned header slides out of view on downward scroll and stays hidden until you scroll up. It stays compact at the top until a separate upward scroll reaches 25px, then slides fully open. This canvas does not scroll.
+The pinned header slides out of view on downward scroll and stays hidden until you scroll up. At the top, a separate upward scroll pulls the header down pixel for pixel. It slides fully open at 25px or returns to compact if released earlier. This canvas does not scroll.
         `,
       },
     },
