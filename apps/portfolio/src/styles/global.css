@@ -179,6 +179,14 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Leave room for the full navigation when the compact title returns to the top. */
+ark-project-header {
+  --ark-project-header-chrome-clearance: max(
+    86px,
+    calc(var(--sketch-header-height) + var(--ark-space-3))
+  );
+}
+
 /* Reserve upward overscroll for the header while it is on the page. */
 html:has(ark-project-header) {
   overscroll-behavior-y: contain;
