@@ -1,5 +1,11 @@
 # @arkaes/tokens
 
+## 1.3.0
+
+### Minor Changes
+
+- d2d47dd: Use Newsreader for the shared display font, including regular and italic styles.
+
 ## 1.2.0
 
 ### Minor Changes
