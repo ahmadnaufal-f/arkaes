@@ -36,11 +36,11 @@ const meta = {
     docs: {
       description: {
         component: `
-Sticky case-study / project header. It pins flush with the top of the viewport and lets the fixed site nav float over it, so the room for that chrome is held as start padding inside the hero (\`--ark-project-header-chrome-clearance\`, default \`76px\`). There is no nav in this canvas, so that clearance reads as empty space above the eyebrow.
+Sticky case-study / project header. It pins flush with the top of the viewport and lets the fixed site nav float over it, so the room for that chrome is held as start padding inside the hero (\`--ark-project-header-chrome-clearance\`, default \`86px\`). There is no nav in this canvas, so that clearance reads as empty space above the eyebrow.
 
 Scrolling 60px past the header collapses it: the eyebrow and tags fold away and the visual shrinks.
 
-The pinned header slides out of view on downward scroll and stays hidden until you scroll up. It expands again near the top. This canvas does not scroll.
+The pinned header slides out of view on downward scroll and stays hidden until you scroll up. At the top, a separate upward scroll pulls the header down pixel for pixel. It slides fully open at 25px or returns to compact if released earlier. This canvas does not scroll.
         `,
       },
     },

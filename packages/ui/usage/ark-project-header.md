@@ -18,14 +18,17 @@ the eyebrow. The trail folds away with the eyebrow and tags as the header pins.
 
 The hero pins flush with the top of the viewport and lets the fixed site nav
 float over it, so the room for that chrome is held as start padding inside the
-hero — `--ark-project-header-chrome-clearance` (default `76px`, enough for the
+hero — `--ark-project-header-chrome-clearance` (default `86px`, enough for the
 condensed nav bar and for ark-navigation's immersive floating row). Move the pin
 itself with `--ark-project-header-stick-top` (default `0px`).
 
 After 60px the header collapses and slides out of view on downward scroll.
-It stays hidden at rest. Scrolling up reveals the compact header, which expands
-near the top of the page. The host has `data-offscreen` while the hero is out
-of view so the site navigation can show its scrim.
+It stays hidden at rest. Scrolling up brings back the compact header, which
+remains pinned even at the top. On a separate upward scroll or downward
+finger drag, the header follows the gesture pixel for pixel. At 25px it
+slides the rest of the way open. Releasing earlier slides it back to compact.
+The host has `data-offscreen` while the hero is out of view so the site
+navigation can show its scrim.
 
 While pinned, the title is clamped to `--ark-project-header-title-lines`
 (default `2`) and ellipsised past that, so a long one cannot grow the header
