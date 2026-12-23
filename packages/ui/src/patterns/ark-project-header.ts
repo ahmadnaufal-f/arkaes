@@ -83,6 +83,10 @@ export class ArkProjectHeader extends LitElement {
   private _visualEl: HTMLElement | null = null;
   private _stuck = false;
   private _lastScrollY = 0;
+  private _reveal = 0;
+  private _lastWheel = -Infinity;
+  private _wheelAtTop = false;
+  private _touch: Touch | null = null;
   private _visibilityObserver: IntersectionObserver | null = null;
   private _ticking = false;
   private _heroResize: ResizeObserver | null = null;
@@ -192,20 +196,39 @@ export class ArkProjectHeader extends LitElement {
        reclaims the space so the pinned header stays compact. */
     .meta-collapse {
       display: grid;
-      grid-template-rows: 1fr;
+      grid-template-rows: minmax(0, 1fr);
+      overflow: hidden;
+      /* A single large wheel tick or PageUp can span the entire stack. */
+      transition: grid-template-rows var(--ark-duration-normal) var(--ark-ease-standard);
+    }
+
+    .hero.is-stuck .meta-collapse {
+      grid-template-rows: minmax(0, 0fr);
+      opacity: 0;
       transition:
         grid-template-rows var(--ark-duration-normal) var(--ark-ease-standard),
         opacity var(--ark-duration-normal) var(--ark-ease-standard);
     }
 
     .meta-collapse-inner {
+      align-self: end;
       min-height: 0;
-      overflow: hidden;
+      height: max-content;
+      display: flow-root;
     }
 
-    .hero.is-stuck .meta-collapse {
-      grid-template-rows: 0fr;
-      opacity: 0;
+    /* Keep the full stack above the title and expose it from the bottom.
+       Input supplies the animation, so a CSS transition would lag behind. */
+    .hero.is-pulling .meta-collapse {
+      grid-template-rows: var(--_reveal);
+      opacity: 1;
+      transition: none;
+    }
+
+    /* When the visual is taller, flex centering would absorb half the pull.
+       Grow its margin in step so the stack moves one pixel per input pixel. */
+    .hero.is-pulling .visual {
+      margin-block-end: var(--_reveal);
     }
 
     ::slotted([slot="breadcrumbs"]) {
@@ -213,7 +236,7 @@ export class ArkProjectHeader extends LitElement {
       margin-block-end: var(--ark-space-6);
     }
 
-    .hero.is-stuck slot[name="breadcrumbs"] {
+    .hero.is-stuck:not(.is-pulling) slot[name="breadcrumbs"] {
       visibility: hidden;
     }
 
@@ -301,7 +324,8 @@ export class ArkProjectHeader extends LitElement {
 
     @media (prefers-reduced-motion: reduce) {
       .hero,
-      .meta-collapse {
+      .meta-collapse,
+      .hero.is-stuck .meta-collapse {
         transition: none;
       }
     }
@@ -314,13 +338,6 @@ export class ArkProjectHeader extends LitElement {
   // and it is the collapse, not the pinning, that it gates.
   private static readonly _COLLAPSE_AFTER = 60;
 
-  // Hysteresis band (px). Having engaged, the collapse only releases once the
-  // page has scrolled back up through this band. The dead-zone between the two
-  // thresholds stops the state flickering when a smooth-scroll library (Lenis)
-  // oscillates by sub-pixels around the threshold — each flip would otherwise
-  // restart the collapse transition and make the header jiggle.
-  private static readonly _UNSTICK_BAND = 24;
-
   override connectedCallback() {
     super.connectedCallback();
     if (this.hasUpdated) this._setupStick();
@@ -332,6 +349,13 @@ export class ArkProjectHeader extends LitElement {
 
   override disconnectedCallback() {
     window.removeEventListener("scroll", this._onScroll);
+    window.removeEventListener("wheel", this._onWheel);
+    window.removeEventListener("touchstart", this._onTouchStart);
+    window.removeEventListener("touchend", this._endTouch);
+    window.removeEventListener("touchcancel", this._endTouch);
+    window.removeEventListener("keydown", this._onKeyDown);
+    this._expand();
+    this._lastWheel = -Infinity;
     this._restoreScrollAnchoring();
     this._heroResize?.disconnect();
     this._heroResize = null;
@@ -360,6 +384,12 @@ export class ArkProjectHeader extends LitElement {
     this._disableScrollAnchoring();
     window.removeEventListener("scroll", this._onScroll);
     window.addEventListener("scroll", this._onScroll, { passive: true });
+
+    window.addEventListener("wheel", this._onWheel, { passive: true });
+    window.addEventListener("touchstart", this._onTouchStart, { passive: true });
+    window.addEventListener("touchend", this._endTouch);
+    window.addEventListener("touchcancel", this._endTouch);
+    window.addEventListener("keydown", this._onKeyDown);
 
     // Border boxes include the animated padding but exclude the slide transform.
     // The sentinel's height tracks the configured sticky inset, even on resize.
@@ -477,6 +507,94 @@ export class ArkProjectHeader extends LitElement {
     this._anchoredRoot = null;
   }
 
+  private _resetReveal() {
+    this._wheelAtTop = false;
+    this._endTouch();
+    this._reveal = 0;
+    this._hero?.classList.remove("is-pulling");
+    this._hero?.style.removeProperty("--_reveal");
+  }
+
+  // Leave scrollable panels and dialogs in control of their own gestures.
+  private _canPull(event: Event) {
+    if (!this._stuck || window.scrollY > 0 || this._lastScrollY !== 0) return false;
+    return !event.composedPath().some((target) =>
+      target instanceof HTMLElement &&
+      target !== document.scrollingElement &&
+      target.scrollHeight > target.clientHeight &&
+      /^(auto|scroll)$/.test(getComputedStyle(target).overflowY),
+    );
+  }
+
+  // At the scroll boundary there are no more document scroll events. Only
+  // accept gestures that *started* here, never the tail of the return trip.
+  private _onWheel = (event: WheelEvent) => {
+    if (event.ctrlKey || event.defaultPrevented || !event.deltaY) return;
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    // Browsers expose no wheel gesture boundary. Group momentum events until
+    // there is a pause, including events arriving after scrollY reached zero.
+    if (event.timeStamp - this._lastWheel > 150) {
+      this._wheelAtTop = this._canPull(event);
+    }
+    this._lastWheel = event.timeStamp;
+    if (!this._wheelAtTop || event.deltaY > 0) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+    this._pull(-event.deltaY * unit);
+  };
+
+  private _onTouchStart = (event: TouchEvent) => {
+    this._endTouch();
+    if (event.touches.length !== 1 || !this._canPull(event)) return;
+    this._touch = event.touches[0]!;
+    window.addEventListener("touchmove", this._onTouchMove, { passive: false });
+  };
+
+  private _endTouch = () => {
+    this._touch = null;
+    window.removeEventListener("touchmove", this._onTouchMove);
+  };
+
+  private _onTouchMove = (event: TouchEvent) => {
+    if (!this._touch || event.touches.length !== 1 || event.defaultPrevented) return;
+    const touch = event.touches[0]!;
+    const distance = touch.clientY - this._touch.clientY;
+    if (distance <= 0 || Math.abs(touch.clientX - this._touch.clientX) > distance) {
+      this._endTouch();
+      return;
+    }
+    this._touch = touch;
+    if (event.cancelable) event.preventDefault();
+    this._pull(distance);
+  };
+
+  private _onKeyDown = (event: KeyboardEvent) => {
+    if (event.repeat || event.defaultPrevented || event.target !== document.body) return;
+    if (event.key === "ArrowUp") this._pull(40);
+    if (event.key === "Home" || event.key === "PageUp") this._pull(window.innerHeight);
+  };
+
+  private _pull(distance: number) {
+    if (!this._stuck || !this._hero || window.scrollY > 0) return;
+    const stack = this._hero.querySelector<HTMLElement>(".meta-collapse-inner")!;
+    this._reveal += distance;
+    if (this._reveal < stack.scrollHeight) {
+      this._hero.style.setProperty("--_reveal", `${this._reveal}px`);
+      this._hero.classList.add("is-pulling");
+      return;
+    }
+
+    this._expand();
+    this._publishPinnedBottom();
+  }
+
+  private _expand() {
+    this._resetReveal();
+    this._stuck = false;
+    this._visualEl?.style.removeProperty("--_visual-scale");
+    this._visualEl?.style.removeProperty("--_visual-collapsed-h");
+    this._hero?.classList.remove("is-stuck");
+  }
+
   // Coalesce scroll events into one read per frame.
   private _onScroll = () => {
     if (this._ticking) return;
@@ -506,20 +624,15 @@ export class ArkProjectHeader extends LitElement {
       }
 
       this._hero.classList.add("is-stuck");
-    } else if (
-      this._stuck &&
-      bottom > engageAt + ArkProjectHeader._UNSTICK_BAND
-    ) {
-      this._stuck = false;
-      this._visualEl?.style.removeProperty("--_visual-scale");
-      this._visualEl?.style.removeProperty("--_visual-collapsed-h");
-      this._hero.classList.remove("is-stuck");
     }
 
     // Accumulate fractional movement so smooth-scroll jitter cannot flip direction.
     const y = Math.max(0, window.scrollY);
+    if (y > 0 && (this._reveal || this._wheelAtTop || this._touch !== null)) {
+      this._resetReveal();
+    }
     const delta = y - this._lastScrollY;
-    if (!this._stuck || collapsing || Math.abs(delta) >= 2) {
+    if (!this._stuck || collapsing || y === 0 || Math.abs(delta) >= 2) {
       this._hero.classList.toggle("is-hidden", this._stuck && delta > 0);
       this._lastScrollY = y;
     }

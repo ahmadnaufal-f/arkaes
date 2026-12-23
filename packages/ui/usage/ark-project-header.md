@@ -23,9 +23,11 @@ condensed nav bar and for ark-navigation's immersive floating row). Move the pin
 itself with `--ark-project-header-stick-top` (default `0px`).
 
 After 60px the header collapses and slides out of view on downward scroll.
-It stays hidden at rest. Scrolling up reveals the compact header, which expands
-near the top of the page. The host has `data-offscreen` while the hero is out
-of view so the site navigation can show its scrim.
+It stays hidden at rest. Scrolling up brings back the compact header, which
+remains pinned even at the top. A separate upward scroll or downward finger
+drag there slides the breadcrumbs, eyebrow and chips into view by the distance
+pulled. The host has `data-offscreen` while the hero is out of view so the site
+navigation can show its scrim.
 
 While pinned, the title is clamped to `--ark-project-header-title-lines`
 (default `2`) and ellipsised past that, so a long one cannot grow the header

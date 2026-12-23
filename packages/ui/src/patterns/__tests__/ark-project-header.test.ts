@@ -64,20 +64,62 @@ describe("ArkProjectHeader scroll anchoring", () => {
 });
 
 describe("ArkProjectHeader scroll direction", () => {
-  it("stays hidden at rest, returns on upward scroll and expands at the top", async () => {
+  const setup = async () => {
     const header = document.createElement("ark-project-header");
     document.body.append(header);
+    await header.updateComplete;
+    const hero = header.shadowRoot!.querySelector<HTMLElement>(".hero")!;
+    const sentinel = header.shadowRoot!.querySelector(".sentinel")!;
+    const stack = hero.querySelector(".meta-collapse-inner")!;
+    Object.defineProperty(stack, "scrollHeight", { value: 120 });
+    const scroll = async (y: number) => {
+      window.scrollTo(0, y);
+      sentinel.getBoundingClientRect = () => new DOMRect(0, -y, 0, 0);
+      window.dispatchEvent(new Event("scroll"));
+      await new Promise(requestAnimationFrame);
+    };
+    return { header, hero, scroll };
+  };
+
+  it("only tracks a new touch at the top and discards a partial pull on scroll", async () => {
+    const { header, hero, scroll } = await setup();
     try {
-      await header.updateComplete;
-      const hero = header.shadowRoot!.querySelector(".hero")!;
-      const sentinel = header.shadowRoot!.querySelector(".sentinel")!;
-      const scroll = async (y: number) => {
-        window.scrollTo(0, y);
-        sentinel.getBoundingClientRect = () => new DOMRect(0, -y, 0, 0);
-        window.dispatchEvent(new Event("scroll"));
-        await new Promise(requestAnimationFrame);
+      const touch = (type: string, clientY: number) => {
+        const event = new Event(type, { cancelable: true });
+        Object.defineProperty(event, "touches", { value: [{ clientY, clientX: 10 }] });
+        window.dispatchEvent(event);
+        return event.defaultPrevented;
       };
 
+      await scroll(120);
+      touch("touchstart", 100);
+      await scroll(0);
+      expect(touch("touchmove", 260)).toBe(false);
+      expect(hero.classList.contains("is-stuck")).toBe(true);
+      touch("touchend", 260);
+      touch("touchstart", 100);
+      expect(touch("touchmove", 135)).toBe(true);
+      expect(hero.style.getPropertyValue("--_reveal")).toBe("35px");
+      touch("touchend", 135);
+      await scroll(10);
+      expect(hero.style.getPropertyValue("--_reveal")).toBe("");
+      expect(hero.classList.contains("is-stuck")).toBe(true);
+    } finally {
+      header.remove();
+      window.scrollTo(0, 0);
+    }
+  });
+
+  it("keeps the compact header through the return gesture and follows the next pull", async () => {
+    const { header, hero, scroll } = await setup();
+    try {
+      const wheel = (timeStamp: number, deltaY: number) => {
+        const event = new WheelEvent("wheel", { deltaY });
+        Object.defineProperty(event, "timeStamp", { value: timeStamp });
+        window.dispatchEvent(event);
+      };
+      const reveal = () => hero.style.getPropertyValue("--_reveal");
+      expect(hero.classList.contains("is-stuck")).toBe(false);
       await scroll(59);
       expect(hero.classList.contains("is-hidden")).toBe(false);
       await scroll(60);
@@ -90,8 +132,19 @@ describe("ArkProjectHeader scroll direction", () => {
       expect(hero.classList.contains("is-stuck")).toBe(true);
       await scroll(400);
       expect(hero.classList.contains("is-hidden")).toBe(true);
+      wheel(100, -400);
       await scroll(0);
+      wheel(120, -20);
       expect(hero.classList.contains("is-hidden")).toBe(false);
+      expect(hero.classList.contains("is-stuck")).toBe(true);
+      expect(reveal()).toBe("");
+      wheel(400, -15);
+      expect(reveal()).toBe("15px");
+      wheel(420, -25);
+      expect(reveal()).toBe("40px");
+      expect(hero.classList.contains("is-stuck")).toBe(true);
+      wheel(440, -80);
+      expect(reveal()).toBe("");
       expect(hero.classList.contains("is-stuck")).toBe(false);
     } finally {
       header.remove();
@@ -136,6 +189,8 @@ it("uses observed border boxes for the pinned offset across scrolls and resizes"
     report(sentinel, 20);
     expect(offset()).toBe("174px");
     await scroll(0);
+    expect(offset()).toBe("174px");
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
     expect(offset()).toBe("0px");
     expect(measure).not.toHaveBeenCalled();
   } finally {
