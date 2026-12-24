@@ -43,7 +43,7 @@
   font-family: system-ui, sans-serif;
 }
 
-.listing-card img.thumb-sketch {
+.listing-card .thumb-sketch {
   height: var(--thumbnail-height);
   object-fit: contain;
   transform: none;
