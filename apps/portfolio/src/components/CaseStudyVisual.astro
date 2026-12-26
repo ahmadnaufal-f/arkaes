@@ -1,4 +1,5 @@
 ---
+import { getSketch } from "../animations/sketches";
 import FallbackThumbnail from "./case-studies-thumbnail/fallback/thumbnail.astro";
 
 interface Props {
@@ -8,40 +9,48 @@ interface Props {
 }
 const { visual, transitionName, asSlot } = Astro.props;
 
-const illustratedProjects = new Set([
-  "air-care",
-  "arkaes-design-system",
-  "arkhe-ai-chatbot",
-  "cekrir",
-  "find-ios",
-  "milk-tracker",
-  "oneux-lab-design-system",
-  "treely-app",
-  "virtual-home",
-  "virtual-home-tv",
-]);
-const art = visual && illustratedProjects.has(visual)
+const art = getSketch(visual)
   ? `/sketchbook/${visual}.webp`
   : undefined;
+const thumbnail = {
+  class: "thumb-sketch sketch-square",
+  slot: asSlot,
+  style: `view-transition-name: ${transitionName}`,
+};
+const image = {
+  src: art,
+  alt: "",
+  width: 418,
+  height: 418,
+  loading: asSlot === "visual" ? "eager" : "lazy",
+  decoding: "async",
+} as const;
 ---
 
-{art ? (
-  <img
-    class="thumb-sketch sketch-square"
-    src={art}
-    alt=""
-    width="418"
-    height="418"
-    loading={asSlot === "visual" ? "eager" : "lazy"}
-    decoding="async"
-    slot={asSlot}
-    style={`view-transition-name: ${transitionName}`}
-  />
+{art && transitionName !== "none" ? (
+  <artwork-sketch {...thumbnail} data-sketch={visual} aria-hidden="true">
+    <img {...image} />
+  </artwork-sketch>
+) : art ? (
+  <img {...thumbnail} {...image} />
 ) : (
   <FallbackThumbnail transitionName={transitionName} asSlot={asSlot} />
 )}
 
+<script>
+  import "../animations/artwork-sketch";
+</script>
+
 <style>
+  artwork-sketch { position: relative; }
+
+  artwork-sketch > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
   .thumb-sketch {
     filter: url("#sketch-ink") saturate(.72) hue-rotate(-6deg);
     mix-blend-mode: normal;
