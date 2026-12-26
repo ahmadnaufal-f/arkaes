@@ -1,0 +1,89 @@
+/* The sheet sits behind the content so its tilt never blurs the type or
+   changes the hit area. */
+@media screen and (forced-colors: none) {
+  :where(.work-card, .listing:not(.blog-listing) .listing-card) {
+    --paper-angle: -.65deg;
+    --paper-edge: 0;
+    --paper-shadow: color-mix(in srgb, var(--ark-color-text) 13%, transparent);
+    position: relative;
+    isolation: isolate;
+
+    &:nth-child(3n + 2) { --paper-angle: .75deg; }
+    &:nth-child(3n) { --paper-angle: -.35deg; }
+
+    &::before {
+      background: var(--ark-color-bg) var(--sketch-grain) repeat;
+      background-size: 384px 384px;
+      box-shadow: var(--paper-depth, 0 1px 3px) var(--paper-shadow);
+      content: "";
+      inset: var(--paper-edge);
+      pointer-events: none;
+      position: absolute;
+      rotate: var(--paper-rotation, var(--paper-angle));
+      z-index: -1;
+    }
+  }
+
+  /* Keep the original border space, but paint the edge on the tilted sheet. */
+  .listing:not(.blog-listing) .listing-card {
+    border-top-color: transparent;
+
+    & > ark-media-card { --ark-card-border-color: transparent; }
+    &::before { border: 1px solid var(--ark-color-border); }
+    &:hover::before { border-color: var(--ark-color-accent); }
+  }
+
+  @media (max-width: 840px) {
+    .selected-work .work-list .work-card {
+      border-top-color: transparent;
+
+      &::before { border-top: 1px solid var(--ark-color-neutral-200); }
+    }
+  }
+
+  @media (min-width: 841px) {
+    .work-card { --paper-edge: -.8rem; }
+  }
+}
+
+@media screen and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  :where(.work-card, .listing:not(.blog-listing) .listing-card) {
+    --paper-ease: var(--ark-ease-standard);
+    transition: translate 260ms var(--paper-ease);
+
+    @supports (transition-timing-function: linear(0, 1)) {
+      --paper-ease: linear(0, .46 18%, .82 37%, 1.035 66%, 1);
+    }
+
+    &::before {
+      transition:
+        rotate 300ms var(--paper-ease),
+        box-shadow 260ms ease-out,
+        border-color var(--ark-duration-normal) var(--ark-ease-out);
+    }
+
+    /* Only the note is interactive in Selected Work. Archive cards are links. */
+    @media (hover: hover) and (pointer: fine) {
+      &:where(.listing-card:hover, :has(ark-accordion-item:hover, a:hover, ark-button:hover)) {
+        --paper-rotation: 0deg;
+        --paper-depth: 0 10px 18px -5px;
+        translate: 0 -4px;
+      }
+    }
+
+    &:focus-within {
+      --paper-rotation: 0deg;
+      --paper-depth: 0 10px 18px -5px;
+      translate: 0 -4px;
+    }
+
+    &:active:where(.listing-card, :has(ark-accordion-item:active, a:active, ark-button:active)) {
+      --paper-rotation: 0deg;
+      --paper-depth: 0 1px 2px;
+      translate: 0 1px;
+      transition-duration: 80ms;
+
+      &::before { transition-duration: 80ms; }
+    }
+  }
+}
