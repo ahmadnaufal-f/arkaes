@@ -301,21 +301,41 @@ body {
   .sketch-sheet::after { display: none; }
 }
 
-/* Page-transition keyframes for the "fade through blank" view transition.
-   Used by src/transitions/fade-through-blank.ts; the outgoing page fades to
-   the background, then the incoming page fades in from it. */
+/* Astro sets the direction for both native snapshots and its DOM fallback.
+   Keep main, the footer and unmatched artwork moving together. */
+html[data-astro-transition="forward"] {
+  --page-direction: 1;
+}
+
+html[data-astro-transition="back"] {
+  --page-direction: -1;
+}
+
 @keyframes ark-fade-out {
   to {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateX(calc(-12px * var(--page-direction)));
   }
 }
 
 @keyframes ark-fade-in {
   from {
-    transform: translateY(0);
+    transform: translateX(calc(16px * var(--page-direction)));
     opacity: 0;
   }
+}
+
+/* Keep the paper beneath the moving snapshots, including at the midpoint
+   when neither page is visible. */
+html[data-astro-transition]::view-transition {
+  background: var(--ark-color-bg) var(--sketch-grain) repeat;
+  background-size: 384px 384px;
+}
+
+html[data-astro-transition]:active-view-transition,
+html[data-astro-transition]:active-view-transition body,
+html[data-astro-transition] main {
+  background: transparent;
 }
 
 /* During route changes the header and dock need their own layers above
