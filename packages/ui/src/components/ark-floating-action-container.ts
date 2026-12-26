@@ -1,4 +1,4 @@
-import { css, html, LitElement } from "lit";
+import { css, html, LitElement, PropertyValues } from "lit";
 import { defineElement } from "../define-element";
 import { edgeScrimStyles } from "../styles/edge-scrim";
 import { hasKeyboardFocusWithin } from "../utils/keyboard-focus";
@@ -226,8 +226,10 @@ export class ArkFloatingActionContainer extends LitElement {
   // Cache the scroll range so scrolling needs no layout reads. The document
   // can resize independently of the viewport, e.g. when results are filtered.
   private _measurePage = () => {
+    console.log("previous scrollLimit", this._scrollLimit);
     const root = document.documentElement;
     this._scrollLimit = root.scrollHeight - root.clientHeight;
+    console.log("new scrollLimit", this._scrollLimit);
     this._canScrollDown = Math.max(0, window.scrollY) < this._scrollLimit;
   };
 
@@ -237,8 +239,10 @@ export class ArkFloatingActionContainer extends LitElement {
     if (isStoryPreview()) return;
 
     const y = window.scrollY;
-    this.scrolled = y > 0;
-    this._canScrollDown = Math.max(0, y) < this._scrollLimit;
+    this.scrolled = y > 0;console.log("y", y);
+    console.log("y", Math.ceil(y));
+    
+    this._canScrollDown = Math.max(0, Math.ceil(y)) < this._scrollLimit;
 
     const moved = y !== this._lastScrollY;
     this._lastScrollY = y;
