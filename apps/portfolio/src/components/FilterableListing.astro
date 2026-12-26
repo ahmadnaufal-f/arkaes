@@ -121,6 +121,8 @@ const { title, description, items } = Astro.props;
 </section>
 
 <script>
+  import { filterListing } from "../transitions/filter-listing";
+
   function initFilterableListing() {
     document.querySelectorAll<HTMLElement>("[data-filter-bar]").forEach((bar) => {
       const section = bar.closest(".listing");
@@ -149,7 +151,7 @@ const { title, description, items } = Astro.props;
           const detail = (event as CustomEvent<{ value: string }>).detail;
           const key = dropdown.dataset.filter as "category" | "expertise";
           state[key] = detail?.value ?? "";
-          apply();
+          filterListing(apply);
         });
       });
 
