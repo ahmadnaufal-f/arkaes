@@ -73,6 +73,21 @@ describe("ArkFloatingActionContainer scrim", () => {
     expect(scrim.hasAttribute("data-visible")).toBe(false);
   });
 
+  it("keeps the scrim hidden at a fractional bottom offset after resize", async () => {
+    const root = document.documentElement;
+    vi.spyOn(root, "scrollHeight", "get").mockReturnValue(1400);
+    vi.spyOn(root, "clientHeight", "get").mockReturnValue(800);
+    const dock = mount();
+    scrollTo(599.5);
+    await dock.updateComplete;
+    const scrim = dock.shadowRoot!.querySelector(".scrim")!;
+    expect(scrim.hasAttribute("data-visible")).toBe(false);
+
+    window.dispatchEvent(new Event("resize"));
+    await dock.updateComplete;
+    expect(scrim.hasAttribute("data-visible")).toBe(false);
+  });
+
   it("starts unscrolled at the top of the page", () => {
     const dock = mount();
 
