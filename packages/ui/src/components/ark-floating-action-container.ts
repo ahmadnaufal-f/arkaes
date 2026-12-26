@@ -18,7 +18,7 @@ const SETTLE_MS = 200;
  * It is the bottom-edge counterpart to ark-navigation's immersive header and
  * follows the same scroll rule: the actions step out of the way while the page
  * is moving and settle back in once it stops. A gradient behind the actions
- * fades in once the page has scrolled.
+ * is visible while there is more content below the viewport.
  *
  * The container has no opinion about what the actions are — it centres whatever
  * is slotted into it. An action that collapses itself (see ark-scroll-top) can
@@ -52,6 +52,7 @@ const SETTLE_MS = 200;
 export class ArkFloatingActionContainer extends LitElement {
   static override properties = {
     scrolled: { type: Boolean, reflect: true },
+    _canScrollDown: { state: true },
     actionsHidden: {
       type: Boolean,
       reflect: true,
@@ -65,13 +66,16 @@ export class ArkFloatingActionContainer extends LitElement {
   };
 
   private _scrolled = false;
+  private _canScrollDown = false;
+  private _scrollLimit = 0;
+  private _pageResize: ResizeObserver | null = null;
   private _actionsHidden = false;
   private _hasOpenAction = false;
   private _lastScrollY = 0;
   private _settleTimer: number | null = null;
   private _actionObserver: MutationObserver | null = null;
 
-  /** True once the page has scrolled at all — what fades the scrim in. */
+  /** True when the page is below its starting position. */
   get scrolled(): boolean {
     return this._scrolled;
   }
@@ -173,6 +177,12 @@ export class ArkFloatingActionContainer extends LitElement {
     window.addEventListener("scroll", this._handleScroll, { passive: true });
     this.addEventListener("focusin", this._handleFocusIn);
     this._observeActions();
+    if (!isStoryPreview()) {
+      this._measurePage();
+      window.addEventListener("resize", this._measurePage);
+      this._pageResize = new ResizeObserver(this._measurePage);
+      this._pageResize.observe(document.documentElement);
+    }
     // Seed the baseline so a page restored mid-document doesn't read as a scroll.
     this._lastScrollY = window.scrollY;
     this._handleScroll();
@@ -181,6 +191,9 @@ export class ArkFloatingActionContainer extends LitElement {
   override disconnectedCallback() {
     window.removeEventListener("scroll", this._handleScroll);
     this.removeEventListener("focusin", this._handleFocusIn);
+    window.removeEventListener("resize", this._measurePage);
+    this._pageResize?.disconnect();
+    this._pageResize = null;
     this._actionObserver?.disconnect();
     this._actionObserver = null;
     this._clearSettleTimer();
@@ -210,6 +223,14 @@ export class ArkFloatingActionContainer extends LitElement {
     this.hasOpenAction = this.querySelector(":scope > [open]") !== null;
   }
 
+  // Cache the scroll range so scrolling needs no layout reads. The document
+  // can resize independently of the viewport, e.g. when results are filtered.
+  private _measurePage = () => {
+    const root = document.documentElement;
+    this._scrollLimit = root.scrollHeight - root.clientHeight;
+    this._canScrollDown = Math.max(0, window.scrollY) < this._scrollLimit;
+  };
+
   private _handleScroll = () => {
     // The story canvas never scrolls, so a reading there would just overwrite
     // whatever state the story pinned.
@@ -217,6 +238,7 @@ export class ArkFloatingActionContainer extends LitElement {
 
     const y = window.scrollY;
     this.scrolled = y > 0;
+    this._canScrollDown = Math.max(0, y) < this._scrollLimit;
 
     const moved = y !== this._lastScrollY;
     this._lastScrollY = y;
@@ -257,7 +279,12 @@ export class ArkFloatingActionContainer extends LitElement {
 
   override render() {
     return html`
-      <div class="scrim" part="scrim" aria-hidden="true"></div>
+      <div
+        class="scrim"
+        part="scrim"
+        aria-hidden="true"
+        ?data-visible=${isStoryPreview() ? this.scrolled : this._canScrollDown}
+      ></div>
       <slot></slot>
     `;
   }

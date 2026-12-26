@@ -22,7 +22,7 @@ export const edgeScrimStyles = css`
   }
 
   @media screen and (forced-colors: none) {
-    :host([scrolled]) .scrim {
+    .scrim[data-visible] {
       opacity: 1;
     }
   }
