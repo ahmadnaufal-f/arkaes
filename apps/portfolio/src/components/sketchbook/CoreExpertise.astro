@@ -1,4 +1,5 @@
 ---
+import PencilLine from "./PencilLine.astro";
 import SketchActionLink from "../SketchActionLink.astro";
 import { EXPERTISE, type ExpertiseSlug } from "../../data/expertise";
 
@@ -32,7 +33,7 @@ const presentation = {
 
 <section id="expertise" class="sketch-section expertise" aria-labelledby="expertise-title">
   <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
-  <h2 class="sketch-heading" id="expertise-title">Core expertise</h2>
+  <h2 class="sketch-heading" id="expertise-title">Core expertise<PencilLine mark="expertise" /></h2>
   <div class="expert-grid">
     {EXPERTISE.map(({ slug }) => {
       const { title, copy, href, link } = presentation[slug];

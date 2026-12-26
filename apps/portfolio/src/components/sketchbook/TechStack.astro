@@ -1,4 +1,5 @@
 ---
+import PencilLine from "./PencilLine.astro";
 import { techGroups } from "../../data/techstack";
 ---
 
@@ -7,7 +8,7 @@ import { techGroups } from "../../data/techstack";
   <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
   <img class="sketch-square tool-roll" src="/sketchbook/tool-roll.webp" alt="" width="418" height="418" loading="lazy" decoding="async" />
   <div class="tech-copy">
-    <h2 id="tools-title" class="sketch-heading">Tech stack</h2>
+    <h2 id="tools-title" class="sketch-heading">Tech stack<PencilLine mark="tools" /></h2>
     <p>I use Lit and TypeScript for SmartThings, React for OneUX Lab, and Astro with my own web components for this portfolio.</p>
     <ark-accordion-item variant="sketchbook">
       <span slot="trigger">
