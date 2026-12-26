@@ -471,6 +471,8 @@ ark-floating-action-container {
 }
 
 .sketch-heading {
+  position: relative;
+  width: fit-content;
   font: 400 clamp(2.75rem, 4.3vw, 4rem)/1.05 var(--ark-font-display);
   letter-spacing: -.032em;
   margin: 0;
