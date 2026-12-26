@@ -4,6 +4,7 @@ import { getCollection } from "astro:content";
 import { selectedWork } from "../../data/selected-work";
 import CaseStudyVisual from "../CaseStudyVisual.astro";
 import WorkNote from "./WorkNote.astro";
+import "../../styles/paper-cards.css";
 
 const [studies, projects] = await Promise.all([
   getCollection("caseStudies"),
