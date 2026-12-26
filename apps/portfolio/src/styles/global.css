@@ -325,17 +325,18 @@ html[data-astro-transition="back"] {
   }
 }
 
-/* Keep the paper beneath the moving snapshots, including at the midpoint
-   when neither page is visible. */
-html[data-astro-transition]::view-transition {
-  background: var(--ark-color-bg) var(--sketch-grain) repeat;
-  background-size: 384px 384px;
+/* Leave the body's paper live. Even a transparent root can be captured
+   against a white browser canvas, which flashes during a fade-through. */
+html[data-astro-transition] {
+  view-transition-name: none;
 }
 
-html[data-astro-transition]:active-view-transition,
-html[data-astro-transition]:active-view-transition body,
 html[data-astro-transition] main {
   background: transparent;
+}
+
+html[data-astro-transition] .site-footer {
+  view-transition-name: site-footer;
 }
 
 /* During route changes the header and dock need their own layers above
@@ -388,15 +389,14 @@ html[data-astro-transition] ark-floating-action-container[actions-hidden]:not([h
   animation: none;
 }
 
-/* A lone snapshot has no counterpart on the other page. Fade it and the
-   remaining root content (including the footer) in step with main. */
-html[data-astro-transition]::view-transition-old(root),
+/* Fade the footer and artwork with no counterpart in step with main. */
+::view-transition-old(site-footer),
 ::view-transition-old(.ark-shared-media):only-child {
   opacity: 1;
   animation: 200ms cubic-bezier(0.4, 0, 1, 1) forwards ark-fade-out;
 }
 
-html[data-astro-transition]::view-transition-new(root),
+::view-transition-new(site-footer),
 ::view-transition-new(.ark-shared-media):only-child {
   animation: 300ms cubic-bezier(0, 0, 0.2, 1) 200ms backwards ark-fade-in;
 }
