@@ -32,18 +32,17 @@ interface Props {
     width: 100%;
   }
 
-  path {
-    stroke-width: 1.6;
-    vector-effect: non-scaling-stroke;
-  }
+  path { stroke-width: 1.8; }
 
   @media screen and (prefers-reduced-motion: no-preference) {
     :global(.sketch-heading.reveal-pending) path {
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
-      transition: stroke-dashoffset 720ms cubic-bezier(.35, .05, .3, 1);
     }
 
-    :global(.sketch-heading.reveal-pending.visible) path { stroke-dashoffset: 0; }
+    :global(.sketch-heading.reveal-pending.visible) path {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 720ms cubic-bezier(.35, .05, .3, 1);
+    }
   }
 </style>
