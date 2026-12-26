@@ -8,3 +8,16 @@ export function shade(start: number, duration: number, d: string, width = 22) {
 }
 
 export type Stroke = ReturnType<typeof stroke>;
+
+interface SketchTimeline {
+  duration: number;
+  pencil: Stroke[];
+  shading: Stroke[];
+}
+
+// The original project drawings are two-second image masks with no pencil layer.
+export type Sketch = Stroke[] | SketchTimeline;
+
+export function timeline(sketch: Sketch): SketchTimeline {
+  return Array.isArray(sketch) ? { duration: 2, pencil: [], shading: sketch } : sketch;
+}
