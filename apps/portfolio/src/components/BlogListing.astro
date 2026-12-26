@@ -120,6 +120,8 @@ const tags = tagsOf(posts);
 </section>
 
 <script>
+  import { filterListing } from "../transitions/filter-listing";
+
   // Same show/hide mechanics as FilterableListing, keyed on category + tag.
   // Tags are matched exactly against the newline-joined data-tags list, since
   // tag names may contain spaces.
@@ -151,7 +153,7 @@ const tags = tagsOf(posts);
           const detail = (event as CustomEvent<{ value: string }>).detail;
           const key = dropdown.dataset.filter as "category" | "tag";
           state[key] = detail?.value ?? "";
-          apply();
+          filterListing(apply);
         });
       });
 
