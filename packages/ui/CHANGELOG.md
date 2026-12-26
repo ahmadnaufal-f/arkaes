@@ -1,5 +1,15 @@
 # @arkaes/ui
 
+## 1.5.2
+
+### Patch Changes
+
+- 8b46c83: Allow a card to override its resting and hover border color with `--ark-card-border-color` without affecting icons or the focus outline.
+- d2d47dd: Increase the scroll-to-top icon stroke width from 1.5 to 2.
+- cc0f6a6: Show the navigation and floating action gradients independently when more content lies beyond their respective viewport edges. Hide the custom cursor when the pointer leaves the page.
+- Updated dependencies [d2d47dd]
+  - @arkaes/tokens@1.3.0
+
 ## 1.5.1
 
 ### Patch Changes
