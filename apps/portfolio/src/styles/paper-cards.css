@@ -1,0 +1,76 @@
+/* The sheet sits behind the content so its tilt never blurs the type or
+   changes the hit area. Only the faded shadow and the sheet move at rest. */
+@media screen and (forced-colors: none) {
+  :where(.work-card, .listing:not(.blog-listing) .listing-card) {
+    --paper-angle: -.65deg;
+    --paper-edge: 0;
+    --paper-shadow: color-mix(in srgb, var(--ark-color-text) 13%, transparent);
+    position: relative;
+    isolation: isolate;
+
+    &:nth-child(3n + 2) { --paper-angle: .75deg; }
+    &:nth-child(3n) { --paper-angle: -.35deg; }
+
+    &::before {
+      background: var(--ark-color-bg) var(--sketch-grain) repeat;
+      background-size: 384px 384px;
+      box-shadow: 0 1px 3px var(--paper-shadow);
+      content: "";
+      inset: var(--paper-edge);
+      pointer-events: none;
+      position: absolute;
+      rotate: var(--paper-angle);
+      z-index: -1;
+    }
+  }
+
+  @media (min-width: 841px) {
+    .work-card { --paper-edge: -.8rem; }
+  }
+}
+
+@media screen and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  :where(.work-card, .listing:not(.blog-listing) .listing-card) {
+    --paper-ease: var(--ark-ease-standard);
+    transition: translate 260ms var(--paper-ease);
+
+    @supports (transition-timing-function: linear(0, 1)) {
+      --paper-ease: linear(0, .46 18%, .82 37%, 1.035 66%, 1);
+    }
+
+    &::before {
+      transition: rotate 300ms var(--paper-ease), box-shadow 260ms ease-out;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        translate: 0 -4px;
+
+        &::before {
+          rotate: 0deg;
+          box-shadow: 0 10px 18px -5px var(--paper-shadow);
+        }
+      }
+    }
+
+    &:focus-within {
+      translate: 0 -4px;
+
+      &::before {
+        rotate: 0deg;
+        box-shadow: 0 10px 18px -5px var(--paper-shadow);
+      }
+    }
+
+    &:active {
+      translate: 0 1px;
+      transition-duration: 80ms;
+
+      &::before {
+        rotate: 0deg;
+        box-shadow: 0 1px 2px var(--paper-shadow);
+        transition-duration: 80ms;
+      }
+    }
+  }
+}
