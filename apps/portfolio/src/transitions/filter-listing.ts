@@ -12,5 +12,10 @@ export function filterListing(update: () => void) {
     return;
   }
 
-  document.startViewTransition({ update, types: ["listing"] });
+  const transition = document.startViewTransition({ update, types: ["listing"] });
+  // Rapid selections or navigation can supersede the snapshot. The browser
+  // still runs the update, so only the animation needs to be abandoned.
+  transition.ready.catch((error: unknown) => {
+    if (!(error instanceof DOMException && error.name === "AbortError")) throw error;
+  });
 }
