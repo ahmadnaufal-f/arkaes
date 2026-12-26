@@ -1,10 +1,11 @@
 ---
+import PencilLine from "./PencilLine.astro";
 import SketchActionLink from "../SketchActionLink.astro";
 ---
 
 <section id="about" class="sketch-section about-strip" aria-labelledby="about-strip-title">
   <div>
-    <h2 id="about-strip-title" class="sketch-heading">About me</h2>
+    <h2 id="about-strip-title" class="sketch-heading">About me<PencilLine mark="about" /></h2>
     <p>I started out designing circuit boards at Epson before moving into the interfaces people use every day.</p>
     <p>A TV remote still gives me one of my favorite design questions. When someone presses right, where should focus go?</p>
     <SketchActionLink class="about-action" href="/about" label="More about me" />

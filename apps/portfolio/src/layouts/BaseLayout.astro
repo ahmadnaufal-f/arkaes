@@ -481,7 +481,7 @@ const schemaGraph = serializeJsonLd([
           setTimeout(() => loader.remove(), 350);
         }
 
-        const reveals = document.querySelectorAll(".reveal");
+        const reveals = document.querySelectorAll(".reveal, .sketch-heading");
         revealObserver?.disconnect();
         revealObserver = new IntersectionObserver(
           (entries) => {
@@ -495,7 +495,8 @@ const schemaGraph = serializeJsonLd([
           { threshold: 0.08 },
         );
         reveals.forEach((element) => {
-          if (element.getBoundingClientRect().top > window.innerHeight) {
+          if (element.matches(".sketch-heading") ||
+              element.getBoundingClientRect().top > window.innerHeight) {
             element.classList.add("reveal-pending");
             revealObserver?.observe(element);
           }

@@ -1,0 +1,49 @@
+---
+const lines = {
+  notes: "M3 8Q94 1 196 6",
+  work: "M2 7C64 3 143 2 198 5Q159 5 99 9",
+  expertise: "M4 5Q80 9 146 5L197 3",
+  tools: "M3 8Q94 2 195 4L124 8",
+  writing: "M1 6Q37 3 94 5T198 4",
+  about: "M4 7Q111 1 195 7Q144 5 119 8",
+  contact: "M2 8Q65 4 196 3L66 9",
+};
+
+interface Props {
+  mark: keyof typeof lines;
+}
+---
+
+<svg aria-hidden="true" viewBox="0 0 200 12" preserveAspectRatio="none">
+  <path pathLength="1" d={lines[Astro.props.mark]} />
+</svg>
+
+<style>
+  svg {
+    color: var(--ark-color-accent);
+    fill: none;
+    height: .22em;
+    inset: calc(100% - .06em) auto auto 0;
+    opacity: .76;
+    pointer-events: none;
+    position: absolute;
+    stroke: currentColor;
+    stroke-linecap: round;
+    width: 100%;
+  }
+
+  path {
+    stroke-width: 1.6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :global(.sketch-heading.reveal-pending) path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 720ms cubic-bezier(.35, .05, .3, 1);
+    }
+
+    :global(.sketch-heading.reveal-pending.visible) path { stroke-dashoffset: 0; }
+  }
+</style>
