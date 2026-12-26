@@ -11,19 +11,19 @@
   .nav-label svg {
     fill: none;
     height: calc(100% + .95em);
+    max-width: none;
     inset: -.46em auto auto -.68em;
     pointer-events: none;
     position: absolute;
-    stroke: var(--ark-color-accent);
+    stroke: var(--ark-color-accent-strong);
     stroke-linecap: round;
     width: calc(100% + 1.36em);
   }
 
   path {
-    stroke-width: 1.35;
+    stroke-width: 1.55;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    vector-effect: non-scaling-stroke;
   }
 
   :global(ark-nav-link[active]) path { stroke-dashoffset: 0; }

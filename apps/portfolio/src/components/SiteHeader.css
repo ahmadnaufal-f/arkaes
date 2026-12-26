@@ -292,3 +292,6 @@ ark-navigation-root.sketch-header:not([scrolled]) {
 .sketch-header ark-navigation-cta:is(:hover, :focus-within) {
   --ark-nav-cta-underline-opacity: 1;
 }
+
+/* The oval replaces the link's built-in accent underline. */
+.sketch-header ark-nav-link[active] { --ark-color-accent: transparent; }
