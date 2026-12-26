@@ -5,6 +5,8 @@ export type ArkCardWidth = "sm" | "md" | "lg" | "xl" | "full";
 
 /**
  * ArkCard is the root card container.
+ *
+ * @cssprop --ark-card-border-color - Override the card border at rest and on hover.
  */
 export class ArkCard extends LitElement {
   static override properties = {
@@ -41,7 +43,7 @@ export class ArkCard extends LitElement {
 
     .card {
       background: var(--ark-color-surface);
-      border: 1px solid var(--ark-color-border);
+      border: 1px solid var(--ark-card-border-color, var(--ark-color-border));
       border-radius: var(--ark-radius-md);
       box-sizing: border-box;
       color: var(--ark-color-text);
@@ -54,7 +56,7 @@ export class ArkCard extends LitElement {
     }
 
     :host([interactive]:hover) .card {
-      border-color: var(--ark-color-accent);
+      border-color: var(--ark-card-border-color, var(--ark-color-accent));
       transform: translateY(-2px);
     }
 

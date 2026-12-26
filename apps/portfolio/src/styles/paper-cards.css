@@ -24,6 +24,23 @@
     }
   }
 
+  /* Keep the original border space, but paint the edge on the tilted sheet. */
+  .listing:not(.blog-listing) .listing-card {
+    border-top-color: transparent;
+
+    & > ark-media-card { --ark-card-border-color: transparent; }
+    &::before { border: 1px solid var(--ark-color-border); }
+    &:hover::before { border-color: var(--ark-color-accent); }
+  }
+
+  @media (max-width: 840px) {
+    .selected-work .work-list .work-card {
+      border-top-color: transparent;
+
+      &::before { border-top: 1px solid var(--ark-color-neutral-200); }
+    }
+  }
+
   @media (min-width: 841px) {
     .work-card { --paper-edge: -.8rem; }
   }
@@ -39,7 +56,10 @@
     }
 
     &::before {
-      transition: rotate 300ms var(--paper-ease), box-shadow 260ms ease-out;
+      transition:
+        rotate 300ms var(--paper-ease),
+        box-shadow 260ms ease-out,
+        border-color var(--ark-duration-normal) var(--ark-ease-out);
     }
 
     /* Only the note is interactive in Selected Work. Archive cards are links. */
