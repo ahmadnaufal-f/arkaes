@@ -92,11 +92,11 @@
 /* The dropdown reflects its selected value. Leave the option popover and
    the keyboard focus ring clear of the marker. */
 .filter-bar ark-dropdown::after {
-  background: var(--ark-color-sage-100);
+  background: var(--ark-color-accent-soft);
   clip-path: polygon(1% 18%, 97% 0, 100% 82%, 94% 78%, 3% 100%, 0 83%);
   content: "";
   inset: 36% 2.25rem 19% .55rem;
-  mix-blend-mode: multiply;
+  mix-blend-mode: darken;
   pointer-events: none;
   position: absolute;
   scale: 0 1;
