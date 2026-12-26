@@ -29,7 +29,7 @@ const animation: TransitionAnimationPair = {
   },
 };
 
-// Direction-agnostic: navigating forwards or backwards looks identical.
+// Both directions share the timing. The keyframes read Astro's direction in CSS.
 export const fadeThroughBlank: TransitionDirectionalAnimations = {
   forwards: animation,
   backwards: animation,

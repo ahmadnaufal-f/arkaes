@@ -2,6 +2,20 @@ import { getSketch } from "./sketches";
 
 const loadBudget = 350;
 
+// The shared transition paints the destination image from the first frame.
+// Mark its node before it connects so the drawing never hides that image.
+const carriedArtwork = new WeakSet<Element>();
+document.addEventListener("astro:before-swap", ({ newDocument }) => {
+  const visible = new Set<string>();
+  for (const sketch of document.querySelectorAll<HTMLElement>("artwork-sketch")) {
+    const { top, bottom } = sketch.getBoundingClientRect();
+    if (bottom > 0 && top < window.innerHeight) visible.add(sketch.style.viewTransitionName);
+  }
+  for (const sketch of newDocument.querySelectorAll<HTMLElement>("artwork-sketch")) {
+    if (visible.has(sketch.style.viewTransitionName)) carriedArtwork.add(sketch);
+  }
+});
+
 class ArtworkSketch extends HTMLElement {
   private observer?: IntersectionObserver;
   private stop?: () => void;
@@ -9,7 +23,7 @@ class ArtworkSketch extends HTMLElement {
   private motion = matchMedia("(prefers-reduced-motion: reduce)");
 
   connectedCallback() {
-    if (this.started || this.motion.matches) return;
+    if (this.started || this.motion.matches || carriedArtwork.has(this)) return;
     if (!window.IntersectionObserver || !window.Path2D) return;
     const image = this.querySelector("img");
     const loadDrawing = getSketch(this.dataset.sketch);
