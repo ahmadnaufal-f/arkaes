@@ -1,18 +1,26 @@
 ---
 import { AUTHOR_NAME } from "../lib/seo";
+import PencilLine from "./sketchbook/PencilLine.astro";
 import "./SiteFooter.css";
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="footer-content sketch-sheet">
-    <img class="footer-study sketch-ornament" src="/sketchbook/footer-study.svg" alt="" loading="lazy" />
+  <div class="footer-content sketch-sheet" data-sketch-reveal>
     <span class="sketch-datum sketch-ornament" aria-hidden="true"></span>
+    <svg class="footer-arch sketch-ornament" viewBox="0 0 32 36" aria-hidden="true">
+      <path pathLength="1" d="M2 33V15C2 -1 26 -2 26 15L25.8 33H21V15C21 5 7 4 6.6 15V33H1" />
+      <path pathLength="1" d="M6.6 33L12 30V17Q13 9 20 12M20 3Q29 5 29 13V30L26 33M29 30H21" />
+      <path pathLength="1" opacity=".6" d="M9 2.5H24M15 0V5M0 17H8M1 27H4M9 31l2-3m-2-.5 2-3m-2-1 2-3m-2-.5 2-3m-.5-2 3-3" />
+    </svg>
+    <div>
+      <p class="footer-note">Thanks for stopping by.<PencilLine mark="signoff" /></p>
+      <p class="footer-copy">© {year} {AUTHOR_NAME}</p>
+    </div>
     <div class="footer-signature">
       <a class="footer-logo" href="/" aria-label="ARKÆS home">ARK<em>Æ</em>S</a>
       <span>Architecture × Aesthetics</span>
     </div>
-    <p class="footer-copy">© {year} {AUTHOR_NAME}</p>
   </div>
 </footer>
