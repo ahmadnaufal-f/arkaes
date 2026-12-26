@@ -1,4 +1,5 @@
 ---
+import { getSketch } from "../animations/sketches";
 import FallbackThumbnail from "./case-studies-thumbnail/fallback/thumbnail.astro";
 
 interface Props {
@@ -8,19 +9,7 @@ interface Props {
 }
 const { visual, transitionName, asSlot } = Astro.props;
 
-const illustratedProjects = new Set([
-  "air-care",
-  "arkaes-design-system",
-  "arkhe-ai-chatbot",
-  "cekrir",
-  "find-ios",
-  "milk-tracker",
-  "oneux-lab-design-system",
-  "treely-app",
-  "virtual-home",
-  "virtual-home-tv",
-]);
-const art = visual && illustratedProjects.has(visual)
+const art = getSketch(visual)
   ? `/sketchbook/${visual}.webp`
   : undefined;
 const thumbnail = {
@@ -38,10 +27,10 @@ const image = {
 } as const;
 ---
 
-{visual === "virtual-home" && transitionName !== "none" ? (
-  <family-hub-sketch {...thumbnail} aria-hidden="true">
+{art && transitionName !== "none" ? (
+  <artwork-sketch {...thumbnail} data-sketch={visual} aria-hidden="true">
     <img {...image} />
-  </family-hub-sketch>
+  </artwork-sketch>
 ) : art ? (
   <img {...thumbnail} {...image} />
 ) : (
@@ -49,70 +38,13 @@ const image = {
 )}
 
 <script>
-  class FamilyHubSketch extends HTMLElement {
-    private observer?: IntersectionObserver;
-    private stop?: () => void;
-    private started = false;
-    private motion = matchMedia("(prefers-reduced-motion: reduce)");
-
-    connectedCallback() {
-      if (this.started || !window.IntersectionObserver || !window.Path2D || this.motion.matches) return;
-      const image = this.querySelector("img");
-      if (!image) return;
-      // Keep the original lazy image in flow, including during the animation.
-      image.style.opacity = "0";
-      this.motion.addEventListener("change", this.finish);
-      this.observer = new IntersectionObserver(async (entries, observer) => {
-        const entry = entries.at(-1);
-        if (!entry || this.observer !== observer) return;
-        if (this.started) {
-          if (!entry.isIntersecting) this.finish();
-          return;
-        }
-        if (entry.intersectionRatio < 0.15) return;
-        this.started = true;
-        // Avoid leaving a blank card on a slow connection or a busy main thread.
-        const timeout = window.setTimeout(this.finish, 350);
-        try {
-          const [player] = await Promise.all([
-            import("../animations/family-hub"),
-            image.decode(),
-          ]);
-          if (this.observer !== observer) return;
-          if (performance.now() - entry.time > 350) return this.finish();
-          this.stop = player.drawFamilyHub(image, this.finish);
-        } catch {
-          this.finish();
-        } finally {
-          window.clearTimeout(timeout);
-        }
-      }, { threshold: [0, 0.15] });
-      this.observer.observe(this);
-    }
-
-    private finish = () => {
-      this.observer?.disconnect();
-      this.observer = undefined;
-      this.motion.removeEventListener("change", this.finish);
-      this.stop?.();
-      this.stop = undefined;
-      this.querySelector("img")?.style.removeProperty("opacity");
-    };
-
-    disconnectedCallback() {
-      this.finish();
-    }
-  }
-
-  if (!customElements.get("family-hub-sketch")) {
-    customElements.define("family-hub-sketch", FamilyHubSketch);
-  }
+  import "../animations/artwork-sketch";
 </script>
 
 <style>
-  family-hub-sketch { position: relative; }
+  artwork-sketch { position: relative; }
 
-  family-hub-sketch > img {
+  artwork-sketch > img {
     display: block;
     width: 100%;
     height: 100%;

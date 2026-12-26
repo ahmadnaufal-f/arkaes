@@ -1,19 +1,16 @@
-import drawing from "./family-hub.svg?raw";
+import type { Stroke } from "./stroke";
 
-// Read the SVG paths and timing once, without mounting a live mask in each card.
-const template = document.createElement("template");
-template.innerHTML = drawing;
-const strokes = Array.from(template.content.querySelectorAll("path"), (node) => ({
-  path: new Path2D(node.getAttribute("d")!),
-  length: node.getTotalLength(),
-  start: parseFloat(node.style.getPropertyValue("--at")),
-  duration: parseFloat(node.style.getPropertyValue("--time")),
-  width: Number(node.closest("[stroke-width]")!.getAttribute("stroke-width")),
-  opacity: Number(node.closest("[opacity]")?.getAttribute("opacity") ?? 1),
-}));
+function prepare(strokes: Stroke[]) {
+  const measure = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  return strokes.map(({ d, ...timing }) => {
+    measure.setAttribute("d", d);
+    return { ...timing, path: new Path2D(d), length: measure.getTotalLength() };
+  });
+}
 
 // The artwork is 418px square. Draw only at the resolution the thumbnail needs.
-export function drawFamilyHub(image: HTMLImageElement, finish: () => void) {
+export function drawSketch(image: HTMLImageElement, drawing: Stroke[], finish: () => void) {
+  const strokes = prepare(drawing);
   const canvas = document.createElement("canvas");
   const size = Math.min(image.clientWidth, image.clientHeight) * devicePixelRatio;
   canvas.width = canvas.height = Math.min(418, Math.ceil(size));
@@ -45,8 +42,8 @@ export function drawFamilyHub(image: HTMLImageElement, finish: () => void) {
       frames = 0;
     }
     frame = requestAnimationFrame(tick);
-    // Quantize the pencil strokes to 24 fps even on high refresh rate displays.
-    const step = Math.floor(t * 24);
+    // Align concurrent cards to the same 24 fps repaint schedule.
+    const step = Math.floor(now * 24 / 1000);
     if (step === last) return;
     last = step;
 
