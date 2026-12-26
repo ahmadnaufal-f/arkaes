@@ -294,4 +294,4 @@ ark-navigation-root.sketch-header:not([scrolled]) {
 }
 
 /* The oval replaces the link's built-in accent underline. */
-.sketch-header ark-nav-link[active] { --ark-color-accent: transparent; }
+.sketch-header ark-navigation-links ark-nav-link[active] { --ark-color-accent: transparent; }
