@@ -42,7 +42,9 @@ ark-navigation-root.sketch-header:not([scrolled]) {
   top: auto;
 }
 
-.sketch-header[scrolled] .header-datum { display: none; }
+.sketch-header[scrolled] .header-datum {
+  display: none;
+}
 
 .sketch-header[scrolled]:not([immersive]) {
   background: var(--ark-color-bg) var(--sketch-grain) repeat;
@@ -59,7 +61,7 @@ ark-navigation-root.sketch-header:not([scrolled]) {
   display: none;
 }
 
-.sketch-header:not(:defined) + .sketch-header-fallback {
+.sketch-header:not(:defined)+.sketch-header-fallback {
   align-items: center;
   background: var(--ark-color-bg) var(--sketch-grain) repeat;
   background-size: 384px 384px;
@@ -79,7 +81,9 @@ ark-navigation-root.sketch-header:not([scrolled]) {
   min-height: 44px;
 }
 
-.sketch-header-fallback-brand em { color: var(--ark-color-accent); }
+.sketch-header-fallback-brand em {
+  color: var(--ark-color-accent);
+}
 
 .sketch-header-fallback-brand::before {
   background: var(--sketch-brand-mark) center / contain no-repeat;
@@ -94,7 +98,9 @@ ark-navigation-root.sketch-header:not([scrolled]) {
   gap: var(--ark-nav-links-gap);
 }
 
-.sketch-header-fallback-mobile { display: none; }
+.sketch-header-fallback-mobile {
+  display: none;
+}
 
 .sketch-header-fallback a:not(.sketch-header-fallback-brand),
 .sketch-header-fallback summary {
@@ -119,16 +125,31 @@ ark-navigation-root.sketch-header:not([scrolled]) {
 }
 
 @media (max-width: 900px) {
+
   .sketch-header,
   .sketch-header-fallback {
     --sketch-brand-size: min(1.55rem, 7.5vw);
   }
 
   .sketch-header-fallback-desktop,
-  .sketch-header-fallback a.sketch-header-fallback-cta { display: none; }
-  .sketch-header-fallback-mobile { display: block; }
-  .sketch-header-fallback summary { cursor: pointer; justify-content: center; width: 44px; }
-  .sketch-header-fallback summary::-webkit-details-marker { display: none; }
+  .sketch-header-fallback a.sketch-header-fallback-cta {
+    display: none;
+  }
+
+  .sketch-header-fallback-mobile {
+    display: block;
+  }
+
+  .sketch-header-fallback summary {
+    cursor: pointer;
+    justify-content: center;
+    width: 44px;
+  }
+
+  .sketch-header-fallback summary::-webkit-details-marker {
+    display: none;
+  }
+
   .sketch-header-fallback-mobile nav {
     inset: 100% 0 auto;
     position: absolute;
@@ -156,18 +177,18 @@ ark-navigation-root.sketch-header:not([scrolled]) {
     padding: 1rem var(--sketch-side) 1.5rem;
   }
 
-  .sketch-header ark-navigation-mobile-menu > ark-nav-link,
+  .sketch-header ark-navigation-mobile-menu>ark-nav-link,
   .sketch-header-fallback-mobile nav a {
     border: 0;
     padding: 0;
   }
 
-  .sketch-header ark-navigation-mobile-menu > ark-nav-link:nth-child(odd),
+  .sketch-header ark-navigation-mobile-menu>ark-nav-link:nth-child(odd),
   .sketch-header-fallback-mobile nav a:nth-child(odd):not(.mobile-menu-cta) {
     border-inline-end: 1px solid var(--sketch-rule);
   }
 
-  .sketch-header ark-navigation-mobile-menu > ark-nav-link:nth-child(n+3),
+  .sketch-header ark-navigation-mobile-menu>ark-nav-link:nth-child(n+3),
   .sketch-header-fallback-mobile nav a:nth-child(n+3):not(.mobile-menu-cta) {
     border-top: 1px solid var(--sketch-rule);
   }
@@ -216,7 +237,7 @@ ark-navigation-root.sketch-header:not([scrolled]) {
     background: color-mix(in srgb, var(--ark-color-accent) 9%, transparent);
   }
 
-  .sketch-header ark-navigation-mobile-menu > .mobile-menu-cta,
+  .sketch-header ark-navigation-mobile-menu>.mobile-menu-cta,
   .sketch-header-fallback-mobile .mobile-menu-cta {
     display: flex;
     grid-column: 1 / -1;
@@ -234,6 +255,7 @@ ark-navigation-root.sketch-header:not([scrolled]) {
 }
 
 @media (max-width: 900px) and (max-height: 380px) {
+
   .sketch-header ark-navigation-mobile-menu::part(menu),
   .sketch-header-fallback-mobile nav {
     padding-block: .5rem .75rem;
@@ -245,7 +267,9 @@ ark-navigation-root.sketch-header:not([scrolled]) {
     gap: .15rem;
   }
 
-  .mobile-nav-item { font-size: 1.2rem; }
+  .mobile-nav-item {
+    font-size: 1.2rem;
+  }
 }
 
 @media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
@@ -272,11 +296,16 @@ ark-navigation-root.sketch-header:not([scrolled]) {
 }
 
 @media (max-width: 374px) {
+
   .sketch-header,
-  .sketch-header-fallback { --sketch-brand-size: min(1.35rem, 7.4vw); }
+  .sketch-header-fallback {
+    --sketch-brand-size: min(1.35rem, 7.4vw);
+  }
 }
 
-@media (forced-colors: active), print {
+@media (forced-colors: active),
+print {
+
   .sketch-header,
   .sketch-header-fallback {
     --sketch-brand-mark: none;
@@ -286,5 +315,7 @@ ark-navigation-root.sketch-header:not([scrolled]) {
 }
 
 @media (forced-colors: active) {
-  .sketch-header-fallback-cta { text-decoration: underline; }
+  .sketch-header-fallback-cta {
+    text-decoration: underline;
+  }
 }

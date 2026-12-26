@@ -10,7 +10,7 @@ const links = [
 ] as const;
 ---
 
-<ark-navigation-root class="sketch-header">
+<ark-navigation-root class="sketch-header" transition:persist="site-nav">
   <ark-navigation-brand href="/" label="ARKÆS home"></ark-navigation-brand>
 
   <ark-navigation-links>
@@ -55,6 +55,12 @@ const links = [
 
 <script>
   import "@arkaes/ui/register/ark-navigation";
+
+  // The header survives a route change, but an open drawer belongs to the old page.
+  document.addEventListener("astro:before-swap", () => {
+    const header = document.querySelector("ark-navigation-root");
+    if (header) header.menuOpen = false;
+  });
 
   // A same-page jump keeps the header mounted. Release its scroll lock first.
   document.addEventListener("click", (event) => {

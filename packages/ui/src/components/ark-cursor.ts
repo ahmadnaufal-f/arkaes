@@ -78,7 +78,7 @@ const installGlobalCursorStyles = () => {
  * detection across shadow boundaries.
  *
  * It activates only on devices with a hover-capable, fine pointer. While
- * active it sets `data-custom-cursor` on <html>, which both reveals the
+ * tracking a pointer inside the page it sets `data-custom-cursor` on <html>, which reveals the
  * cursor and flips `--ark-cursor-interactive` to `none` inside every
  * @arkaes/ui component (see @arkaes/tokens).
  *
@@ -106,6 +106,7 @@ export class ArkCursor extends LitElement {
     hovering: { type: Boolean, reflect: true },
     texting: { type: Boolean, reflect: true },
     label: { attribute: false },
+    _inside: { state: true },
     _flipX: { state: true },
     _flipY: { state: true },
   };
@@ -135,6 +136,7 @@ export class ArkCursor extends LitElement {
   private _pointerMedia: MediaQueryList | null = null;
   private _mover: HTMLElement | null = null;
   private _chip: HTMLElement | null = null;
+  private _inside = false;
   private _mouseX = 0;
   private _mouseY = 0;
   private _chipOffsetX = 0;
@@ -151,6 +153,11 @@ export class ArkCursor extends LitElement {
    * with a full composedPath().
    */
   private _onPointerMove = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    if (!this._inside) {
+      this._inside = true;
+      document.documentElement.setAttribute(CURSOR_ATTR, "");
+    }
     this._mouseX = event.clientX;
     this._mouseY = event.clientY;
     if (this._mover) {
@@ -212,19 +219,31 @@ export class ArkCursor extends LitElement {
     if (this.active) return;
     this.active = true;
     installGlobalCursorStyles();
-    document.documentElement.setAttribute(CURSOR_ATTR, "");
+    document.documentElement.addEventListener("pointerleave", this._hide);
+    document.addEventListener("pointercancel", this._hide);
+    document.addEventListener("visibilitychange", this._hide);
+    window.addEventListener("blur", this._hide);
     document.addEventListener("pointermove", this._onPointerMove, {
       passive: true,
     });
   }
 
-  private _deactivate() {
-    if (!this.active) return;
-    this.active = false;
+  private _hide = () => {
+    this._inside = false;
     this.hovering = false;
     this.texting = false;
     this.label = "";
     document.documentElement.removeAttribute(CURSOR_ATTR);
+  };
+
+  private _deactivate() {
+    if (!this.active) return;
+    this.active = false;
+    this._hide();
+    document.documentElement.removeEventListener("pointerleave", this._hide);
+    document.removeEventListener("pointercancel", this._hide);
+    document.removeEventListener("visibilitychange", this._hide);
+    window.removeEventListener("blur", this._hide);
     document.removeEventListener("pointermove", this._onPointerMove);
   }
 
@@ -285,6 +304,11 @@ export class ArkCursor extends LitElement {
 
     :host([active]) {
       display: block;
+    }
+
+    /* Keep the chip measurable while the pointer is outside the page. */
+    .mover:not([data-visible]) {
+      visibility: hidden;
     }
 
     .mover {
@@ -425,7 +449,7 @@ export class ArkCursor extends LitElement {
 
   override render() {
     return html`
-      <div class="mover" aria-hidden="true">
+      <div class="mover" aria-hidden="true" ?data-visible=${this._inside}>
         <svg class="arrow" viewBox="0 0 24 24">
           <path d="M3 2l7.07 16.97 2.51-7.39 7.39-2.51L3 2z" />
         </svg>

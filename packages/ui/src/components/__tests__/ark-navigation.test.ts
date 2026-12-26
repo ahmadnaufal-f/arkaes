@@ -45,6 +45,23 @@ function mount(): HTMLDivElement {
 // ---------------------------------------------------------------------------
 
 describe("ArkNavigationRoot scroll detection", () => {
+  it("shows the top scrim before the bar condenses", async () => {
+    const root = document.createElement("ark-navigation-root");
+    mount().appendChild(root);
+    await root.updateComplete;
+    const scrim = root.shadowRoot!.querySelector(".scrim")!;
+    expect(scrim.hasAttribute("data-visible")).toBe(false);
+
+    scrollTo(1);
+    await root.updateComplete;
+    expect(scrim.hasAttribute("data-visible")).toBe(true);
+    expect(root.scrolled).toBe(false);
+
+    scrollTo(0);
+    await root.updateComplete;
+    expect(scrim.hasAttribute("data-visible")).toBe(false);
+  });
+
   it("sets scrolled=true when window.scrollY > 40 on a scroll event", () => {
     const w = mount();
     const root = document.createElement("ark-navigation-root") as ArkNavigationRoot;

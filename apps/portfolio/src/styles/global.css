@@ -318,42 +318,66 @@ body {
   }
 }
 
-/* Shared-element transitions: several images carry a matching
-   `view-transition-name` across pages (the about-me portrait, blog post
-   covers via `coverTransitionName()`, project/case-study thumbnails via
-   `CaseStudyVisual`). Each gets pulled into its own
-   view-transition group, independent of `<main>`'s fade-through-blank. Most
-   of these names are generated per-item at render time, so they can't be
-   targeted individually here. `::view-transition-*(*:not(...))` would be the
-   spec-correct way to exclude the page root and `<main>`, but lightningcss
-   1.32 fails to parse that selector form (`Invalid state`), so we opt in via
-   `view-transition-class` instead — an explicit, build-safe alternative that
-   also sidesteps ever touching the header/footer's root transition.
+/* During route changes the header and dock need their own layers above
+   moving artwork. Keep these names out of same-page filter transitions. */
+html[data-astro-transition] .sketch-header {
+  view-transition-name: site-nav;
+}
 
-   Only the crossfade (old/new pixel content) is synced to
-   fade-through-blank's rhythm here — the box-morph (the browser's
-   `::view-transition-group` position/size interpolation) is deliberately left
-   at its fast default. A card thumbnail and its destination hero can sit far
-   apart with very different sizes (listing card → full-width project/case-
-   study hero), and the group isn't clipped by any ancestor while it
-   animates: stretching its duration to match the 500ms fade (as this rule
-   once did) made it drift across unrelated page content for far longer,
-   reading as a broken, oversized image flying over the heading instead of a
-   quick, easy-to-miss resize. Keep the crossfade timing here in sync with
-   src/transitions/fade-through-blank.ts. */
-.portrait-img,
+html[data-astro-transition] ark-floating-action-container {
+  view-transition-name: floating-actions;
+}
+
+/* Scroll restoration fires the same scroll events as a gesture. Keep the
+   controls visible while the route settles, without opening a collapsed
+   scroll-to-top button or revealing controls behind an open chat panel. */
+html[data-astro-transition] .sketch-header[immersive-hidden] > :is(
+  ark-navigation-brand, ark-navigation-links, ark-navigation-mobile-toggle, ark-navigation-cta
+),
+html[data-astro-transition] ark-floating-action-container[actions-hidden]:not([has-open-action])
+  > :not([at-top]) {
+  opacity: 1;
+  transform: none;
+}
+
+::view-transition-group(site-nav) { z-index: 150; }
+::view-transition-group(floating-actions) { z-index: 100; }
+
+.about-portrait,
 .about-summary-portrait,
 .blog-cover,
 .blog-article-cover,
-[class^="thumb-"] {
+.thumb-writing,
+.thumb-sketch,
+.thumb-fallback {
   view-transition-class: ark-shared-media;
 }
 
-::view-transition-old(.ark-shared-media) {
+/* Let the browser interpolate the group's geometry. Paint just the live
+   destination snapshot so transparent pencil strokes never double or fade. */
+::view-transition-old(.ark-shared-media),
+::view-transition-old(site-nav),
+::view-transition-old(floating-actions) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(.ark-shared-media),
+::view-transition-new(site-nav),
+::view-transition-new(floating-actions) {
+  animation: none;
+}
+
+/* A lone snapshot has no counterpart on the other page. Fade it and the
+   remaining root content (including the footer) in step with main. */
+html[data-astro-transition]::view-transition-old(root),
+::view-transition-old(.ark-shared-media):only-child {
+  opacity: 1;
   animation: 200ms cubic-bezier(0.4, 0, 1, 1) forwards ark-fade-out;
 }
 
-::view-transition-new(.ark-shared-media) {
+html[data-astro-transition]::view-transition-new(root),
+::view-transition-new(.ark-shared-media):only-child {
   animation: 300ms cubic-bezier(0, 0, 0.2, 1) 200ms backwards ark-fade-in;
 }
 
