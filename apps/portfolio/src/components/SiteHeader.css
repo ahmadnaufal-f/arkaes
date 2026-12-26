@@ -21,13 +21,6 @@ ark-navigation-root.sketch-header {
   width: auto;
 }
 
-/* Fade in only after the hero clears the viewport. Drop the gradient as
-   soon as it returns, including during a jump to the top. */
-body:has(ark-project-header:not([data-offscreen])) ark-navigation-root.sketch-header::part(scrim) {
-  opacity: 0;
-  transition: none;
-}
-
 ark-navigation-root.sketch-header:not([scrolled]) {
   --ark-nav-header-height: var(--sketch-header-height);
   background: var(--ark-color-bg) var(--sketch-grain) repeat;

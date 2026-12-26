@@ -36,6 +36,7 @@ afterEach(() => {
   wrapper?.remove();
   wrapper = null;
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 // ---------------------------------------------------------------------------
@@ -43,6 +44,35 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 
 describe("ArkFloatingActionContainer scrim", () => {
+  it("shows the scrim only while the page can scroll further down", async () => {
+    const root = document.documentElement;
+    vi.spyOn(root, "scrollHeight", "get").mockReturnValue(1400);
+    const height = vi.spyOn(root, "clientHeight", "get").mockReturnValue(800);
+    const dock = mount();
+    await dock.updateComplete;
+    const scrim = dock.shadowRoot!.querySelector(".scrim")!;
+    expect(scrim.hasAttribute("data-visible")).toBe(true);
+
+    scrollTo(599);
+    await dock.updateComplete;
+    expect(scrim.hasAttribute("data-visible")).toBe(true);
+    scrollTo(600);
+    await dock.updateComplete;
+    expect(scrim.hasAttribute("data-visible")).toBe(false);
+    expect(dock.scrolled).toBe(true);
+
+    height.mockReturnValue(700);
+    window.dispatchEvent(new Event("resize"));
+    await dock.updateComplete;
+    expect(scrim.hasAttribute("data-visible")).toBe(true);
+
+    scrollTo(0);
+    height.mockReturnValue(1400);
+    window.dispatchEvent(new Event("resize"));
+    await dock.updateComplete;
+    expect(scrim.hasAttribute("data-visible")).toBe(false);
+  });
+
   it("starts unscrolled at the top of the page", () => {
     const dock = mount();
 

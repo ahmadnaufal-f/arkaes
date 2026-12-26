@@ -126,6 +126,7 @@ const DEFAULT_NAV_HEIGHT_PX = 80;
 export class ArkNavigationRoot extends LitElement {
   static override properties = {
     scrolled: { type: Boolean, reflect: true },
+    _pastTop: { state: true },
     menuOpen: { type: Boolean, reflect: true, attribute: "menu-open" },
     immersive: { type: Boolean, reflect: true },
     immersiveHidden: {
@@ -136,6 +137,7 @@ export class ArkNavigationRoot extends LitElement {
   };
 
   private _scrolled = false;
+  private _pastTop = false;
   private _menuOpen = false;
   private _immersive = false;
   private _immersiveHidden = false;
@@ -557,6 +559,7 @@ export class ArkNavigationRoot extends LitElement {
 
   private _handleScroll = () => {
     const y = window.scrollY;
+    this._pastTop = y > 0;
     this.scrolled = y > SCROLLED_THRESHOLD_PX;
     this._syncImmersive(y);
   };
@@ -766,7 +769,7 @@ export class ArkNavigationRoot extends LitElement {
 
   override render() {
     return html`
-      <div class="scrim" part="scrim" aria-hidden="true"></div>
+      <div class="scrim" part="scrim" aria-hidden="true" ?data-visible=${this._pastTop}></div>
       <div
         class="menu-scrim"
         part="menu-scrim"
