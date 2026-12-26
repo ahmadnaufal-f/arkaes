@@ -301,6 +301,18 @@ const schemaGraph = serializeJsonLd([
       // don't linger on the body after navigation.
       document.addEventListener("astro:before-swap", (event) => {
         prepareClientHomeIntro(event);
+
+        // The header latches its compact state on first measurement. Reset the
+        // outgoing scroll after capture (or the fallback fade), before it mounts.
+        // Astro still restores destination anchors and history after the swap.
+        if (event.newDocument.querySelector("ark-project-header")) {
+          const swap = event.swap;
+          event.swap = () => {
+            window.scrollTo({ left: 0, top: 0, behavior: "instant" });
+            swap();
+          };
+        }
+
         document
           .querySelectorAll<
             HTMLElement & { open: boolean }
