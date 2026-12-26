@@ -1,0 +1,34 @@
+<span class="nav-label">
+  <slot />
+  <svg aria-hidden="true" viewBox="0 0 108 36" preserveAspectRatio="none">
+    <path pathLength="1" d="M86 5C52 -2 2 5 2 19S59 37 91 29C115 23 109 6 71 3" />
+  </svg>
+</span>
+
+<style>
+  .nav-label { position: relative; }
+
+  .nav-label svg {
+    fill: none;
+    height: calc(100% + .95em);
+    inset: -.46em auto auto -.68em;
+    pointer-events: none;
+    position: absolute;
+    stroke: var(--ark-color-accent);
+    stroke-linecap: round;
+    width: calc(100% + 1.36em);
+  }
+
+  path {
+    stroke-width: 1.35;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  :global(ark-nav-link[active]) path { stroke-dashoffset: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    path { transition: stroke-dashoffset 450ms var(--ark-ease-standard); }
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import "@arkaes/ui/register/ark-button";
+import ArtworkArrow from "./ArtworkArrow.astro";
 import "@arkaes/ui/register/ark-chip";
 import "@arkaes/ui/register/ark-dropdown";
 import "@arkaes/ui/register/ark-empty";
@@ -97,6 +98,7 @@ const { title, description, items } = Astro.props;
             ))}
             <a class="listing-fallback interior-link-label" href={item.href}>{item.title}</a>
           </ark-media-card>
+          <ArtworkArrow />
         </div>
       ))
     }

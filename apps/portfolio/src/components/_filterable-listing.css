@@ -31,6 +31,7 @@
 .listing-card {
   --thumbnail-height: clamp(150px, 18vw, 220px);
 
+  position: relative;
   border-top: 1px solid var(--sketch-rule);
 }
 

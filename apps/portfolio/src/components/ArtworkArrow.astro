@@ -1,0 +1,31 @@
+<svg aria-hidden="true" viewBox="0 0 60 45">
+  <path pathLength="1" d="M56 4Q57 33 5 34L18 24M5 34L21 41" />
+</svg>
+
+<style>
+  svg {
+    fill: none;
+    pointer-events: none;
+    position: absolute;
+    right: 4%;
+    stroke: var(--ark-color-accent-strong);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    top: 1rem;
+    width: clamp(2rem, 13%, 3.5rem);
+  }
+
+  :global(.work-visual) svg { right: -17%; width: 24%; }
+
+  path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  :global(:is(.work-card, .listing-card):focus-within) path { stroke-dashoffset: 0; }
+
+  @media (hover: hover) {
+    :global(:is(.work-card, .listing-card):hover) path { stroke-dashoffset: 0; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    path { transition: stroke-dashoffset 360ms var(--ark-ease-standard); }
+  }
+</style>

@@ -330,3 +330,26 @@
   .sketch-hero .sketch-hero-title { font-size: clamp(3.75rem, 19.7vw, 4.3rem); }
   .sketch-hero-actions { column-gap: 1rem; }
 }
+
+.sketch-contact-email { position: relative; }
+
+.sketch-contact-email::after {
+  background: var(--ark-color-accent);
+  border-radius: 100%;
+  bottom: -.14em;
+  content: "";
+  height: .06em;
+  left: 3%;
+  pointer-events: none;
+  position: absolute;
+  rotate: -.9deg;
+  scale: 0 1;
+  transform-origin: left;
+  width: 98%;
+}
+
+.sketch-contact-email:is(:hover, :focus-visible)::after { scale: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sketch-contact-email::after { transition: scale 320ms var(--ark-ease-standard); }
+}

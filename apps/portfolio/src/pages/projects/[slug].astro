@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import ExternalArrow from "../../components/ExternalArrow.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { categoryLabel } from "../../data/expertise";
 import CaseStudyVisual from "../../components/CaseStudyVisual.astro";
@@ -171,7 +172,7 @@ const jsonLd = [
             links.map((link) => (
               <ark-button href={link.url} target="_blank" variant="link">
                 View {link.label}
-                <span slot="suffix" aria-hidden="true">&rarr;</span>
+                <ExternalArrow />
               </ark-button>
             ))
           }

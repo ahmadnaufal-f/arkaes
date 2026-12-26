@@ -1,4 +1,5 @@
 ---
+import NavLabel from "./NavLabel.astro";
 const icons = {
   studies: "M5 12h13l4 4h20v21H5z M5 18h37 M10 12V8h23v8 M11 24h12 M11 28h8 M32 34l6-6 M36 34l2-2",
   projects: "M5 16l19-10 19 10-19 10z M5 16v5l19 10 19-10v-5 M10 24l-5 3 19 10 19-10-5-3 M5 27v5l19 10 19-10v-5 M24 26v5 M24 37v5 M13 16l11-6 11 6-11 6z",
@@ -17,5 +18,5 @@ const { icon, label } = Astro.props;
     <path d="M2 38h44M8 4v40M40 5v38M3 9h42M5 41 42 4" opacity=".32" stroke-width=".8" />
     <path d={icons[icon]} stroke-width="1.5" />
   </svg>
-  {label}
+  <NavLabel>{label}</NavLabel>
 </span>

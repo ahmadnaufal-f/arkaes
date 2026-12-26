@@ -1,5 +1,6 @@
 ---
 import SketchActionLink from "../SketchActionLink.astro";
+import ArtworkArrow from "../ArtworkArrow.astro";
 import { getCollection } from "astro:content";
 import { selectedWork } from "../../data/selected-work";
 import CaseStudyVisual from "../CaseStudyVisual.astro";
@@ -37,6 +38,7 @@ const items = selectedWork.map((item) => ({
         <article class:list={["work-card", item.visual === "virtual-home" && "work-card-virtual-home"]}>
           <div class="work-visual">
             <CaseStudyVisual visual={item.visual} transitionName={`proj-thumb-${entry.id}`} />
+            <ArtworkArrow />
           </div>
           <WorkNote item={item} title={entry.data.projectName} href={`${archive}/${entry.id}`} />
         </article>

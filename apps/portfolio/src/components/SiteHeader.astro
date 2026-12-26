@@ -1,5 +1,6 @@
 ---
 import "./SiteHeader.css";
+import NavLabel from "./NavLabel.astro";
 import MobileNavItem from "./MobileNavItem.astro";
 
 const links = [
@@ -14,7 +15,7 @@ const links = [
   <ark-navigation-brand href="/" label="ARKÆS home"></ark-navigation-brand>
 
   <ark-navigation-links>
-    {links.map(({ href, label }) => <ark-nav-link href={href} auto-active>{label}</ark-nav-link>)}
+    {links.map(({ href, label }) => <ark-nav-link href={href} auto-active><NavLabel>{label}</NavLabel></ark-nav-link>)}
   </ark-navigation-links>
 
   <ark-navigation-cta href="/#contact">Let's Talk</ark-navigation-cta>
