@@ -6,6 +6,11 @@
   padding-block: calc(var(--sketch-header-height) + clamp(2rem, 5vw, 4.5rem)) clamp(5rem, 8vw, 7.5rem);
 }
 
+/* Let tilted paper edges and shadows extend into the page margins. */
+.listing:not(.blog-listing) {
+  overflow-x: visible;
+}
+
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
