@@ -71,7 +71,7 @@ const items = selectedWork.map((item) => ({
     gap: 2.1rem clamp(2rem, 4vw, 4rem);
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .work-card { min-width: 0; }
+  .work-card { min-width: 0; padding-inline: var(--ark-space-3); }
   .work-visual {
     aspect-ratio: 1;
     margin: 0 auto 1.55rem;
@@ -97,6 +97,7 @@ const items = selectedWork.map((item) => ({
       gap: 1.5rem;
       grid-template-columns: 26% minmax(0, 1fr);
       padding-block: 1.85rem;
+      padding-inline: var(--ark-space-5);
     }
     .work-visual { margin: 0 auto; max-width: 175px; width: 100%; }
   }

@@ -473,7 +473,7 @@ const schemaGraph = serializeJsonLd([
           setTimeout(() => loader.remove(), 350);
         }
 
-        const reveals = document.querySelectorAll(".reveal, .sketch-heading");
+        const reveals = document.querySelectorAll(".reveal, .sketch-heading, [data-sketch-reveal]");
         revealObserver?.disconnect();
         revealObserver = new IntersectionObserver(
           (entries) => {
