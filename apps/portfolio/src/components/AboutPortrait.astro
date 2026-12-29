@@ -6,7 +6,11 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<figure class:list={["about-portrait", className]} transition:name="about-portrait">
+<artwork-sketch
+  class:list={["about-portrait", className]}
+  data-sketch="portrait"
+  style="view-transition-name: about-portrait"
+>
   <img
     src="/sketchbook/portrait.webp"
     width="418"
@@ -15,7 +19,11 @@ const { class: className } = Astro.props;
     loading="lazy"
     decoding="async"
   />
-</figure>
+</artwork-sketch>
+
+<script>
+  import "../animations/artwork-sketch";
+</script>
 
 <style>
   .about-portrait {
@@ -23,9 +31,13 @@ const { class: className } = Astro.props;
     background: var(--sketch-grain) repeat, var(--ark-color-sage-100);
     background-blend-mode: multiply;
     background-size: 384px 384px;
+    display: block;
+    position: relative;
+    width: 100%;
   }
 
-  .about-portrait img {
+  .about-portrait img,
+  .about-portrait :global(canvas) {
     display: block;
     filter: saturate(.72) hue-rotate(-6deg);
     height: auto;
@@ -35,6 +47,7 @@ const { class: className } = Astro.props;
 
   @media (forced-colors: active), print {
     .about-portrait { background: none; }
-    .about-portrait img { filter: none; mix-blend-mode: normal; }
+    .about-portrait img,
+    .about-portrait :global(canvas) { filter: none; mix-blend-mode: normal; }
   }
 </style>

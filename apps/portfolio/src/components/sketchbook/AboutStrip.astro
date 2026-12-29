@@ -1,6 +1,7 @@
 ---
 import PencilLine from "./PencilLine.astro";
 import SketchActionLink from "../SketchActionLink.astro";
+import AboutPortrait from "../AboutPortrait.astro";
 ---
 
 <section id="about" class="sketch-section about-strip" aria-labelledby="about-strip-title">
@@ -10,16 +11,7 @@ import SketchActionLink from "../SketchActionLink.astro";
     <p>A TV remote still gives me one of my favorite design questions. When someone presses right, where should focus go?</p>
     <SketchActionLink class="about-action" href="/about" label="More about me" />
   </div>
-  <img
-    class="sketch-square about-summary-portrait"
-    src="/sketchbook/portrait.webp"
-    alt="Pencil portrait of Ahmad Naufal"
-    width="418"
-    height="418"
-    loading="lazy"
-    decoding="async"
-    transition:name="about-portrait"
-  />
+  <AboutPortrait />
 </section>
 
 <style>
@@ -41,7 +33,7 @@ import SketchActionLink from "../SketchActionLink.astro";
     max-width: 36rem;
   }
   .about-action { margin-top: .9rem; }
-  .about-strip img { margin: auto; max-width: 267px; }
+  .about-strip :global(.about-portrait) { margin: auto; max-width: 267px; }
   @media (max-width: 840px) {
     .about-strip {
       gap: 1.5rem;
@@ -53,7 +45,7 @@ import SketchActionLink from "../SketchActionLink.astro";
   @media (max-width: 600px) {
     .about-strip { display: flex; flex-direction: column-reverse; align-items: start; padding: 2.25rem 1.4rem; }
     .about-strip p { font-size: 1rem; }
-    .about-strip img { max-width: 164px; }
+    .about-strip :global(.about-portrait) { max-width: 164px; }
   }
   @media (forced-colors: active), print { .about-strip { background-image: none; } }
 </style>

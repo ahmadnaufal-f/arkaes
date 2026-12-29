@@ -1,4 +1,4 @@
-import type { Stroke } from "./stroke";
+import { timeline, type Sketch, type Stroke } from "./stroke";
 
 function prepare(strokes: Stroke[]) {
   const measure = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -8,9 +8,29 @@ function prepare(strokes: Stroke[]) {
   });
 }
 
+function trace(
+  ctx: CanvasRenderingContext2D,
+  strokes: ReturnType<typeof prepare>,
+  time: number,
+  opacity = 1,
+) {
+  for (const stroke of strokes) {
+    if (time <= stroke.start) continue;
+    const progress = Math.min(1, (time - stroke.start) / stroke.duration);
+    const drawn = progress * progress * (3 - 2 * progress);
+    ctx.lineWidth = stroke.width;
+    ctx.globalAlpha = stroke.opacity * opacity;
+    ctx.setLineDash(progress < 1 ? [stroke.length * drawn, stroke.length] : []);
+    ctx.stroke(stroke.path);
+  }
+}
+
 // The artwork is 418px square. Draw only at the resolution the thumbnail needs.
-export function drawSketch(image: HTMLImageElement, drawing: Stroke[], finish: () => void) {
-  const strokes = prepare(drawing);
+export function drawSketch(image: HTMLImageElement, drawing: Sketch, finish: () => void) {
+  const { duration, pencil, shading } = timeline(drawing);
+  const lines = prepare(pencil);
+  const mask = prepare(shading);
+  const shadingStart = Math.min(...shading.map((stroke) => stroke.start));
   const canvas = document.createElement("canvas");
   const size = Math.min(image.clientWidth, image.clientHeight) * devicePixelRatio;
   canvas.width = canvas.height = Math.min(418, Math.ceil(size));
@@ -22,6 +42,7 @@ export function drawSketch(image: HTMLImageElement, drawing: Stroke[], finish: (
   const ctx = context;
   ctx.scale(canvas.width / 418, canvas.width / 418);
   ctx.lineCap = ctx.lineJoin = "round";
+  ctx.strokeStyle = "#483f36";
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain";
   image.after(canvas);
 
@@ -33,7 +54,7 @@ export function drawSketch(image: HTMLImageElement, drawing: Stroke[], finish: (
   function tick(now: number) {
     const t = (now - start) / 1000;
     // If the browser cannot deliver three frames in 150ms, give scrolling priority.
-    if (t >= 2 || now - sample > 150) {
+    if (t >= duration || now - sample > 150) {
       finish();
       return;
     }
@@ -48,24 +69,20 @@ export function drawSketch(image: HTMLImageElement, drawing: Stroke[], finish: (
     last = step;
 
     ctx.clearRect(0, 0, 418, 418);
-    for (const stroke of strokes) {
-      if (t <= stroke.start) continue;
-      const progress = Math.min(1, (t - stroke.start) / stroke.duration);
-      const drawn = progress * progress * (3 - 2 * progress);
-      ctx.lineWidth = stroke.width;
-      ctx.globalAlpha = stroke.opacity;
-      ctx.setLineDash(progress < 1 ? [stroke.length * drawn, stroke.length] : []);
-      ctx.stroke(stroke.path);
+    const finishBlend = Math.max(0, 1 - (duration - t) / .32);
+    if (t >= shadingStart) {
+      trace(ctx, mask, t);
+      if (finishBlend > 0) {
+        ctx.globalAlpha = finishBlend;
+        ctx.fillRect(0, 0, 418, 418);
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-in";
+      ctx.drawImage(image, 0, 0, 418, 418);
+      ctx.globalCompositeOperation = "source-over";
     }
-    // Complete the fine texture between strokes before restoring the static image.
-    if (t > 1.68) {
-      ctx.globalAlpha = (t - 1.68) / .32;
-      ctx.fillRect(0, 0, 418, 418);
-    }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-in";
-    ctx.drawImage(image, 0, 0, 418, 418);
-    ctx.globalCompositeOperation = "source-over";
+    // Keep graphite independent of the image mask until the WebP takes over.
+    if (lines.length) trace(ctx, lines, t, .86 * (1 - finishBlend));
   }
   frame = requestAnimationFrame(tick);
   return () => {
